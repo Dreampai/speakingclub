@@ -114,7 +114,7 @@ var CONFIG = {
       .replace("{d}", row.children[1].textContent).replace("{t}", row.children[2].textContent);
     $("#finder-res").innerHTML = res + ' &nbsp;<a href="#contacts" style="text-decoration:underline">' + t("cta.signup") + " →</a>";
     if (!silent && window.innerWidth < 640) {
-      var target = g === "5" ? $(".ielts") : $('.g[data-g="' + g + '"]');
+      var target = $('.g[data-g="' + g + '"]');
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
