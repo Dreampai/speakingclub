@@ -163,17 +163,20 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 /* promise + result */
 .s-promise{align-items:center;text-align:center}
 .s-promise .quiz-q{font-size:32px;margin-bottom:8px}
-.quiz-gift{width:100%;max-width:600px;margin-top:20px;background:var(--yellow);border:2px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);padding:20px 26px 22px}
-.quiz-gift span{display:block;font-family:Unbounded;font-weight:700;font-size:24px;line-height:1.2}
-.quiz-gift strong{display:block;font-family:Unbounded;font-weight:700;font-size:78px;line-height:1.08;color:var(--violet)}
-.quiz-gift p{font-weight:600;line-height:1.45;margin-top:6px}
+.quiz-gift{width:100%;max-width:600px;margin-top:20px;background:var(--cream);border:2px solid var(--ink);border-radius:24px;padding:24px 30px 26px}
+.quiz-gift strong{display:block;font-family:Unbounded;font-weight:700;font-size:28px;line-height:1.35}
+.quiz-gift mark{background:var(--yellow);color:var(--ink);padding:.02em .22em;border-radius:.28em}
+.quiz-gift p{margin-top:8px;color:var(--muted);font-weight:600}
+.quiz-gift ul{list-style:none;display:grid;gap:9px;width:fit-content;margin:18px auto 0;text-align:left;font-weight:700}
+.quiz-gift li{position:relative;padding-left:34px;line-height:1.4}
+.quiz-gift li:before{content:"✓";position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-size:13px;font-weight:800}
 .quiz-sub{text-align:center;color:var(--muted);font-weight:600;margin:-12px 0 24px}
 .quiz-card .slots{align-items:stretch}
 .quiz-card .slot{grid-template-columns:1fr;justify-items:center;text-align:center;padding:22px 16px;gap:4px}
 .quiz-card .slot b{font-family:Unbounded;font-size:24px}
 .quiz-card .slot span{font-size:18px}
 .quiz-card .slot em{grid-column:1;grid-row:auto;margin-top:12px;font-size:15px;white-space:nowrap}
-.quiz-free{align-self:center;margin-top:24px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px;padding:10px 22px;font-weight:800;font-size:18px}
+.quiz-free{align-self:center;margin-top:24px;font-weight:800;font-size:17px}
 .quiz-other{align-self:center;margin-top:16px;font-weight:700;font-size:15px;color:var(--blue);text-decoration:underline}
 
 /* about */
@@ -284,7 +287,7 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
   .prices.three .sum{font-size:clamp(26px,8.4vw,46px)}
 }
 @media (max-width:360px){.prices.three .sum small{font-size:13px}}
-@media (max-width:360px){.p-hero .wrap h1{font-size:30px}}
+@media (max-width:360px){.p-hero .wrap h1{font-size:30px}.s-promise .quiz-p{display:none}.quiz-card .quiz-gift{padding:14px 12px 16px}}
 .pc .free{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:11px 12px;margin-top:12px;text-align:center;font-weight:800;font-size:17px}
 .price-notes{text-align:center;color:var(--muted);font-size:15px;margin-top:26px;display:grid;gap:4px}
 .pc{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);padding:30px;display:flex;flex-direction:column}
@@ -389,6 +392,17 @@ footer .col a:hover{color:var(--blue)}
 .float.hide{transform:translateY(140%);opacity:0;pointer-events:none}
 .mbar{display:none}
 
+/* individual lessons */
+.solo{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;background:var(--sky);border:2px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);padding:48px}
+.solo h2{font-size:clamp(26px,3.4vw,42px)}
+.solo-l p{margin:16px 0 28px;font-size:18px;max-width:460px}
+.solo-r{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rate{background:var(--paper);border:2px solid var(--ink);border-radius:24px;padding:26px 12px;text-align:center}
+.rate span{display:block;font-weight:800;font-size:15px}
+.rate b{display:block;font-family:Unbounded;font-size:44px;line-height:1.1;margin:12px 0 4px;white-space:nowrap}
+.rate small{font-size:15px;font-weight:600}
+.rate.member{background:var(--yellow);transform:rotate(3deg);box-shadow:0 6px 0 var(--ink)}
+
 /* playful shapes */
 .shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .shapes i{position:absolute;display:block;width:110px;height:38px;border-radius:99px;border:2px solid var(--ink);animation:bob 7s ease-in-out infinite alternate}
@@ -483,6 +497,7 @@ body:has(.go) footer{margin-top:0}
 }
 
 @media (max-width:980px){
+  .solo{grid-template-columns:1fr;gap:30px}
   .p-split{grid-template-columns:1fr;gap:36px;text-align:center}
   .p-split p{margin-left:auto;margin-right:auto}
   .p-photo{width:100%;max-width:400px;margin:0 auto}
@@ -500,6 +515,9 @@ body:has(.go) footer{margin-top:0}
   .shapes.page i:nth-child(6),.shapes.end i:nth-child(6){bottom:12px;right:14%}
   .shapes.page i:nth-child(3),.shapes.page i:nth-child(5),.shapes.end i:nth-child(3),.shapes.end i:nth-child(5),.shapes.home i{display:none}
   .events{grid-template-columns:1fr;gap:18px}
+  .solo{padding:28px 20px 30px;border-radius:26px}
+  .solo-l p{font-size:16px;margin:12px 0 22px}.solo .btn{width:100%;padding-left:12px;padding-right:12px}
+  .solo-r{gap:12px}.rate{padding:20px 6px}.rate b{font-size:33px}.rate span{font-size:14px}
   .ev{padding:24px 18px}.ev .em{width:112px;height:112px;font-size:56px;margin-bottom:14px}.ev h2{font-size:23px}
   .go{padding:84px 0}
   html{scroll-padding-top:70px}
@@ -557,13 +575,15 @@ body:has(.go) footer{margin-top:0}
   .quiz-burst{width:128px;height:128px;font-size:58px;margin-bottom:18px}
   .quiz-quote{padding:12px 16px}.quiz-quote blockquote{font-size:16px}
   .s-promise .quiz-q{font-size:23px}
-  .quiz-gift{padding:18px 14px 20px;margin-top:18px}
-  .quiz-gift span{font-size:20px}.quiz-gift strong{font-size:62px}
+  .quiz-gift{padding:18px 16px 20px;margin-top:14px}
+  .quiz-gift strong{font-size:21px}
+  .quiz-gift p{font-size:15px}
+  .quiz-gift ul{font-size:15px;margin-top:14px;gap:8px}
   .quiz-sub{margin:-6px 0 16px}
   .quiz-card .slot{padding:13px 12px;gap:1px}
   .quiz-card .slot b{font-size:19px}.quiz-card .slot span{font-size:16px}
   .quiz-card .slot em{margin-top:8px;font-size:14px;padding:9px 16px}
-  .quiz-free{font-size:16px;margin-top:16px;padding:8px 18px}
+  .quiz-free{font-size:16px;margin-top:16px}
   .quiz-other{margin-top:12px}
   .picker{padding:20px 16px;border-radius:18px}
   .picker h3{font-size:18px;margin-bottom:14px}

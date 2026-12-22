@@ -37,7 +37,7 @@ var CONFIG = {
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
     if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t(el.dataset.msg || "wa.msg")); });
     /* English goes to the quiz, RU / LV to the age picker or contacts until the quiz is translated */
-    var home = onHome ? "" : "index.html", en = l === "en";
+    var home = onHome ? "" : "./", en = l === "en";
     $$("[data-go]").forEach(function (el) { el.href = home + (en ? "#quiz" : el.dataset.go === "signup" ? "#contacts" : "#groups"); });
     if (current) pick(l === "en" ? null : current);
   }
@@ -272,9 +272,10 @@ var CONFIG = {
         title(P.h);
         add("p", "quiz-p", P.p);
         var f = add("div", "quiz-gift");
-        add("span", "", P.free, f);
-        add("strong", "", P.big, f);
+        add("strong", "", P.free, f);
         add("p", "", P.why, f);
+        var ul = add("ul", "", null, f);
+        P.list.forEach(function (x) { add("li", "", x, ul); });
         nextBtn(P.cta);
       },
       result: function () {
@@ -284,7 +285,7 @@ var CONFIG = {
         fillSlots(add("div", "slots"), g === "Kids" ? "2" : "3", function (name, days, time) {
           return message(Q.msg.group + name + " (" + days + ", " + time + ")");
         });
-        add("p", "quiz-free", "🎁 " + R.f);
+        add("p", "quiz-free", "✓ " + R.f);
         if (waUrl) {
           var o = add("a", "quiz-other", R.other);
           o.href = waLink(message(Q.msg.none)); o.target = "_blank"; o.rel = "noopener";
@@ -330,9 +331,29 @@ var CONFIG = {
   var nav = (navigator.language || "").slice(0, 2);
   setLang(q || saved || (nav === "lv" || nav === "en" ? nav : "ru"));
 
-  /* arriving from another page at #quiz or #groups: the block is hidden until the language is set, so scroll again */
-  var target = /^#[\w-]+$/.test(location.hash) && $(location.hash);
-  if (target) window.addEventListener("load", function () {
-    setTimeout(function () { target.scrollIntoView({ behavior: "instant", block: "start" }); }, 0);
+  /* --- links inside the page scroll without changing the address, so a reload starts from the top --- */
+  function clean() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a");
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (onHome && link.classList.contains("logo")) { e.preventDefault(); window.scrollTo(0, 0); return; }
+    var h = link.getAttribute("href") || "";
+    if (onHome) h = h.replace(/^\.\//, "");
+    var el = /^#[\w-]+$/.test(h) && $(h);
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ block: "start" });
+    if (link.classList.contains("skip")) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+  });
+  var entry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  var reloaded = !!entry && entry.type === "reload";
+  var target = !reloaded && /^#[\w-]+$/.test(location.hash) && $(location.hash);
+  if (reloaded) { history.scrollRestoration = "manual"; clean(); }
+  /* arriving from another page at #quiz or #groups: the block is hidden until the language is set, so scroll here */
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      if (target) { target.scrollIntoView({ behavior: "instant", block: "start" }); clean(); }
+      if (reloaded) { window.scrollTo({ top: 0, behavior: "instant" }); history.scrollRestoration = "auto"; }
+    }, 0);
   });
 })();

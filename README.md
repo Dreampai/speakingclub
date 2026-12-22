@@ -25,5 +25,5 @@ Normal visitors don't see them.
 The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in all four pages.
 
 ## English first
-Blocks marked `data-only="en"` (quiz, three membership tiers, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
-Blocks marked `data-not="en"` (the older FAQ questions) are the reverse: shown in RU / LV only.
+Blocks marked `data-only="en"` (quiz, three membership tiers, individual lessons, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
+Blocks marked `data-not="en"` (the age picker with group cards, the older FAQ questions) are the reverse: shown in RU / LV only.

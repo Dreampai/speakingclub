@@ -30,7 +30,7 @@
 
 <header id="top">
   <div class="wrap nav">
-    <a href="index.html" class="logo" aria-label="Speaking Club">
+    <a href="./" class="logo" aria-label="Speaking Club">
       <img class="mark" src="img/logo-mark.svg" alt="" width="46" height="46">
       <img class="word" src="img/wordmark.svg" alt="Speaking Club" width="136" height="23">
     </a>
@@ -43,7 +43,7 @@
       <div class="lang" id="lang" role="group" aria-label="Language">
         <button data-l="ru" aria-pressed="true">RU</button><button data-l="lv" aria-pressed="false">LV</button><button data-l="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-main" href="index.html#contacts" data-go="signup" data-i="cta.signup">Записаться</a>
+      <a class="btn btn-main" href="./#contacts" data-go="signup" data-i="cta.signup">Записаться</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span></button>
     </div>
   </div>
@@ -93,43 +93,6 @@
     </div>
   </section>
 
-  <!-- GROUPS -->
-  <section id="groups">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><span class="tag" data-i="nav.groups">Группы</span><h2 data-i="groups.h2">Найдите свою группу по возрасту</h2></div>
-        <p data-i="groups.p">Группы собраны по возрасту и уровню, чтобы каждому было интересно и комфортно говорить.</p>
-      </div>
-      <div class="picker reveal" data-not="en">
-        <h3 id="age-l" data-i="ap.q">Сколько лет вашему ребёнку?</h3>
-        <div class="ages" id="ages" role="group" aria-labelledby="age-l"><button type="button" data-age="9" aria-pressed="false">9</button><button type="button" data-age="10" aria-pressed="false">10</button><button type="button" data-age="11" aria-pressed="false">11</button><button type="button" data-age="12" aria-pressed="false">12</button><button type="button" data-age="13" aria-pressed="false">13</button><button type="button" data-age="14" aria-pressed="false">14</button><button type="button" data-age="15" aria-pressed="false">15</button><button type="button" data-age="16" aria-pressed="false">16</button><button type="button" data-age="17" aria-pressed="false">17</button></div>
-        <div aria-live="polite">
-          <div class="age-res" id="age-res" hidden>
-            <p class="age-title" id="age-title"></p>
-            <div class="slots" id="age-slots"></div>
-            <p class="age-note" data-i="ap.note">Первые 2 занятия бесплатно. Не подходит время? Напишите нам, что-нибудь придумаем.</p>
-          </div>
-        </div>
-      </div>
-      <div class="groups reveal" id="group-cards">
-        <article class="g c2" data-g="2">
-          <span class="emo" aria-hidden="true">🚀</span>
-          <span class="age" data-i="age.2">9–12 лет</span>
-          <h3>Kids</h3>
-          <p data-i="g2.p">Учимся строить фразы и не бояться говорить. Грамматика — по ходу, в играх и мини-проектах.</p>
-          <div class="more"><span><span data-only="en" data-i="from"></span><span data-not="en">110 €</span> / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
-        </article>
-        <article class="g c3" data-g="3">
-          <span class="emo" aria-hidden="true">🎧</span>
-          <span class="age" data-i="age.3">13–17 лет</span>
-          <h3>Teens</h3>
-          <p data-i="g3.p">Обсуждаем то, что интересно подросткам, и подтягиваем школьную программу между делом.</p>
-          <div class="more"><span><span data-only="en" data-i="from"></span><span data-not="en">110 €</span> / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- LESSON: what happens in an hour + what changes for the child (English only for now) -->
   <section id="lesson" data-only="en">
     <div class="wrap lesson-grid">
@@ -154,6 +117,43 @@
         </ul>
         <a class="btn btn-yellow" href="#quiz" data-i="ch.cta"></a>
       </aside>
+    </div>
+  </section>
+
+  <!-- GROUPS: RU / LV only, until the quiz is translated -->
+  <section id="groups" data-not="en">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="tag" data-i="nav.groups">Группы</span><h2 data-i="groups.h2">Найдите свою группу по возрасту</h2></div>
+        <p data-i="groups.p">Группы собраны по возрасту и уровню, чтобы каждому было интересно и комфортно говорить.</p>
+      </div>
+      <div class="picker reveal">
+        <h3 id="age-l" data-i="ap.q">Сколько лет вашему ребёнку?</h3>
+        <div class="ages" id="ages" role="group" aria-labelledby="age-l"><button type="button" data-age="9" aria-pressed="false">9</button><button type="button" data-age="10" aria-pressed="false">10</button><button type="button" data-age="11" aria-pressed="false">11</button><button type="button" data-age="12" aria-pressed="false">12</button><button type="button" data-age="13" aria-pressed="false">13</button><button type="button" data-age="14" aria-pressed="false">14</button><button type="button" data-age="15" aria-pressed="false">15</button><button type="button" data-age="16" aria-pressed="false">16</button><button type="button" data-age="17" aria-pressed="false">17</button></div>
+        <div aria-live="polite">
+          <div class="age-res" id="age-res" hidden>
+            <p class="age-title" id="age-title"></p>
+            <div class="slots" id="age-slots"></div>
+            <p class="age-note" data-i="ap.note">Первые 2 занятия бесплатно. Не подходит время? Напишите нам, что-нибудь придумаем.</p>
+          </div>
+        </div>
+      </div>
+      <div class="groups reveal" id="group-cards">
+        <article class="g c2" data-g="2">
+          <span class="emo" aria-hidden="true">🚀</span>
+          <span class="age" data-i="age.2">9–12 лет</span>
+          <h3>Kids</h3>
+          <p data-i="g2.p">Учимся строить фразы и не бояться говорить. Грамматика — по ходу, в играх и мини-проектах.</p>
+          <div class="more"><span>110 € / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
+        </article>
+        <article class="g c3" data-g="3">
+          <span class="emo" aria-hidden="true">🎧</span>
+          <span class="age" data-i="age.3">13–17 лет</span>
+          <h3>Teens</h3>
+          <p data-i="g3.p">Обсуждаем то, что интересно подросткам, и подтягиваем школьную программу между делом.</p>
+          <div class="more"><span>110 € / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -232,14 +232,31 @@
     </div>
   </section>
 
+  <!-- INDIVIDUAL LESSONS (English only for now) -->
+  <section id="individual" data-only="en" style="padding-top:0">
+    <div class="wrap">
+      <div class="solo reveal">
+        <div class="solo-l">
+          <h2 data-i="in.h2"></h2>
+          <p data-i="in.p"></p>
+          <a class="btn btn-wa" href="#" data-wa data-msg="wa.solo" target="_blank" rel="noopener" data-i="in.cta"></a>
+        </div>
+        <div class="solo-r">
+          <div class="rate"><span data-i="in.one"></span><b>30 €</b><small data-i="in.hour"></small></div>
+          <div class="rate member"><span data-i="in.mem"></span><b>20 €</b><small data-i="in.hour"></small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- STEPS -->
   <section style="padding-top:0">
     <div class="wrap">
       <div class="sec-head reveal"><div><span class="tag" data-i="st.tag">Как попасть на занятия</span><h2 data-i="st.h2">Три шага — и вы в группе</h2></div></div>
       <div class="steps reveal">
-        <div class="st"><h3 data-i="st1.h">Напишите нам</h3><p data-i="st1.p">В Direct в Instagram, в WhatsApp или через анкету.</p></div>
-        <div class="st"><h3 data-i="st2.h">Выберите группу</h3><p data-i="st2.p">Подскажем группу по возрасту и уровню и подберём удобное время.</p></div>
-        <div class="st"><h3 data-i="st3.h">Приходите на занятие</h3><p data-i="st3.p">Первые два занятия бесплатно. Просто приходите и говорите.</p></div>
+        <div class="st"><h3 data-i="st1.h">Выберите возраст</h3><p data-i="st1.p">Сразу увидите группу, дни и время.</p></div>
+        <div class="st"><h3 data-i="st2.h">Напишите нам</h3><p data-i="st2.p">В WhatsApp или Instagram. Там же вместе выберем группу.</p></div>
+        <div class="st"><h3 data-i="st3.h">Приходите на занятие</h3><p data-i="st3.p">Первые два занятия бесплатно.</p></div>
       </div>
     </div>
   </section>
@@ -272,7 +289,6 @@
           <a class="btn btn-wa" href="#" data-wa target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" stroke-width="1.5"/></svg>
             WhatsApp</a>
-          <a class="btn btn-yellow" href="https://forms.gle/szWX2ShNWEjLgsoKA" target="_blank" rel="noopener">📝 <span data-i="cta.form">Заполнить анкету</span></a>
         </div>
       </div>
     </div>
@@ -287,7 +303,6 @@
           <dt data-i="addr">Адрес</dt><dd><span data-i="riga">Рига, центр</span><span data-cfg="address"></span></dd>
           <dt data-wa data-i="phone">Телефон / WhatsApp</dt><dd data-wa><a href="#" data-wa data-cfg="phone"></a> <span class="ph">+371 …</span></dd>
           <dt>Instagram</dt><dd><a href="https://instagram.com/speakingclub.lv" target="_blank" rel="noopener">@speakingclub.lv</a></dd>
-          <dt data-i="form">Анкета для записи</dt><dd><a href="https://forms.gle/szWX2ShNWEjLgsoKA" target="_blank" rel="noopener" data-i="form.a">Заполнить за 1 минуту →</a></dd>
           <dt data-i="hours">Часы работы</dt><dd><span data-i="hours.v">По расписанию групп</span></dd>
         </dl>
       </div>
@@ -308,7 +323,7 @@
   <div class="wrap">
     <div class="f-grid">
       <div class="col">
-        <a href="index.html" class="logo" style="margin-bottom:14px" aria-label="Speaking Club">
+        <a href="./" class="logo" style="margin-bottom:14px" aria-label="Speaking Club">
       <img class="mark" src="img/logo-mark.svg" alt="" width="46" height="46">
       <img class="word" src="img/wordmark.svg" alt="Speaking Club" width="136" height="23">
     </a>
@@ -316,7 +331,6 @@
       </div>
       <div class="col"><b data-i="addr">Адрес</b><span data-i="riga">Рига, центр</span><br>K. Barona iela 88</div>
       <div class="col"><b data-i="ft.c">Связь</b><a href="https://instagram.com/speakingclub.lv" target="_blank" rel="noopener">Instagram @speakingclub.lv</a><br><a href="#" data-wa data-cfg="phone"></a><span class="ph">телефон / WhatsApp</span></div>
-      <div class="col"><b data-i="ft.s">Запись</b><a href="https://forms.gle/szWX2ShNWEjLgsoKA" target="_blank" rel="noopener" data-i="ft.f">Анкета →</a></div>
     </div>
     <p class="copy">© <span id="year">2026</span> Speaking Club <span class="ph">· политика конфиденциальности · реквизиты компании</span></p>
   </div>
