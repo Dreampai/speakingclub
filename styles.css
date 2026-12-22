@@ -35,7 +35,10 @@ button{font:inherit;color:inherit}
 
 .tag{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--violet)}
 .tag:before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
-section{padding:104px 0}
+section{padding:80px 0}
+#steps{padding:0}
+#reviews{padding-bottom:56px}
+#contacts{padding:0 0 56px}
 .sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:48px;flex-wrap:wrap}
 .sec-head h2,.h2{font-size:clamp(30px,4.4vw,52px);max-width:720px;margin-top:14px}
 .sec-head p{max-width:380px;color:var(--muted)}
@@ -276,7 +279,8 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 /* prices */
 .prices{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start;max-width:860px;margin:0 auto}
 .prices.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;align-items:stretch}
-.three .pc{padding:30px 22px}
+.three .pc{padding:30px 22px;position:relative}
+.pc .badge.value{background:var(--green);transform:translateX(-50%) rotate(2deg)}
 .prices.three .sum{font-size:clamp(32px,3vw,39px);white-space:nowrap}
 .prices.three .sum small{font-size:15px}
 .three ul{align-content:start}
@@ -376,7 +380,7 @@ details p{color:var(--muted);padding:0 50px 22px 0;max-width:720px}
 .info dd a:hover{text-decoration:underline}
 
 /* footer */
-footer{padding:64px 0 40px;border-top:1px solid var(--line);margin-top:40px}
+footer{padding:48px 0 32px;border-top:1px solid var(--line)}
 .f-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:start}
 footer .col b{display:block;margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 footer .col a:hover{color:var(--blue)}
@@ -394,6 +398,7 @@ footer .col a:hover{color:var(--blue)}
 
 /* individual lessons */
 .solo{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;background:var(--sky);border:2px solid var(--ink);border-radius:32px;box-shadow:0 10px 0 var(--ink);padding:48px}
+.online{display:inline-block;background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-weight:800;font-size:14px;margin-bottom:14px}
 .solo h2{font-size:clamp(26px,3.4vw,42px)}
 .solo-l p{margin:16px 0 28px;font-size:18px;max-width:460px}
 .solo-r{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -462,8 +467,6 @@ footer .col a:hover{color:var(--blue)}
 .go h2{font-size:clamp(28px,4.4vw,52px);max-width:720px;margin:0 auto 30px;position:relative}
 .go .btn{position:relative;font-size:19px;padding:19px 38px}
 .go p{position:relative;margin-top:24px;font-weight:700}
-.go+*{margin-top:0}
-body:has(.go) footer{margin-top:0}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
@@ -523,7 +526,10 @@ body:has(.go) footer{margin-top:0}
   html{scroll-padding-top:70px}
   body{font-size:16px}
   .wrap{padding:0 18px}
-  section{padding:60px 0}
+  section{padding:52px 0}
+  #steps{padding:0}
+  #reviews{padding-bottom:36px}
+  #contacts{padding:0 0 36px}
   .sec-head{margin-bottom:28px;gap:10px}
   .sec-head h2,.h2{font-size:28px}
   .sec-head p{font-size:15px}
@@ -643,7 +649,7 @@ body:has(.go) footer{margin-top:0}
   .info{padding:22px}
   .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .f-grid .col:first-child{grid-column:span 2}
-  footer{padding:44px 0 110px}
+  footer{padding:36px 0 110px}
   .float{display:none}
   .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;gap:8px;transition:transform .3s var(--ease)}
   .mbar.hide{transform:translateY(160%)}
