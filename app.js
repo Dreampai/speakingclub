@@ -312,6 +312,25 @@ var CONFIG = {
     go(0, true);
   })();
 
+  /* --- lesson clips: load and play only while on screen; with reduced motion they get normal controls --- */
+  var clips = $$("[data-clip]");
+  if (clips.length) {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      clips.forEach(function (v) { v.controls = true; });
+    } else {
+      var vo = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (!e.isIntersecting) { v.pause(); return; }
+          var p = v.play();
+          /* a phone in low power mode refuses to autoplay: offer a play button instead */
+          if (p) p.catch(function (err) { if (err.name === "NotAllowedError") v.controls = true; });
+        });
+      }, { threshold: 0.3 });
+      clips.forEach(function (v) { v.muted = true; vo.observe(v); });
+    }
+  }
+
   /* --- typing bubble --- */
   var phrases = ["Let's speak English!", "How was your day?", "I can do it!", "Nice to meet you!", "What do you think?"];
   var typed = $("#typed"), pi = 0, ci = phrases[0].length, del = true;

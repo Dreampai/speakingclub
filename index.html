@@ -95,10 +95,19 @@
 
   <!-- LESSON: what happens in an hour + what changes for the child (English only for now) -->
   <section id="lesson" data-only="en">
+    <div class="wrap">
+      <span class="tag" data-i="ls.tag"></span>
+      <h2 class="h2" data-i="ls.h2"></h2>
+      <!-- short silent clips: they load and play only while on screen (app.js) -->
+      <div class="clips">
+        <video data-clip muted loop playsinline preload="none" width="480" height="852" poster="img/clip-1.jpg" src="img/clip-1.mp4" aria-label="Kids group playing a speaking game with the teacher"></video>
+        <video data-clip muted loop playsinline preload="none" width="480" height="852" poster="img/clip-2.jpg" src="img/clip-2.mp4" aria-label="Teens group working on words together in a lesson"></video>
+        <video data-clip muted loop playsinline preload="none" width="480" height="852" poster="img/clip-3.jpg" src="img/clip-3.mp4" aria-label="Kids group acting out words in a game"></video>
+        <video data-clip muted loop playsinline preload="none" width="480" height="852" poster="img/clip-4.jpg" src="img/clip-4.mp4" aria-label="Three teens laughing during an exercise"></video>
+      </div>
+    </div>
     <div class="wrap lesson-grid">
       <div class="reveal">
-        <span class="tag" data-i="ls.tag"></span>
-        <h2 class="h2" data-i="ls.h2"></h2>
         <ol class="timeline">
           <li><h3 data-i="ls1.h"></h3><p data-i="ls1.p"></p></li>
           <li><h3 data-i="ls2.h"></h3><p data-i="ls2.p"></p></li>
@@ -109,6 +118,7 @@
         </ol>
       </div>
       <aside class="change reveal">
+        <img src="img/hug.jpg" alt="The teacher and the group in a big hug" width="900" height="800" loading="lazy">
         <h3 data-i="ch.h"></h3>
         <ul>
           <li><span aria-hidden="true">🫶</span><p data-i="ch1"></p></li>

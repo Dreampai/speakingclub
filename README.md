@@ -10,6 +10,9 @@ Hosted on GitHub Pages — no build step: `index.html` (main page), `about.html`
 - **Latvian / English text**: `i18n.js`, same `data-i` key as in the HTML.
 - **Photos**: replace the illustrations (see HTML comments) with `<img>` or `background-image`, put files in `img/`.
 
+## Lesson clips
+`img/clip-1.mp4` to `clip-4.mp4` (silent, about 1 MB each, with a `.jpg` still for each) are shown in "Inside a lesson". Keep new clips short and small, and strip location data from photos before adding them: this repository is public.
+
 ## Quiz (English)
 Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}` is the child's name, `*text*` is highlighted). Hope screens move on by themselves after a few seconds. The card has one fixed height so the page never jumps. Steps and logic: `app.js`.
 Answers are not stored or sent anywhere; they only go into the WhatsApp message the parent sends.
