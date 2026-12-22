@@ -280,7 +280,7 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 .prices{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start;max-width:860px;margin:0 auto}
 .prices.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;align-items:stretch}
 .three .pc{padding:30px 22px;position:relative}
-.pc .badge.value{background:var(--green);transform:translateX(-50%) rotate(2deg)}
+.pc .badge.value{transform:translateX(-50%) rotate(2deg)}
 .prices.three .sum{font-size:clamp(32px,3vw,39px);white-space:nowrap}
 .prices.three .sum small{font-size:15px}
 .three ul{align-content:start}
