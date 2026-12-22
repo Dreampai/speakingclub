@@ -355,7 +355,7 @@ var CONFIG = {
   document.addEventListener("click", function (e) {
     var link = e.target.closest && e.target.closest("a");
     if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (onHome && link.classList.contains("logo")) { e.preventDefault(); window.scrollTo(0, 0); return; }
+    if (onHome && (link.classList.contains("logo") || link.hasAttribute("data-home"))) { e.preventDefault(); window.scrollTo(0, 0); return; }
     var h = link.getAttribute("href") || "";
     if (onHome) h = h.replace(/^\.\//, "");
     var el = /^#[\w-]+$/.test(h) && $(h);
