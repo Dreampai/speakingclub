@@ -119,13 +119,16 @@
         <div><span class="tag" data-i="nav.groups">Группы</span><h2 data-i="groups.h2">Найдите свою группу по возрасту</h2></div>
         <p data-i="groups.p">Группы собраны по возрасту и уровню, чтобы каждому было интересно и комфортно говорить.</p>
       </div>
-      <div class="finder reveal" role="group" aria-labelledby="finder-l">
-        <b id="finder-l" data-i="finder.l">Кому подбираем?</b>
-        <div class="ages">
-          <button data-g="2" aria-pressed="false" data-i="age.2">9–12 лет</button>
-          <button data-g="3" aria-pressed="false" data-i="age.3">13–17 лет</button>
+      <div class="picker reveal">
+        <h3 id="age-l" data-i="ap.q">Сколько лет вашему ребёнку?</h3>
+        <div class="ages" id="ages" role="group" aria-labelledby="age-l"><button type="button" data-age="9" aria-pressed="false">9</button><button type="button" data-age="10" aria-pressed="false">10</button><button type="button" data-age="11" aria-pressed="false">11</button><button type="button" data-age="12" aria-pressed="false">12</button><button type="button" data-age="13" aria-pressed="false">13</button><button type="button" data-age="14" aria-pressed="false">14</button><button type="button" data-age="15" aria-pressed="false">15</button><button type="button" data-age="16" aria-pressed="false">16</button><button type="button" data-age="17" aria-pressed="false">17</button></div>
+        <div aria-live="polite">
+          <div class="age-res" id="age-res" hidden>
+            <p class="age-title" id="age-title"></p>
+            <div class="slots" id="age-slots"></div>
+            <p class="age-note" data-i="ap.note">Первые 2 занятия бесплатно. Не подходит время? Напишите нам, что-нибудь придумаем.</p>
+          </div>
         </div>
-        <span class="res" id="finder-res" aria-live="polite"></span>
       </div>
       <div class="groups reveal" id="group-cards">
         <article class="g c2" data-g="2">
@@ -168,6 +171,33 @@
         <div class="vs-row"><div class="no" data-i="vs4n">Зубрёжка правил</div><div class="arr">→</div><div class="yes" data-i="vs4y">Грамматика через игру</div></div>
         <div class="vs-row"><div class="no" data-i="vs5n">Страх ошибиться</div><div class="arr">→</div><div class="yes" data-i="vs5y">Дружелюбная атмосфера</div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- LESSON: what happens in an hour + what changes for the child (English only for now) -->
+  <section id="lesson" data-only="en">
+    <div class="wrap lesson-grid">
+      <div class="reveal">
+        <span class="tag" data-i="ls.tag"></span>
+        <h2 class="h2" data-i="ls.h2"></h2>
+        <ol class="timeline">
+          <li><h3 data-i="ls1.h"></h3><p data-i="ls1.p"></p></li>
+          <li><h3 data-i="ls2.h"></h3><p data-i="ls2.p"></p></li>
+          <li><h3 data-i="ls3.h"></h3><p data-i="ls3.p"></p></li>
+          <li><h3 data-i="ls4.h"></h3><p data-i="ls4.p"></p></li>
+          <li><h3 data-i="ls5.h"></h3><p data-i="ls5.p"></p></li>
+          <li><h3 data-i="ls6.h"></h3><p data-i="ls6.p"></p></li>
+        </ol>
+      </div>
+      <aside class="change reveal">
+        <h3 data-i="ch.h"></h3>
+        <ul>
+          <li><span aria-hidden="true">🫶</span><p data-i="ch1"></p></li>
+          <li><span aria-hidden="true">✨</span><p data-i="ch2"></p></li>
+          <li><span aria-hidden="true">💬</span><p data-i="ch3"></p></li>
+        </ul>
+        <a class="btn btn-yellow" href="#groups" data-i="ch.cta"></a>
+      </aside>
     </div>
   </section>
 
@@ -261,10 +291,10 @@
         <table class="sched">
           <thead><tr><th data-i="sc.g">Группа</th><th data-i="sc.d">Дни</th><th data-i="sc.t">Время</th></tr></thead>
           <tbody>
-            <tr data-g="2" data-days="1,3"><td><span class="dot" style="background:var(--sky)"></span>Kids 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>17:15–18:15</td></tr>
-            <tr data-g="2" data-days="2,4"><td><span class="dot" style="background:var(--sky)"></span>Kids 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>17:15–18:15</td></tr>
-            <tr data-g="3" data-days="1,3"><td><span class="dot" style="background:var(--yellow)"></span>Teens 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>18:30–19:30</td></tr>
-            <tr data-g="3" data-days="2,4"><td><span class="dot" style="background:var(--yellow)"></span>Teens 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>18:30–19:30</td></tr>
+            <tr data-g="2" data-name="Kids 1" data-days="1,3"><td><span class="dot" style="background:var(--sky)"></span>Kids 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>17:15–18:15</td></tr>
+            <tr data-g="2" data-name="Kids 2" data-days="2,4"><td><span class="dot" style="background:var(--sky)"></span>Kids 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>17:15–18:15</td></tr>
+            <tr data-g="3" data-name="Teens 1" data-days="1,3"><td><span class="dot" style="background:var(--yellow)"></span>Teens 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>18:30–19:30</td></tr>
+            <tr data-g="3" data-name="Teens 2" data-days="2,4"><td><span class="dot" style="background:var(--yellow)"></span>Teens 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>18:30–19:30</td></tr>
           </tbody>
         </table>
       </div>
@@ -385,7 +415,7 @@
 </div>
 <div class="mbar" id="mbar">
   <a class="btn btn-main" href="#contacts" data-i="hero.cta1">Записаться на пробное →</a>
-  <a class="btn btn-ig sq" href="https://ig.me/m/speakingclub.lv" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+  <a class="btn btn-wa sq" href="#" data-wa target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="#14163a" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" stroke-width="1.5"/></svg></a>
 </div>
 
 <footer>

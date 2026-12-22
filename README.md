@@ -9,6 +9,10 @@ Hosted on GitHub Pages — no build step, just `index.html`, `styles.css`, `i18n
 - **Latvian / English text**: `i18n.js`, same `data-i` key as in the HTML.
 - **Photos**: replace the illustrations (see HTML comments) with `<img>` or `background-image`, put files in `img/`.
 
+## Age picker
+Ages 9–12 go to Kids, 13–17 to Teens. Days and times come from the schedule table in `index.html`, so edit them only there.
+The WhatsApp messages parents send are `wa.msg` and `wa.slot` (`i18n.js`, all three languages).
+
 ## Draft mode
 Open the site with `?draft` (e.g. `.../speakingclub/?draft`) to see yellow notes about content still to fill in.
 Normal visitors don't see them.
@@ -16,5 +20,5 @@ Normal visitors don't see them.
 The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in `index.html`.
 
 ## English first
-Blocks marked `data-only="en"` in `index.html` (individual lessons, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
+Blocks marked `data-only="en"` in `index.html` (lesson timeline, individual lessons, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
 Blocks marked `data-not="en"` (the older FAQ questions) are the reverse: shown in RU / LV only.

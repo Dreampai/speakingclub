@@ -22,7 +22,11 @@ window.I18N = {
     "v4.h": "Mazas grupas", "v4.p": "Līdz 8 cilvēkiem, lai katrs tiktu sadzirdēts.",
     "n1": "vecuma grupas: Kids un Teens", "n2": "maksimālais cilvēku skaits grupā", "n3": "minūtes dzīvas prakses nodarbībā", "n4": "izmēģinājuma nodarbības bez maksas",
     "groups.h2": "Atrodiet savu grupu pēc vecuma", "groups.p": "Grupas veidotas pēc vecuma un līmeņa, lai katram būtu interesanti un ērti runāt.",
-    "finder.l": "Kam meklējam?",
+    "ap.q": "Cik gadu ir jūsu bērnam?",
+    "ap.res": "{a} gadi: {g} grupa", "slot.cta": "Pieteikties WhatsApp →",
+    "ap.note": "Pirmās 2 nodarbības ir bez maksas. Neder laiks? Uzrakstiet mums, un kaut ko izdomāsim.",
+    "wa.msg": "Labdien! Vēlos pieteikt bērnu uz 2 bezmaksas nodarbībām.",
+    "wa.slot": "Labdien! Vēlos pieteikt bērnu uz 2 bezmaksas nodarbībām. Bērna vecums: {a}. Grupa: {g} ({d}, {t}).",
     "age.2": "9–12 gadi", "age.3": "13–17 gadi",
         "mo": "mēn.",
     "g2.p": "Mācāmies veidot teikumus un nebaidīties runāt. Gramatika — pa ceļam, spēlēs un mini projektos.",
@@ -69,8 +73,7 @@ window.I18N = {
     "cta.p": "Uzrakstiet mums — atradīsim grupu un laiku.", "cta.ig": "Rakstīt Instagram", "cta.form": "Aizpildīt anketu",
     "riga": "Rīga, centrs", "addr": "Adrese", "phone": "Tālrunis / WhatsApp",
     "form": "Pieteikuma anketa", "form.a": "Aizpildīt 1 minūtē →", "hours": "Darba laiks", "hours.v": "Pēc grupu grafika",
-    "ft.p": "Angļu valoda bērniem un pusaudžiem Rīgā.", "ft.c": "Saziņa", "ft.s": "Pieteikšanās", "ft.f": "Anketa →",
-    "res": "Iesakām: {g} · {d}, {t}", "resg": ["", "Kids", "Teens"]
+    "ft.p": "Angļu valoda bērniem un pusaudžiem Rīgā.", "ft.c": "Saziņa", "ft.s": "Pieteikšanās", "ft.f": "Anketa →"
   },
   en: {
     "title": "Speaking Club — English in Riga",
@@ -93,7 +96,11 @@ window.I18N = {
     "v4.h": "Small groups", "v4.p": "Up to 8 people, so everyone gets heard.",
     "n1": "age groups: Kids and Teens", "n2": "students max per group", "n3": "minutes of live practice per lesson", "n4": "free trial lessons",
     "groups.h2": "Find your group by age", "groups.p": "Groups are formed by age and level, so everyone feels comfortable speaking.",
-    "finder.l": "Who is it for?",
+    "ap.q": "How old is your child?",
+    "ap.res": "Age {a}: {g} group", "slot.cta": "Book on WhatsApp →",
+    "ap.note": "The first 2 lessons are free. Neither time works? Message us and we'll figure something out.",
+    "wa.msg": "Hi! I'd like to book 2 free lessons for my child.",
+    "wa.slot": "Hi! I'd like to book 2 free lessons for my child. Age: {a}. Group: {g} ({d}, {t}).",
     "age.2": "ages 9–12", "age.3": "ages 13–17",
         "mo": "month",
     "g2.p": "Building sentences and losing the fear of speaking. Grammar comes along the way, through games and mini projects.",
@@ -123,7 +130,7 @@ window.I18N = {
     "sc.h2": "When classes run", "sc.p": "Two Kids groups and two Teens groups. Message us to check available spots.",
     "sc.g": "Group", "sc.d": "Days", "sc.t": "Time", "today": "today",
     "d.mw": "Mon, Wed", "d.tt": "Tue, Thu",     "st.tag": "How to join", "st.h2": "Three steps and you're in",
-    "st1.h": "Message us", "st1.p": "On Instagram or through the sign-up form.",
+    "st1.h": "Message us", "st1.p": "On WhatsApp, Instagram or through the sign-up form.",
     "st2.h": "Pick a group", "st2.p": "We'll suggest a group by age and level and find a time that suits you.",
     "st3.h": "Come to class", "st3.p": "The first two lessons are free. Just come and talk.",
     "t.tag": "Nice to meet you",
@@ -133,7 +140,7 @@ window.I18N = {
     "rv1": "My Dasha is very shy, and starting to speak was a real ordeal for her. After just one month of lessons, she's talking! And she's much more confident. Honestly, I couldn't even imagine a result like this in such a short time. Thank you so much! ❤️",
     "rv2": "Artyom comes running from Speaking Club like a happy hurricane: his jacket isn't even off yet and I already know all the news! 😄 Thank you for this joy! ❤️",
     "rv3": "Really great lessons. Taya simply runs there every time.",
-    "faq.h2": "Frequently asked questions", "faq.p": "Didn't find your answer? Message us on Instagram and we'll tell you everything.",
+    "faq.h2": "Frequently asked questions", "faq.p": "Didn't find your answer? Message us on WhatsApp or Instagram and we'll tell you everything.",
     "cta.p": "Message us and we'll find your group and time.", "cta.ig": "Message on Instagram", "cta.form": "Fill in the form",
     "riga": "Riga, centre", "addr": "Address", "phone": "Phone / WhatsApp",
     "form": "Sign-up form", "form.a": "Takes 1 minute →", "hours": "Group hours", "hours.v": "Mon–Thu, 17:15–19:30",
@@ -167,11 +174,24 @@ window.I18N = {
     "a13": "You pay on the 3rd of every month and can stop at any time.",
     "q14": "What happens during school holidays?",
     "a14": "We work during the holidays.",
-    "res": "Our pick: {g} · {d}, {t}", "resg": ["", "Kids", "Teens"]
+    "ls.tag": "Inside a lesson", "ls.h2": "What happens in 60 minutes",
+    "ls1.h": "Remember last time", "ls1.p": "We go back over the topics from the previous lesson.",
+    "ls2.h": "Warm up with a game", "ls2.p": "A game or two to get into the mood.",
+    "ls3.h": "Meet a new topic", "ls3.p": "The teacher introduces something new.",
+    "ls4.h": "Test it with a Kahoot", "ls4.p": "A quick quiz game shows what everyone understood.",
+    "ls5.h": "Play some more", "ls5.p": "More games to put the new topic to use.",
+    "ls6.h": "Recap", "ls6.p": "We go over what we learned today.",
+    "ch.h": "What changes for your child",
+    "ch1": "<b>They feel safe using English</b> and get more comfortable with it.",
+    "ch2": "<b>They get interested</b> in learning the language.",
+    "ch3": "<b>They answer without translating</b> in their head first.",
+    "ch.cta": "Find your child's group"
   },
   /* Russian strings used only by JavaScript (the rest are read from the page) */
   ru: {
     "title": "Speaking Club — английский в Риге",
-    "res": "Подходит: {g} · {d}, {t}", "resg": ["", "Kids", "Teens"]
+    "ap.res": "Возраст {a}: группа {g}", "slot.cta": "Записаться в WhatsApp →",
+    "wa.msg": "Здравствуйте! Хочу записать ребёнка на 2 бесплатных занятия.",
+    "wa.slot": "Здравствуйте! Хочу записать ребёнка на 2 бесплатных занятия. Возраст: {a}. Группа: {g} ({d}, {t})."
   }
 };

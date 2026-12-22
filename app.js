@@ -1,7 +1,7 @@
 /* ===== Site settings — fill these in ===== */
 var CONFIG = {
-  whatsapp: "",   // international number, digits only, e.g. "37120000000". Empty = WhatsApp buttons are hidden.
-  phone: "",      // shown as text, e.g. "+371 20 000 000"
+  whatsapp: "37127555541",    // international number, digits only. Empty = WhatsApp buttons are hidden.
+  phone: "+371 27 555 541",   // shown as text
   address: "K. Barona iela 88"   // shown after "Riga, centre"
 };
 
@@ -12,10 +12,9 @@ var CONFIG = {
 
   /* --- contacts from CONFIG --- */
   var waUrl = CONFIG.whatsapp ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") : "";
-  $$("[data-wa]").forEach(function (el) {
-    if (!waUrl) { if (!doc.classList.contains("draft")) el.style.display = "none"; return; }
-    if (el.tagName === "A") el.href = waUrl;
-  });
+  var waEls = $$("[data-wa]");
+  if (!waUrl && !doc.classList.contains("draft")) waEls.forEach(function (el) { el.style.display = "none"; });
+  function waLink(msg) { return waUrl + "?text=" + encodeURIComponent(msg); }
   $$('[data-cfg="phone"]').forEach(function (el) { el.textContent = CONFIG.phone || ""; });
   $$('[data-cfg="address"]').forEach(function (el) { el.textContent = CONFIG.address ? " · " + CONFIG.address : ""; });
   $("#year").textContent = new Date().getFullYear();
@@ -35,7 +34,8 @@ var CONFIG = {
     document.title = t("title");
     $$("#lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
-    if (current) pick(current, true);
+    if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t("wa.msg")); });
+    if (current) pick(current);
   }
   $$("#lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.l); }); });
 
@@ -99,36 +99,35 @@ var CONFIG = {
     if (tr.dataset.days.split(",").indexOf(String(today)) > -1) tr.classList.add("today");
   });
 
-  /* --- age finder --- */
+  /* --- age picker: age -> group; days and times are read from the schedule table --- */
   var current = null;
-  var cards = $("#group-cards");
-  function pick(g, silent) {
-    current = g;
-    $$(".finder button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.g === g); });
-    cards.classList.add("filtering");
-    $$("[data-g]", $("#groups")).concat($$(".sched tr[data-g]")).forEach(function (el) {
-      if (el.tagName !== "BUTTON") el.classList.toggle("pick", el.dataset.g === g);
+  var cards = $("#group-cards"), ageRes = $("#age-res"), ageBtns = $$("#ages button");
+  function pick(age) {
+    current = age;
+    var g = age ? (+age <= 12 ? "2" : "3") : null;
+    ageBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.age === age); });
+    cards.classList.toggle("filtering", !!g);
+    $$(".g[data-g], .sched tr[data-g]").forEach(function (el) { el.classList.toggle("pick", el.dataset.g === g); });
+    ageRes.hidden = !g;
+    if (!g) return;
+    $("#age-title").textContent = t("ap.res").replace("{a}", age).replace("{g}", g === "2" ? "Kids" : "Teens");
+    var slots = $("#age-slots");
+    slots.textContent = "";
+    $$('.sched tr[data-g="' + g + '"]').forEach(function (r) {
+      var name = r.dataset.name, days = r.children[1].textContent, time = r.children[2].textContent;
+      var link = document.createElement("a");
+      link.className = "slot";
+      link.target = "_blank"; link.rel = "noopener";
+      link.href = waUrl ? waLink(t("wa.slot").replace("{a}", age).replace("{g}", name).replace("{d}", days).replace("{t}", time))
+        : "https://ig.me/m/speakingclub.lv";
+      [["small", name], ["b", days], ["span", time], ["em", t(waUrl ? "slot.cta" : "cta.ig")]].forEach(function (p) {
+        var n = document.createElement(p[0]); n.textContent = p[1]; link.appendChild(n);
+      });
+      slots.appendChild(link);
     });
-    var rows = $$('.sched tr[data-g="' + g + '"]');
-    var days = rows.map(function (r) { return r.children[1].textContent; }).join(" / ");
-    var res = t("res").replace("{g}", t("resg")[g - 1])
-      .replace("{d}", days).replace("{t}", rows[0].children[2].textContent);
-    $("#finder-res").innerHTML = res + ' &nbsp;<a href="#contacts" style="text-decoration:underline">' + t("cta.signup") + " →</a>";
-    if (!silent && window.innerWidth < 640) {
-      var target = $('.g[data-g="' + g + '"]');
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
   }
-  $$(".finder button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      if (current === b.dataset.g) {
-        current = null; cards.classList.remove("filtering");
-        $$(".pick").forEach(function (el) { el.classList.remove("pick"); });
-        b.setAttribute("aria-pressed", "false"); $("#finder-res").textContent = "";
-        return;
-      }
-      pick(b.dataset.g);
-    });
+  ageBtns.forEach(function (b) {
+    b.addEventListener("click", function () { pick(current === b.dataset.age ? null : b.dataset.age); });
   });
 
   /* --- typing bubble --- */
