@@ -17,8 +17,4 @@ The site is hidden from Google for now. When it is ready to be found, remove the
 
 ## English first
 Blocks marked `data-only="en"` in `index.html` (individual lessons, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
-
-## 3D parrot
-`mascot.js` draws the parrot with three.js (loaded from a CDN). Words under it: edit the buttons in `#words` in `index.html`;
-`data-act` picks the reaction (`wave`, `jump`, `follow`, `wow`, `shake`). The voice is the visitor's own browser voice.
-If 3D isn't available, or on data-saver, the logo image shows instead.
+Blocks marked `data-not="en"` (the older FAQ questions) are the reverse: shown in RU / LV only.

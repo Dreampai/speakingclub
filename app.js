@@ -131,22 +131,18 @@ var CONFIG = {
     });
   });
 
-  /* --- parrot's speech bubble: types idle phrases; mascot.js uses SCBubble.say() for spoken words --- */
+  /* --- typing bubble --- */
   var phrases = ["Let's speak English!", "How was your day?", "I can do it!", "Nice to meet you!", "What do you think?"];
-  var typed = $("#typed"), pi = 0, timer = null;
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var bubble = window.SCBubble = { typing: false, say: function (text) { type(text, 4500); } };
-  function type(text, hold) {
-    clearTimeout(timer);
-    var n = calm ? text.length : 0;
-    (function step() {
-      typed.textContent = text.slice(0, n) || "\u200b";
-      bubble.typing = n < text.length;
-      if (n++ < text.length) { timer = setTimeout(step, 60); return; }
-      if (!calm) timer = setTimeout(function () { pi = (pi + 1) % phrases.length; type(phrases[pi], 4500); }, hold);
+  var typed = $("#typed"), pi = 0, ci = phrases[0].length, del = true;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    (function tick() {
+      var p = phrases[pi];
+      if (del) { ci--; if (ci <= 0) { del = false; pi = (pi + 1) % phrases.length; } }
+      else { ci++; if (ci >= phrases[pi].length) { del = true; typed.textContent = phrases[pi]; return setTimeout(tick, 2200); } }
+      typed.textContent = phrases[pi].slice(0, ci) || "​";
+      setTimeout(tick, del ? 35 : 70);
     })();
   }
-  if (!calm) timer = setTimeout(function () { pi = 1; type(phrases[1], 4500); }, 5000);
 
   /* --- initial language: ?lang= > saved > browser > ru --- */
   var q = (location.search.match(/lang=(ru|lv|en)/) || [])[1];

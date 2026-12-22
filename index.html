@@ -70,22 +70,11 @@
           <div><b>9–17</b><span data-i="f3.s">лет — дети и подростки</span></div>
         </div>
       </div>
-      <div class="hero-side">
-        <div class="hero-art">
-          <div class="card-art a1"><img src="img/teacher-smile.jpg" alt="Samuel Garas, Speaking Club teacher" width="1100" height="945"></div>
-          <!-- 3D parrot: mascot.js draws it on the canvas. The image shows until it loads, or if 3D isn't available. -->
-          <button class="mascot" id="mascot" type="button" aria-label="Say hi to the parrot">
-            <span class="mascot-bg"></span>
-            <img src="img/logo-parrot.svg" alt="">
-            <canvas aria-hidden="true"></canvas>
-          </button>
-          <div class="sticker"><div><span data-i="sticker">2 занятия бесплатно</span><small data-i="sticker.s">для новых учеников</small></div></div>
-          <div class="bubble" id="bubble" aria-live="off"><span class="typed" id="typed">Let's speak English!</span></div>
-        </div>
-        <div class="words" id="words">
-          <b data-i="words">Нажми на слово, и попугай его скажет:</b>
-          <button type="button" data-act="wave">Hello!</button><button type="button" data-act="jump">Awesome</button><button type="button" data-act="follow">Butterfly</button><button type="button" data-act="wow">Pizza</button><button type="button" data-act="shake">Dinosaur</button>
-        </div>
+      <div class="hero-art">
+        <div class="card-art a1"><img src="img/teacher-smile.jpg" alt="Samuel Garas, Speaking Club teacher" width="1100" height="945"></div>
+        <div class="card-art a2"><img src="img/logo-parrot.svg" alt=""></div>
+        <div class="sticker"><div><span data-i="sticker">2 занятия бесплатно</span><small data-i="sticker.s">для новых учеников</small></div></div>
+        <div class="bubble"><span class="typed" id="typed">Let's speak English!</span> 💬</div>
       </div>
     </div>
   </section>
@@ -336,13 +325,13 @@
         <p data-i="faq.p">Не нашли ответ? Напишите нам в Instagram — ответим и всё расскажем.</p>
       </div>
       <div class="faq reveal">
-        <details open><summary data-i="q1">Сколько стоят занятия?</summary><div class="ans"><p data-i="a1">Абонемент — 110 € в месяц за 2 занятия в неделю. Разовое посещение — 15 €.</p></div></details>
-        <details><summary data-i="q2">Можно сначала попробовать?</summary><div class="ans"><p data-i="a2">Да, первые два занятия бесплатные. После них вы решаете, продолжать или нет.</p></div></details>
-        <details><summary data-i="q3">Сколько человек в группе?</summary><div class="ans"><p data-i="a3">До 8 учеников, чтобы у каждого было время говорить.</p></div></details>
-        <details><summary data-i="q4">Где проходят занятия?</summary><div class="ans"><p><span data-i="a4">Офлайн, в центре Риги. Точный адрес пришлём при записи.</span></p></div></details>
-        <details><summary data-i="q5">Ребёнок учит английский в школе, но не говорит. Поможете?</summary><div class="ans"><p data-i="a5">Именно на этом мы и сосредоточены: убираем страх ошибки и даём много разговорной практики в игровой форме.</p></div></details>
-        <details><summary data-i="q6">Как записаться?</summary><div class="ans"><p data-i="a6">Напишите нам в Instagram или WhatsApp, либо заполните анкету. Мы подберём группу и время.</p></div></details>
-        <details data-only="en"><summary data-i="q7"></summary><div class="ans"><p data-i="a7"></p></div></details>
+        <details data-not="en" open><summary data-i="q1">Сколько стоят занятия?</summary><div class="ans"><p data-i="a1">Абонемент — 110 € в месяц за 2 занятия в неделю. Разовое посещение — 15 €.</p></div></details>
+        <details data-not="en"><summary data-i="q2">Можно сначала попробовать?</summary><div class="ans"><p data-i="a2">Да, первые два занятия бесплатные. После них вы решаете, продолжать или нет.</p></div></details>
+        <details data-not="en"><summary data-i="q3">Сколько человек в группе?</summary><div class="ans"><p data-i="a3">До 8 учеников, чтобы у каждого было время говорить.</p></div></details>
+        <details data-not="en"><summary data-i="q4">Где проходят занятия?</summary><div class="ans"><p><span data-i="a4">Офлайн, в центре Риги. Точный адрес пришлём при записи.</span></p></div></details>
+        <details data-not="en"><summary data-i="q5">Ребёнок учит английский в школе, но не говорит. Поможете?</summary><div class="ans"><p data-i="a5">Именно на этом мы и сосредоточены: убираем страх ошибки и даём много разговорной практики в игровой форме.</p></div></details>
+        <details data-not="en"><summary data-i="q6">Как записаться?</summary><div class="ans"><p data-i="a6">Напишите нам в Instagram или WhatsApp, либо заполните анкету. Мы подберём группу и время.</p></div></details>
+        <details data-only="en" open><summary data-i="q7"></summary><div class="ans"><p data-i="a7"></p></div></details>
         <details data-only="en"><summary data-i="q8"></summary><div class="ans"><p data-i="a8"></p></div></details>
         <details data-only="en"><summary data-i="q9"></summary><div class="ans"><p data-i="a9"></p></div></details>
         <details data-only="en"><summary data-i="q10"></summary><div class="ans"><p data-i="a10"></p></div></details>
@@ -419,6 +408,5 @@
 
 <script src="i18n.js"></script>
 <script src="app.js"></script>
-<script type="module" src="mascot.js"></script>
 </body>
 </html>
