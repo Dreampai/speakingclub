@@ -2,7 +2,7 @@
 var CONFIG = {
   whatsapp: "",   // international number, digits only, e.g. "37120000000". Empty = WhatsApp buttons are hidden.
   phone: "",      // shown as text, e.g. "+371 20 000 000"
-  address: ""     // e.g. "Brīvības iela 1" — shown after "Riga, centre"
+  address: "K. Barona iela 88"   // shown after "Riga, centre"
 };
 
 (function () {
@@ -109,9 +109,10 @@ var CONFIG = {
     $$("[data-g]", $("#groups")).concat($$(".sched tr[data-g]")).forEach(function (el) {
       if (el.tagName !== "BUTTON") el.classList.toggle("pick", el.dataset.g === g);
     });
-    var row = $('.sched tr[data-g="' + g + '"]');
+    var rows = $$('.sched tr[data-g="' + g + '"]');
+    var days = rows.map(function (r) { return r.children[1].textContent; }).join(" / ");
     var res = t("res").replace("{g}", t("resg")[g - 1])
-      .replace("{d}", row.children[1].textContent).replace("{t}", row.children[2].textContent);
+      .replace("{d}", days).replace("{t}", rows[0].children[2].textContent);
     $("#finder-res").innerHTML = res + ' &nbsp;<a href="#contacts" style="text-decoration:underline">' + t("cta.signup") + " →</a>";
     if (!silent && window.innerWidth < 640) {
       var target = $('.g[data-g="' + g + '"]');

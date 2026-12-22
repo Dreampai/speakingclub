@@ -14,3 +14,6 @@ Open the site with `?draft` (e.g. `.../speakingclub/?draft`) to see yellow notes
 plus the hidden Reviews section. Normal visitors don't see them.
 
 When the real address, phone and reviews are in, remove the `noindex` meta tag in `index.html`.
+
+## English first
+Blocks marked `data-only="en"` in `index.html` (individual lessons, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
