@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Remove the next line once the real address, phone and reviews are filled in, so search engines can index the site -->
+<!-- Remove the next line when the site is ready for search engines -->
 <meta name="robots" content="noindex, nofollow">
 <title>Speaking Club — английский в Риге</title>
 <meta name="description" content="Офлайн-школа разговорного английского в центре Риги. Маленькие группы до 8 человек для детей 9–12 и подростков 13–17. Первые 2 занятия бесплатно.">
@@ -70,11 +70,22 @@
           <div><b>9–17</b><span data-i="f3.s">лет — дети и подростки</span></div>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="card-art a1"><img src="img/teacher-smile.jpg" alt="" width="1100" height="945"></div>
-        <div class="card-art a2"><img src="img/logo-parrot.svg" alt=""></div>
-        <div class="sticker"><div><span data-i="sticker">2 занятия бесплатно</span><small data-i="sticker.s">для новых учеников</small></div></div>
-        <div class="bubble"><span class="typed" id="typed">Let's speak English!</span> 💬</div>
+      <div class="hero-side">
+        <div class="hero-art">
+          <div class="card-art a1"><img src="img/teacher-smile.jpg" alt="Samuel Garas, Speaking Club teacher" width="1100" height="945"></div>
+          <!-- 3D parrot: mascot.js draws it on the canvas. The image shows until it loads, or if 3D isn't available. -->
+          <button class="mascot" id="mascot" type="button" aria-label="Say hi to the parrot">
+            <span class="mascot-bg"></span>
+            <img src="img/logo-parrot.svg" alt="">
+            <canvas aria-hidden="true"></canvas>
+          </button>
+          <div class="sticker"><div><span data-i="sticker">2 занятия бесплатно</span><small data-i="sticker.s">для новых учеников</small></div></div>
+          <div class="bubble" id="bubble" aria-live="off"><span class="typed" id="typed">Let's speak English!</span></div>
+        </div>
+        <div class="words" id="words">
+          <b data-i="words">Нажми на слово, и попугай его скажет:</b>
+          <button type="button" data-act="wave">Hello!</button><button type="button" data-act="jump">Awesome</button><button type="button" data-act="follow">Butterfly</button><button type="button" data-act="wow">Pizza</button><button type="button" data-act="shake">Dinosaur</button>
+        </div>
       </div>
     </div>
   </section>
@@ -286,11 +297,12 @@
   <!-- TEACHER -->
   <section class="band">
     <div class="wrap teacher">
-      <div class="t-photo reveal"><img src="img/teacher-portrait.jpg" alt="Speaking Club teacher" width="900" height="1348" loading="lazy"></div>
+      <div class="t-photo reveal"><img src="img/teacher-portrait.jpg" alt="Samuel Garas, Speaking Club teacher" width="900" height="1348" loading="lazy"></div>
       <div class="reveal">
         <span class="tag" data-i="t.tag">Давайте знакомиться</span>
-        <h2 data-i="t.h2">Основатель клуба и ваш преподаватель</h2>
-        <p><span data-i="t.p1">Основатель Speaking Club.</span> <span class="ph">Имя + пара предложений об опыте: сколько лет преподаёт, где учился, сертификаты.</span></p>
+        <h2>Samuel Garas</h2>
+        <p><span data-i="t.p1">Основатель Speaking Club.</span></p>
+        <ul class="checks" data-only="en"><li data-i="t.l1"></li><li data-i="t.l2"></li><li data-i="t.l3"></li></ul>
         <p data-i="t.p2">Speaking Club задуман как место, где английский — не школьный предмет, а язык, на котором общаются, играют и спорят.</p>
         <p class="langs" data-only="en" data-i="t.lang"></p>
         <a class="btn btn-ghost" href="https://instagram.com/speakingclub.lv" target="_blank" rel="noopener">
@@ -301,17 +313,17 @@
     </div>
   </section>
 
-  <!-- REVIEWS: hidden on the public site until real reviews are added (visible with ?draft) -->
-  <section style="padding-bottom:0" data-draft>
+  <!-- REVIEWS: real parent reviews, originals in Russian; English translations are in i18n.js -->
+  <section id="reviews" style="padding-bottom:0">
     <div class="wrap">
-      <div class="sec-head">
-        <div><span class="tag" data-i="rv.tag">Отзывы</span><h2 data-i="rv.h2">Что говорят ученики и родители</h2></div>
-        <p><span class="ph">Сюда — настоящие отзывы с разрешения авторов. Секция скрыта на сайте, пока их нет.</span></p>
+      <div class="sec-head reveal">
+        <div><span class="tag" data-i="rv.tag">Отзывы</span><h2 data-i="rv.h2">Что говорят родители</h2></div>
+        <p data-only="en" data-i="rv.note"></p>
       </div>
-      <div class="reviews">
-        <div class="rv"><div class="stars">★★★★★</div><p><span class="ph">Отзыв родителя ученика детской группы</span></p><b>—</b></div>
-        <div class="rv"><div class="stars">★★★★★</div><p><span class="ph">Отзыв подростка или его родителя</span></p><b>—</b></div>
-        <div class="rv"><div class="stars">★★★★★</div><p><span class="ph">Отзыв ученика группы Kids или его родителя</span></p><b>—</b></div>
+      <div class="reviews reveal">
+        <figure class="rv"><blockquote data-i="rv1">Моя Даша очень стеснительная, заговорить для неё было целым испытанием. А тут прошёл всего месяц занятий, и она разговаривает! И держится намного увереннее. Честно, даже представить не могла, что за такое короткое время возможен такой результат. Спасибо вам огромное! ❤️</blockquote><figcaption>Anastasia</figcaption></figure>
+        <figure class="rv"><blockquote data-i="rv2">Артём прибегает из разговорного клуба счастливым ураганом: ещё куртку не сняли, а я уже знаю все новости! 😄 Спасибо вам за эту радость! ❤️</blockquote><figcaption>Svetlana</figcaption></figure>
+        <figure class="rv"><blockquote data-i="rv3">Очень классные занятия, Тая туда просто бежит каждый раз</blockquote><figcaption>Sofija</figcaption></figure>
       </div>
     </div>
   </section>
@@ -407,5 +419,6 @@
 
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script type="module" src="mascot.js"></script>
 </body>
 </html>

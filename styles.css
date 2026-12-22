@@ -89,16 +89,25 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 
 .hero-art{position:relative;aspect-ratio:1/1.08}
 .card-art{position:absolute;border-radius:var(--r);border:2px solid var(--ink);overflow:hidden;box-shadow:var(--shadow)}
-.card-art.a1{inset:0 16% 22% 0;transform:rotate(-2deg);background:var(--blue)}
-.card-art.a2{width:44%;height:42%;right:0;bottom:0;transform:rotate(3deg);background:var(--violet)}
+.card-art.a1{inset:0 28% 34% 0;transform:rotate(-2deg);background:var(--blue)}
 .card-art.a1 img{object-position:42% 50%}
-.card-art.a2 img{object-fit:contain}
+.mascot{position:absolute;right:0;bottom:0;width:68%;height:76%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mascot-bg{position:absolute;inset:30% 0 0 0;background:var(--yellow);border:2px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow)}
+.mascot img{position:absolute;left:2px;right:2px;bottom:2px;width:calc(100% - 4px);height:calc(70% - 4px);object-fit:cover;border-radius:20px}
+.mascot canvas{position:absolute;left:2px;top:0;width:calc(100% - 4px);height:calc(100% - 2px);border-radius:0 0 20px 20px;opacity:0;transition:opacity .4s}
+.mascot.ready canvas{opacity:1}
+.mascot.ready img{display:none}
+.words{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px}
+.words b{width:100%;font-size:15px}
+.words button{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .15s,background .15s}
+.words button:hover{transform:translateY(-2px)}
+.words button.on{background:var(--violet);color:#fff}
 .card-art svg{width:100%;height:100%}
 .card-art img{width:100%;height:100%;object-fit:cover}
-.sticker{position:absolute;top:4%;right:0;width:150px;height:150px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;text-align:center;font-family:Unbounded;font-weight:700;font-size:16px;line-height:1.15;transform:rotate(12deg);box-shadow:var(--shadow);padding:16px;border:2px solid var(--ink);animation:wobble 6s ease-in-out infinite}
+.sticker{position:absolute;top:-3%;right:0;width:150px;height:150px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;text-align:center;font-family:Unbounded;font-weight:700;font-size:16px;line-height:1.15;transform:rotate(12deg);box-shadow:var(--shadow);padding:16px;border:2px solid var(--ink);animation:wobble 6s ease-in-out infinite}
 .sticker small{display:block;font-family:Manrope;font-weight:600;font-size:12px;opacity:.85;margin-top:4px}
 @keyframes wobble{0%,100%{transform:rotate(12deg)}50%{transform:rotate(4deg) scale(1.04)}}
-.bubble{position:absolute;left:-4%;bottom:8%;background:var(--paper);border:2px solid var(--ink);border-radius:20px 20px 20px 4px;padding:12px 18px;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--ink);min-width:220px}
+.bubble{position:absolute;left:-4%;bottom:27%;background:var(--paper);border:2px solid var(--ink);border-radius:20px 20px 4px 20px;padding:12px 18px;font-weight:800;font-size:17px;box-shadow:0 5px 0 var(--ink);max-width:62%;pointer-events:none}
 .bubble .typed:after{content:"|";margin-left:1px;animation:blink 1s steps(1) infinite;color:var(--blue)}
 @keyframes blink{50%{opacity:0}}
 
@@ -246,6 +255,8 @@ html[lang="en"] .prices{grid-template-columns:repeat(3,1fr);max-width:none}
 .teacher{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}
 .t-photo{aspect-ratio:4/5;border-radius:50% 50% var(--r) var(--r);border:2px solid var(--ink);background:var(--sky);overflow:hidden;box-shadow:var(--shadow);position:relative}
 .t-photo svg,.t-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.teacher p b{color:var(--ink)}
+.teacher .checks{margin:20px 0;max-width:560px}
 .teacher .langs{background:var(--cream);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;color:var(--ink)}
 .teacher h2{font-size:clamp(30px,4vw,48px);margin:14px 0 20px}
 .teacher p{color:var(--muted);margin-bottom:14px;max-width:560px}
@@ -253,9 +264,12 @@ html[lang="en"] .prices{grid-template-columns:repeat(3,1fr);max-width:none}
 
 /* reviews */
 .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.rv{background:var(--paper);border:2px dashed var(--muted);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:16px;min-height:220px}
-.rv .stars{color:var(--yellow);font-size:20px;letter-spacing:2px;-webkit-text-stroke:1px var(--ink)}
-.rv p{color:var(--muted);flex:1}
+.rv{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:18px}
+.rv:before{content:"“";font-family:Unbounded;font-weight:700;font-size:64px;line-height:.8;height:28px;color:var(--violet)}
+.rv blockquote{flex:1}
+.rv figcaption{font-weight:800}
+.rv:first-child{background:var(--violet);color:#fff}
+.rv:first-child:before{color:var(--yellow)}
 
 /* faq */
 .faq-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:64px;align-items:start}
@@ -335,6 +349,7 @@ footer .col a:hover{color:var(--blue)}
   .prices,html[lang="en"] .prices{grid-template-columns:1fr;max-width:520px;margin:0 auto}
   .pc.hot{transform:none;margin:14px 0}
   .hero-art{max-width:480px;width:100%;margin:0 auto}
+  .words{max-width:480px;margin:24px auto 0}
   .numbers{grid-template-columns:1fr 1fr}
   .numbers div:nth-child(2){border-right:0}
   .numbers div:nth-child(-n+2){border-bottom:2px solid var(--ink)}
@@ -367,11 +382,11 @@ footer .col a:hover{color:var(--blue)}
   .facts div{font-size:12px}
   .facts b{font-size:21px}
   .hero-grid{gap:34px}
-  .hero-art{aspect-ratio:1/.85}
+  .hero-art{aspect-ratio:1/1}
   .sticker{width:104px;height:104px;font-size:12px;padding:10px}
   .sticker small{display:none}
   .sticker{top:-2%}
-  .bubble{font-size:14px;padding:9px 13px;left:0;min-width:170px}
+  .bubble{font-size:14px;padding:9px 13px;left:0}
   .strip{padding:13px 0}.strip .row{font-size:16px}
   .about{gap:30px}
   .quote{font-size:18px}
@@ -429,7 +444,7 @@ footer .col a:hover{color:var(--blue)}
   .st p{font-size:14px}
   .teacher{gap:26px}
   .t-photo{max-width:240px!important;margin:0 auto;width:100%}
-  .reviews{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:0 18px 8px}
+  .reviews{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;gap:12px;margin:0 -18px;padding:0 18px 8px}
   .rv{flex:0 0 82%;scroll-snap-align:start;padding:20px}
   summary{font-size:15px;padding:16px 0}
   summary:after{width:30px;height:30px;font-size:18px}
