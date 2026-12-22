@@ -9,7 +9,11 @@ Hosted on GitHub Pages — no build step, just `index.html`, `styles.css`, `i18n
 - **Latvian / English text**: `i18n.js`, same `data-i` key as in the HTML.
 - **Photos**: replace the illustrations (see HTML comments) with `<img>` or `background-image`, put files in `img/`.
 
-## Age picker
+## Quiz (English)
+Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}` is the child's name). Steps and logic: `app.js`.
+Answers are not stored or sent anywhere; they only go into the WhatsApp message the parent sends.
+
+## Age picker (RU / LV until the quiz is translated)
 Ages 9–12 go to Kids, 13–17 to Teens. Days and times come from the schedule table in `index.html`, so edit them only there.
 The WhatsApp messages parents send are `wa.msg` and `wa.slot` (`i18n.js`, all three languages).
 

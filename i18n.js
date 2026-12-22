@@ -174,6 +174,45 @@ window.I18N = {
     "a13": "You pay on the 3rd of every month and can stop at any time.",
     "q14": "What happens during school holidays?",
     "a14": "We work during the holidays.",
+    "quiz.tag": "Quick quiz", "quiz.h2": "Find the right group for your child",
+    "quiz.p": "A few taps, and you'll see the group, the days and the times.",
+    /* {n} = the child's name, {a} = age, {g} = group */
+    "quiz": {
+      next: "Continue", again: "Start again",
+      age: "How old is your child?",
+      name: "What's your child's name?", namePh: "First name",
+      char: { q: "What is {n} like with new people?", o: [
+        { e: "😎", t: "Outgoing, talks to everyone", m: "outgoing", h: "{n} will love it here. Our lessons are full of games and talking." },
+        { e: "😊", t: "Shy at first, then opens up", m: "shy at first", h: "Shy kids open up here.", r: 1 },
+        { e: "🫣", t: "Needs time to feel safe", m: "needs time to feel safe", h: "No one will force {n} to speak. First we make it feel safe, and the talking follows.", r: 1 }
+      ] },
+      review: { q: "“After just one month of lessons, she's talking! And she's much more confident.”", w: "Anastasia, parent" },
+      speak: { q: "How much English does {n} speak now?", o: [
+        { e: "💬", t: "Can hold a simple conversation", m: "can hold a simple conversation", h: "Great start! Next step for {n}: answering without translating in their head first." },
+        { e: "🔤", t: "Knows words, but rarely speaks", m: "knows words, but rarely speaks", h: "This is exactly why Speaking Club exists. {n} already has the words. We give them a place to use them." },
+        { e: "🌱", t: "Almost nothing yet", m: "almost nothing yet", h: "Everyone starts somewhere. Samuel can help in Russian while {n} finds the first words." }
+      ] },
+      likes: { q: "What does {n} enjoy?", s: "Choose as many as you like", o: [
+        { e: "🎮", t: "Video games" }, { e: "⚽", t: "Sports" }, { e: "🎨", t: "Drawing" }, { e: "🎵", t: "Music" },
+        { e: "🎬", t: "Movies and series" }, { e: "📚", t: "Books" }, { e: "🐶", t: "Animals" }, { e: "✈️", t: "Travel" }
+      ] },
+      fun: { h: "Kids learn faster when they're having fun.", q: "“Taya simply runs there every time.”", w: "Sofija, parent" },
+      worry: { q: "What worries you most about {n} joining?", o: [
+        { e: "👥", t: "Not getting along with the other kids", m: "not getting along with the other kids", h: "Groups are small, up to 8 kids, and we play together from the first lesson. No one is left out." },
+        { e: "📉", t: "Not making progress", m: "not making progress", h: "Every lesson starts with last time's topics and ends with a recap, so what {n} learns has time to stick." },
+        { e: "😳", t: "Being embarrassed about mistakes", m: "being embarrassed about mistakes", h: "Mistakes are a normal part of learning here. We correct gently, and no one is forced to speak." },
+        { e: "🥱", t: "Getting bored and wanting to quit", m: "getting bored and wanting to quit", h: "Every lesson has several games and a Kahoot. It feels more like a club than a class." },
+        { e: "🧩", t: "The group being too easy or too hard", m: "the group being too easy or too hard", h: "We group kids by age and level. If the first group isn't right, we'll look for a better fit." },
+        { e: "🙂", t: "Nothing really, we're just curious", h: "Great, the best way to find out is to come and try." }
+      ] },
+      promise: { h: "We want every child to blossom", p: [
+        "Speaking Club is informal education. There are no grades and no pressure, just space for {n} to grow at their own pace.",
+        "We know our method works, so the first 2 lessons are always free. Try them, hear what {n} says, get feedback from the teacher, and decide for yourself."
+      ], cta: "See {n}'s group →" },
+      result: { h: "{n}'s group: {g}", ages: { Kids: "Ages 9–12", Teens: "Ages 13–17" }, s: "up to 8 in a group · games in every lesson · no homework",
+        f: "The first 2 lessons are free.", other: "Neither time works? Message us" },
+      msg: { hi: "Hi! I'd like to book 2 free lessons for {n}, age {a}.", group: "Group: ", none: "Group: {g}, but neither time works for us", char: "Character: ", speak: "English: ", likes: "Likes: ", worry: "My main worry: " }
+    },
     "ls.tag": "Inside a lesson", "ls.h2": "What happens in 60 minutes",
     "ls1.h": "Remember last time", "ls1.p": "We go back over the topics from the previous lesson.",
     "ls2.h": "Warm up with a game", "ls2.p": "A game or two to get into the mood.",

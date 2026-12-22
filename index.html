@@ -62,7 +62,7 @@
         <p class="lead" data-i="hero.lead">Живые занятия в маленьких группах для детей и подростков. Игры, обсуждения и разговорная практика с первого урока.</p>
         <div class="hero-ctas">
           <a class="btn btn-main" href="#contacts" data-i="hero.cta1">Записаться на пробное →</a>
-          <a class="btn btn-ghost" href="#groups" data-i="hero.cta2">Выбрать группу</a>
+          <a class="btn btn-ghost" id="hero-pick" href="#groups" data-i="hero.cta2">Выбрать группу</a>
         </div>
         <div class="facts">
           <div><b data-i="f1.b">до 8</b><span data-i="f1.s">человек в группе</span></div>
@@ -83,6 +83,24 @@
     <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Riga<i>✦</i></span></div>
     <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Riga<i>✦</i></span></div>
   </div>
+
+  <!-- QUIZ: English only for now. Texts are in i18n.js -> en.quiz, logic in app.js -->
+  <section id="quiz" data-only="en">
+    <div class="wrap">
+      <div class="quiz-head">
+        <span class="tag" data-i="quiz.tag"></span>
+        <h2 data-i="quiz.h2"></h2>
+        <p data-i="quiz.p"></p>
+      </div>
+      <div class="quiz-card" id="quiz-card">
+        <div class="quiz-top">
+          <button type="button" class="quiz-back" id="quiz-back" aria-label="Back" hidden>←</button>
+          <div class="quiz-bar" aria-hidden="true"><i id="quiz-bar"></i></div>
+        </div>
+        <div class="quiz-body" id="quiz-body"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ABOUT -->
   <section id="about">
@@ -119,7 +137,7 @@
         <div><span class="tag" data-i="nav.groups">Группы</span><h2 data-i="groups.h2">Найдите свою группу по возрасту</h2></div>
         <p data-i="groups.p">Группы собраны по возрасту и уровню, чтобы каждому было интересно и комфортно говорить.</p>
       </div>
-      <div class="picker reveal">
+      <div class="picker reveal" data-not="en">
         <h3 id="age-l" data-i="ap.q">Сколько лет вашему ребёнку?</h3>
         <div class="ages" id="ages" role="group" aria-labelledby="age-l"><button type="button" data-age="9" aria-pressed="false">9</button><button type="button" data-age="10" aria-pressed="false">10</button><button type="button" data-age="11" aria-pressed="false">11</button><button type="button" data-age="12" aria-pressed="false">12</button><button type="button" data-age="13" aria-pressed="false">13</button><button type="button" data-age="14" aria-pressed="false">14</button><button type="button" data-age="15" aria-pressed="false">15</button><button type="button" data-age="16" aria-pressed="false">16</button><button type="button" data-age="17" aria-pressed="false">17</button></div>
         <div aria-live="polite">
@@ -196,7 +214,7 @@
           <li><span aria-hidden="true">✨</span><p data-i="ch2"></p></li>
           <li><span aria-hidden="true">💬</span><p data-i="ch3"></p></li>
         </ul>
-        <a class="btn btn-yellow" href="#groups" data-i="ch.cta"></a>
+        <a class="btn btn-yellow" href="#quiz" data-i="ch.cta"></a>
       </aside>
     </div>
   </section>
