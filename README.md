@@ -34,3 +34,11 @@ Blocks marked `data-not="en"` (the age picker with group cards, the older FAQ qu
 ## Picture for shared links
 
 `img/share.jpg` (1200×630) is shown when a link is sent on WhatsApp and similar apps. Its full web address is written in the `og:image` line of all four pages: **change it there when the site moves to its own domain.**
+
+## Before publishing
+
+Run `python3 stamp.py`. It marks the styles and texts with a version, so visitors never see a new page with old translations.
+
+## Section colours
+
+Add `c-sun`, `c-sky`, `c-violet` or `c-blue` to a `<section>` to give it a full-width colour. Two neighbours should never share one.

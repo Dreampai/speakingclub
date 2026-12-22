@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=8b4630b8">
 <script>document.documentElement.classList.remove('no-js');if(/[?&]draft\b/.test(location.search))document.documentElement.classList.add('draft')</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Speaking Club","description":"English speaking club for kids and teens in Riga","areaServed":"Riga","sameAs":["https://instagram.com/speakingclub.lv"],
@@ -70,7 +70,7 @@
         </div>
         <div class="facts">
           <div><b data-i="f1.b">до 8</b><span data-i="f1.s">человек в группе</span></div>
-          <div><b>2×</b><span data-i="f2.s">в неделю по часу</span></div>
+          <div><b data-i="f2.b">2×</b><span data-i="f2.s">в неделю по часу</span></div>
           <div><b>9–17</b><span data-i="f3.s">лет — дети и подростки</span></div>
         </div>
       </div>
@@ -100,7 +100,7 @@
   </section>
 
   <!-- LESSON: what happens in an hour + what changes for the child (English only for now) -->
-  <section id="lesson" data-only="en">
+  <section id="lesson" class="c-sun" data-only="en">
     <div class="wrap">
       <span class="tag" data-i="ls.tag"></span>
       <h2 class="h2" data-i="ls.h2"></h2>
@@ -137,7 +137,7 @@
   </section>
 
   <!-- GROUPS: RU / LV only, until the quiz is translated -->
-  <section id="groups" data-not="en">
+  <section id="groups" class="c-sun" data-not="en">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="nav.groups">Группы</span><h2 data-i="groups.h2">Найдите свою группу по возрасту</h2></div>
@@ -174,7 +174,7 @@
   </section>
 
   <!-- PRICES -->
-  <section id="prices" class="band">
+  <section id="prices">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="pr.tag">Стоимость</span><h2 data-i="pr.h2">Простые цены, без скрытых платежей</h2></div>
@@ -232,11 +232,10 @@
   </section>
 
   <!-- SCHEDULE -->
-  <section id="schedule">
+  <section id="schedule" class="c-sky">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="nav.schedule">Расписание</span><h2 data-i="sc.h2">Когда проходят занятия</h2></div>
-        <p data-i="sc.p">Чтобы записаться или узнать о свободных местах, напишите нам.</p>
       </div>
       <!-- data-days: 0=Sun 1=Mon … 6=Sat. Used to mark "today". -->
       <div class="sched-wrap reveal">
@@ -254,7 +253,7 @@
   </section>
 
   <!-- INDIVIDUAL LESSONS (English only for now) -->
-  <section id="individual" data-only="en" style="padding-top:0">
+  <section id="individual" class="c-violet" data-only="en">
     <div class="wrap">
       <div class="solo reveal">
         <div class="solo-l">
@@ -284,7 +283,7 @@
   </section>
 
   <!-- REVIEWS: real parent reviews, originals in Russian; English translations are in i18n.js -->
-  <section id="reviews">
+  <section id="reviews" class="c-blue">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="rv.tag">Отзывы</span><h2 data-i="rv.h2">Что говорят родители</h2></div>
@@ -299,34 +298,19 @@
   </section>
 
   <!-- CTA + CONTACTS -->
-  <section id="contacts">
-    <div class="wrap">
-      <div class="cta reveal">
-        <h2 data-i="free2">Первые 2 занятия — бесплатно</h2>
-        <p data-i="cta.p">Напишите нам — подберём группу и время.</p>
-        <div class="ctas">
-          <a class="btn btn-ig" href="https://ig.me/m/speakingclub.lv" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
-            <span data-i="cta.ig">Написать в Instagram</span></a>
-          <a class="btn btn-wa" href="#" data-wa target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" stroke-width="1.5"/></svg>
-            WhatsApp</a>
+  <section id="contacts" class="c-sun">
+    <div class="wrap contact">
+      <div class="reveal">
+        <span class="tag" data-i="nav.contacts">Контакты</span>
+        <h2 class="h2" data-i="ct.h">Напишите нам</h2>
+        <div class="ways">
+          <a class="way" href="#" data-wa target="_blank" rel="noopener"><i class="wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" stroke-width="1.5"/></svg></i><span><b>WhatsApp</b><span data-cfg="phone"></span></span></a>
+          <a class="way" href="https://ig.me/m/speakingclub.lv" target="_blank" rel="noopener"><i class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></i><span><b>Instagram</b>@speakingclub.lv</span></a>
+          <a class="way" href="https://www.google.com/maps/search/?api=1&amp;query=Kri%C5%A1j%C4%81%C5%86a+Barona+iela+88%2C+R%C4%ABga" target="_blank" rel="noopener"><i class="pl" aria-hidden="true">📍</i><span><b data-i="addr">Адрес</b>K. Barona iela 88, Rīga</span></a>
         </div>
       </div>
-    </div>
-    <div class="wrap contact">
       <div class="map reveal">
         <iframe title="Map: Speaking Club, K. Barona iela 88, Riga" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=24.1292%2C56.9548%2C24.1441%2C56.9612&amp;layer=mapnik&amp;marker=56.95799%2C24.13665"></iframe>
-        <a class="pin" href="https://www.google.com/maps/search/?api=1&amp;query=Kri%C5%A1j%C4%81%C5%86a+Barona+iela+88%2C+R%C4%ABga" target="_blank" rel="noopener">📍 K. Barona iela 88 →</a>
-      </div>
-      <div class="info reveal">
-        <h3 data-i="nav.contacts">Контакты</h3>
-        <dl>
-          <dt data-i="addr">Адрес</dt><dd><span data-i="riga">Рига, центр</span><span data-cfg="address"></span></dd>
-          <dt data-wa data-i="phone">Телефон / WhatsApp</dt><dd data-wa><a href="#" data-wa data-cfg="phone"></a> <span class="ph">+371 …</span></dd>
-          <dt>Instagram</dt><dd><a href="https://instagram.com/speakingclub.lv" target="_blank" rel="noopener">@speakingclub.lv</a></dd>
-          <dt data-i="hours">Часы работы</dt><dd><span data-i="hours.v">По расписанию групп</span></dd>
-        </dl>
       </div>
     </div>
   </section>
@@ -358,7 +342,7 @@
   </div>
 </footer>
 
-<script src="i18n.js"></script>
-<script src="app.js"></script>
+<script src="i18n.js?v=3de980d8"></script>
+<script src="app.js?v=aa302b94"></script>
 </body>
 </html>
