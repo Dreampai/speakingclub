@@ -1,7 +1,7 @@
 # Speaking Club — website
 
 Static site (RU / LV / EN) for Speaking Club, an English speaking school in Riga.
-Hosted on GitHub Pages — no build step: `index.html` (main page), `about.html`, `events.html`, `faq.html`, `styles.css`, `i18n.js`, `app.js`.
+Live at https://speakingclub.lv (domain at NIC.LV, name in the `CNAME` file). Hosted on GitHub Pages — no build step: `index.html` (main page), `about.html`, `events.html`, `faq.html`, `styles.css`, `i18n.js`, `app.js`.
 
 ## Edit
 - **Contacts** (WhatsApp, phone, address): top of `app.js` → `CONFIG`. WhatsApp buttons stay hidden until a number is set.
@@ -29,7 +29,7 @@ The site is hidden from Google for now. When it is ready to be found, remove the
 
 ## Picture for shared links
 
-`img/share.jpg` (1200×630) is shown when a link is sent on WhatsApp and similar apps. Its full web address is written in the `og:image` line of all four pages: **change it there when the site moves to its own domain.**
+`img/share.jpg` (1200×630) is shown when a link is sent on WhatsApp and similar apps. Its full web address is written in the `og:image` line of all four pages, so change it there if the domain ever changes.
 
 ## Before publishing
 
