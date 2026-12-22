@@ -32,7 +32,7 @@ var CONFIG = {
   var nodes = $$("[data-i]");
   D.ru = D.ru || {};
   nodes.forEach(function (el) { var k = el.getAttribute("data-i"); if (!(k in D.ru)) D.ru[k] = el.innerHTML; });
-  var lang = "ru";
+  var lang = "ru", quizLang = null;
   function t(k) { return (D[lang] && D[lang][k] != null) ? D[lang][k] : D.ru[k]; }
   function setLang(l) {
     if (!D[l]) l = "ru";
@@ -43,10 +43,7 @@ var CONFIG = {
     $$("#lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
     if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t(el.dataset.msg || "wa.msg")); });
-    /* English goes to the quiz, RU / LV to the age picker until the quiz is translated */
-    var home = onHome ? "" : "./", en = l === "en";
-    $$("[data-go]").forEach(function (el) { el.href = home + (en ? "#quiz" : "#groups"); });
-    if (current) pick(l === "en" ? null : current);
+    if (quizLang) quizLang();
   }
   $$("#lang button").forEach(function (b) { b.addEventListener("click", function () {
     setLang(b.dataset.l);
@@ -107,22 +104,6 @@ var CONFIG = {
     $$(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* --- age picker: age -> group; days and times are in CONFIG.groups --- */
-  var current = null;
-  var cards = $("#group-cards"), ageRes = $("#age-res"), ageBtns = $$("#ages button");
-  function pick(age) {
-    current = age;
-    var g = age ? (+age <= 12 ? "2" : "3") : null;
-    ageBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.age === age); });
-    cards.classList.toggle("filtering", !!g);
-    $$(".g[data-g]").forEach(function (el) { el.classList.toggle("pick", el.dataset.g === g); });
-    ageRes.hidden = !g;
-    if (!g) return;
-    $("#age-title").textContent = t("ap.res").replace("{a}", age).replace("{g}", g === "2" ? "Kids" : "Teens");
-    fillSlots($("#age-slots"), g === "2" ? "Kids" : "Teens", function (name, days, time) {
-      return t("wa.slot").replace("{a}", age).replace("{g}", name).replace("{d}", days).replace("{t}", time);
-    });
-  }
   /* one booking card per group; days and times come from CONFIG.groups */
   function fillSlots(box, type, message) {
     box.textContent = "";
@@ -138,10 +119,6 @@ var CONFIG = {
       box.appendChild(link);
     });
   }
-  ageBtns.forEach(function (b) {
-    b.addEventListener("click", function () { pick(current === b.dataset.age ? null : b.dataset.age); });
-  });
-
   /* --- quiz: answers stay in this page until the parent sends the WhatsApp message --- */
   if (onHome) (function () {
     var Q = D.en.quiz, body = $("#quiz-body"), bar = $("#quiz-bar"), card = $("#quiz-card");
@@ -312,6 +289,16 @@ var CONFIG = {
       if (r.top < 70 || (r.bottom > window.innerHeight && r.top > 100)) card.scrollIntoView({ block: "start" });
     }
     go(0, true);
+    /* language switched: same step and same answers, new texts */
+    quizLang = function () {
+      var old = Q, typed = $("input", body);
+      Q = D[lang].quiz;
+      function same(k, o) { return Q[k].o[old[k].o.indexOf(o)]; }
+      ["char", "speak", "worry"].forEach(function (k) { if (A[k]) A[k] = same(k, A[k]); });
+      A.likes = A.likes.map(function (o) { return same("likes", o); });
+      if (typed) A.name = typed.value;
+      go(at, true);
+    };
   })();
 
   /* --- lesson clips: load and play only while on screen; with reduced motion they get normal controls --- */
@@ -370,7 +357,7 @@ var CONFIG = {
   var reloaded = !!entry && entry.type === "reload";
   var target = !reloaded && /^#[\w-]+$/.test(location.hash) && $(location.hash);
   if (reloaded) { history.scrollRestoration = "manual"; clean(); }
-  /* arriving from another page at #quiz or #groups: the block is hidden until the language is set, so scroll here */
+  /* arriving from another page at #quiz: texts change with the language, so scroll once they are in */
   window.addEventListener("load", function () {
     setTimeout(function () {
       if (target) { target.scrollIntoView({ behavior: "instant", block: "start" }); clean(); }

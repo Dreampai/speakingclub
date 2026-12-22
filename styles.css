@@ -53,7 +53,7 @@ section{padding:64px 0}
 html.draft .ph{display:inline;background:#fff3c4;padding:1px 6px;border-radius:6px;color:var(--ink);font-size:.9em;outline:1px dashed #d7b400}
 html:not(.draft) [data-draft]{display:none!important}
 /* blocks not translated to RU / LV yet */
-html:not([lang="en"]) [data-only="en"],html[lang="en"] [data-not="en"]{display:none!important}
+.sec-head p:empty{display:none}
 
 /* header */
 header{position:sticky;top:0;z-index:40;background:var(--cream);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
@@ -199,15 +199,7 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 .val p{color:var(--muted);font-size:15px;margin:0}
 
 /* age picker */
-.picker{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);padding:28px 30px;margin-bottom:26px}
-.picker h3{font-size:22px;font-weight:700;margin-bottom:18px}
-.ages{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
-.ages button{border:2px solid var(--ink);background:var(--cream);border-radius:16px;height:62px;font-family:Unbounded;font-weight:700;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:background .15s,transform .15s,box-shadow .15s}
-.ages button:hover{transform:translateY(-2px);background:var(--yellow)}
-.ages button[aria-pressed="true"]{background:var(--violet);color:#fff;transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.age-res{margin-top:26px;border-top:1.5px dashed var(--line);padding-top:22px;animation:rise .35s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-.age-title{font-family:Unbounded;font-weight:700;font-size:20px;margin-bottom:14px}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .slot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 16px;border:2px solid var(--ink);border-radius:18px;padding:16px 20px;background:var(--cream);transition:transform .15s,box-shadow .15s}
 .slot:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--ink)}
@@ -216,24 +208,10 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 .slot b{font-size:19px;line-height:1.3}
 .slot span{color:var(--muted);font-weight:600}
 .slot em{grid-column:2;grid-row:1/4;font-style:normal;font-weight:800;font-size:15px;background:var(--violet);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:10px 16px}
-.age-note{color:var(--muted);font-size:15px;margin-top:14px}
 
 /* groups */
-.groups{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.g{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);padding:30px 30px 24px;display:flex;flex-direction:column;min-height:300px;transition:transform .25s var(--ease),box-shadow .25s,opacity .25s;position:relative}
-.g:hover,.g.pick{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 10px 0 var(--ink)}
-.groups.filtering .g:not(.pick){opacity:.38}
-.g .age{display:inline-block;align-self:flex-start;padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;border:2px solid var(--ink);margin-bottom:22px}
-.g .emo{position:absolute;top:20px;right:20px;font-size:30px}
-.g h3{font-size:24px;margin-bottom:12px;font-weight:700}
-.g p{color:var(--muted);font-size:15px;flex:1}
-.g .more{margin-top:18px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--line);padding-top:14px}
-.g .more a{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;transition:background .15s,transform .15s}
-.g:hover .more a{background:var(--yellow);transform:rotate(-45deg)}
-.g.c1 .age{background:var(--pink)} .g.c2 .age{background:var(--sky)} .g.c3 .age{background:var(--yellow)}
 .ielts{margin-top:18px;background:var(--blue);color:#fff;border-radius:var(--r);padding:30px 34px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border:2px solid var(--ink);transition:transform .25s var(--ease),box-shadow .25s}
 .ielts.pick{transform:translateY(-6px);box-shadow:0 10px 0 var(--ink)}
-.groups.filtering ~ .ielts:not(.pick){opacity:.5}
 .ielts h3{font-size:28px;font-weight:700;margin-top:8px}
 .ielts p{opacity:.85;max-width:560px;margin-top:6px}
 .ielts .tag{color:var(--yellow)}
@@ -314,7 +292,6 @@ html[lang="en"] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.16}
 .pc li:before{content:"✦";position:absolute;left:0;color:var(--blue)}
 .pc.hot li:before{color:var(--yellow)}
 .pc .btn{width:100%}
-.note{text-align:center;margin-top:34px;font-weight:800;color:var(--blue);font-size:18px}
 
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
@@ -479,7 +456,6 @@ footer .col a:hover{color:var(--blue)}
   .nav-open .menu{transform:none;opacity:1;pointer-events:auto}
   .timeline{grid-template-columns:1fr 1fr}
   .hero-grid,.teacher,.contact{grid-template-columns:1fr}
-  .groups{grid-template-columns:1fr 1fr}
   .prices,.steps{grid-template-columns:1fr}
   .prices,.prices.three{grid-template-columns:1fr;max-width:520px;margin:0 auto}
   .pc.hot{transform:none;margin:14px 0}
@@ -577,10 +553,6 @@ footer .col a:hover{color:var(--blue)}
   .quiz-card .slot em{margin-top:8px;font-size:14px;padding:9px 16px}
   .quiz-free{font-size:16px;margin-top:16px}
   .quiz-other{margin-top:12px}
-  .picker{padding:20px 16px;border-radius:18px}
-  .picker h3{font-size:18px;margin-bottom:14px}
-  .ages{grid-template-columns:repeat(5,1fr);gap:9px}
-  .ages button{height:52px;font-size:17px;border-radius:14px}
   .slots{grid-template-columns:1fr;gap:10px}
   .slot{padding:14px;gap:2px 10px}
   .slot b{font-size:17px}
@@ -597,15 +569,6 @@ footer .col a:hover{color:var(--blue)}
   .change{grid-template-columns:1fr;gap:20px;padding:18px 18px 22px;border-radius:22px}
   .change img{height:210px}
   .change h3{font-size:21px}.change .btn{width:100%}
-  .groups{gap:10px}
-  .g{min-height:0;padding:16px 14px 14px;border-radius:18px}
-  .g:hover{transform:none;box-shadow:none}
-  .g .emo{font-size:22px;top:14px;right:14px}
-  .g .age{font-size:12px;padding:5px 10px;margin-bottom:12px}
-  .g h3{font-size:18px;margin-bottom:6px}
-  .g p{font-size:13px;line-height:1.4}
-  .g .more{font-size:13px;margin-top:12px;padding-top:10px}
-  .g .more a{width:30px;height:30px}
   .ielts{margin-top:10px;padding:20px;border-radius:18px}
   .ielts h3{font-size:22px}.ielts p{font-size:14px}.ielts .price{font-size:28px}
   .pc{padding:22px;border-radius:18px}
@@ -636,7 +599,6 @@ footer .col a:hover{color:var(--blue)}
   .mbar .btn.sq{flex:none;width:52px;padding:0}
 }
 @media (max-width:370px){
-  .groups{grid-template-columns:1fr}
   .hero h1{font-size:33px}
   .facts b{font-size:15px}
 }
@@ -656,4 +618,32 @@ footer .col a:hover{color:var(--blue)}
   .long .quiz-gift ul{font-size:14px;margin-top:8px;gap:5px}
   .long .quiz-next{margin-top:10px;padding:12px 22px}
   .long .quiz-sub{margin:0 0 10px}.long .slot{padding:10px 12px}
+}
+/* Russian and Latvian lines are longer than the English ones */
+html:not([lang="en"]) .s-promise .quiz-q{font-size:26px}
+html:not([lang="en"]) .s-promise .quiz-gift{margin-top:14px;padding:16px 24px 18px}
+html:not([lang="en"]) .hope:has(.quiz-quote) .quiz-q{font-size:36px}
+@media (max-width:640px){
+  html:not([lang="en"]) .s-promise .quiz-q{font-size:19px}
+  html:not([lang="en"]) .s-promise .quiz-gift{margin-top:10px;padding:14px 12px 16px}
+  html:not([lang="en"]) .hope:has(.quiz-quote) .quiz-q{font-size:25px}
+}
+@media (min-width:641px){html:not([lang="en"]) .hero h1{font-size:clamp(36px,4vw,54px)}}
+html[lang="lv"] .sticker span{font-size:.85em}
+/* smallest phones */
+@media (max-width:360px){
+  .hero h1{font-size:27px}
+  .hero .btn,.solo .btn{white-space:normal;padding-left:14px;padding-right:14px}
+  .hero-grid>*,.solo>*{min-width:0}
+  .solo h2{font-size:22px}
+  .quiz-q{font-size:18px;margin-bottom:10px}
+  .n6 .quiz-opt{gap:7px;padding:6px 4px}.n6 .quiz-opt span{font-size:34px}.n6 .quiz-opt b{font-size:13px}
+  .many .quiz-opt b{font-size:10.5px;letter-spacing:-.02em}.n3 .quiz-opt span{font-size:40px}.n3 .quiz-opt b{font-size:16px}
+  header .logo .word{display:none}
+  .mbar .btn-main{min-width:0;padding-left:10px;padding-right:10px;font-size:14px}
+  .quiz-gift ul{font-size:14px}
+  .hope:has(.quiz-quote) .quiz-burst{width:84px;height:84px;font-size:38px}
+  .quiz-card .slot,.long .slot{padding:8px 10px}
+  .quiz-card .slot em{margin-top:5px;padding:7px 14px}
+  .quiz-free{font-size:14px;margin-top:12px}.quiz-other{margin-top:8px;font-size:14px}
 }

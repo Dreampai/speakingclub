@@ -13,23 +13,19 @@ Hosted on GitHub Pages — no build step: `index.html` (main page), `about.html`
 ## Lesson clips
 `img/clip-1.mp4` to `clip-4.mp4` (silent, about 1 MB each, with a `.jpg` still for each) are shown in "Inside a lesson". Keep new clips short and small, and strip location data from photos before adding them: this repository is public.
 
-## Quiz (English)
-Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}` is the child's name, `*text*` is highlighted). Hope screens move on by themselves after a few seconds. The card has one fixed height so the page never jumps. Steps and logic: `app.js`.
+## Quiz
+Questions, hope screens and the WhatsApp message: `i18n.js` → `quiz` (one block each for `lv`, `en`, `ru`; keep the same number and order of answers in all three) (`{n}` is the child's name, `*text*` is highlighted). Hope screens move on by themselves after a few seconds. The card has one fixed height so the page never jumps. Steps and logic: `app.js`.
 Answers are not stored or sent anywhere; they only go into the WhatsApp message the parent sends.
 
-## Age picker (RU / LV until the quiz is translated)
+## Groups and messages
 Ages 9–12 go to Kids, 13–17 to Teens. Days and times are in `CONFIG.groups` at the top of `app.js`, so edit them only there.
-The WhatsApp messages parents send are `wa.msg` and `wa.slot` (`i18n.js`, all three languages).
+The WhatsApp messages parents send are `wa.*` and `quiz.msg` in `i18n.js`.
 
 ## Draft mode
 Open the site with `?draft` (e.g. `.../speakingclub/?draft`) to see yellow notes about content still to fill in.
 Normal visitors don't see them.
 
 The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in all four pages.
-
-## English first
-Blocks marked `data-only="en"` (quiz, three membership tiers, individual lessons, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
-Blocks marked `data-not="en"` (the age picker with group cards, the older FAQ questions) are the reverse: shown in RU / LV only.
 
 ## Picture for shared links
 
