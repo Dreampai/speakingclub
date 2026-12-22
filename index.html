@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
-<link rel="stylesheet" href="styles.css?v=8b4630b8">
+<link rel="stylesheet" href="styles.css?v=6a0b6f56">
 <script>document.documentElement.classList.remove('no-js');if(/[?&]draft\b/.test(location.search))document.documentElement.classList.add('draft')</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Speaking Club","description":"English speaking club for kids and teens in Riga","areaServed":"Riga","sameAs":["https://instagram.com/speakingclub.lv"],
@@ -49,7 +49,6 @@
       <div class="lang" id="lang" role="group" aria-label="Language">
         <button data-l="ru" aria-pressed="true">RU</button><button data-l="lv" aria-pressed="false">LV</button><button data-l="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-main" href="./#contacts" data-go="signup" data-i="cta.signup">Записаться</a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span></button>
     </div>
   </div>
@@ -65,8 +64,7 @@
         <h1 data-i="hero.h1">Английский, <br>на котором <span class="hl">говорят</span>, <br><span class="bl">а не зубрят</span></h1>
         <p class="lead" data-i="hero.lead">Живые занятия в маленьких группах для детей и подростков. Игры, обсуждения и разговорная практика с первого урока.</p>
         <div class="hero-ctas">
-          <a class="btn btn-main" href="#contacts" data-i="hero.cta1">Записаться на пробное →</a>
-          <a class="btn btn-ghost" href="#groups" data-go="pick" data-i="hero.cta2">Выбрать группу</a>
+          <a class="btn btn-main" href="#groups" data-go="pick" data-i="hero.cta1">Записаться на пробное →</a>
         </div>
         <div class="facts">
           <div><b data-i="f1.b">до 8</b><span data-i="f1.s">человек в группе</span></div>
@@ -125,6 +123,7 @@
       </div>
       <aside class="change reveal">
         <img src="img/hug.jpg" alt="The teacher and the group in a big hug" width="900" height="800" loading="lazy">
+        <div>
         <h3 data-i="ch.h"></h3>
         <ul>
           <li><span aria-hidden="true">🫶</span><p data-i="ch1"></p></li>
@@ -132,6 +131,7 @@
           <li><span aria-hidden="true">💬</span><p data-i="ch3"></p></li>
         </ul>
         <a class="btn btn-yellow" href="#quiz" data-i="ch.cta"></a>
+        </div>
       </aside>
     </div>
   </section>
@@ -231,27 +231,6 @@
     </div>
   </section>
 
-  <!-- SCHEDULE -->
-  <section id="schedule" class="c-sky">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><span class="tag" data-i="nav.schedule">Расписание</span><h2 data-i="sc.h2">Когда проходят занятия</h2></div>
-      </div>
-      <!-- data-days: 0=Sun 1=Mon … 6=Sat. Used to mark "today". -->
-      <div class="sched-wrap reveal">
-        <table class="sched">
-          <thead><tr><th data-i="sc.g">Группа</th><th data-i="sc.d">Дни</th><th data-i="sc.t">Время</th></tr></thead>
-          <tbody>
-            <tr data-g="2" data-name="Kids 1" data-days="1,3"><td><span class="dot" style="background:var(--sky)"></span>Kids 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>17:15–18:15</td></tr>
-            <tr data-g="2" data-name="Kids 2" data-days="2,4"><td><span class="dot" style="background:var(--sky)"></span>Kids 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>17:15–18:15</td></tr>
-            <tr data-g="3" data-name="Teens 1" data-days="1,3"><td><span class="dot" style="background:var(--yellow)"></span>Teens 1<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.mw">Пн, Ср</td><td>18:30–19:30</td></tr>
-            <tr data-g="3" data-name="Teens 2" data-days="2,4"><td><span class="dot" style="background:var(--yellow)"></span>Teens 2<span class="today-tag" data-i="today">сегодня</span></td><td data-i="d.tt">Вт, Чт</td><td>18:30–19:30</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
   <!-- INDIVIDUAL LESSONS (English only for now) -->
   <section id="individual" class="c-violet" data-only="en">
     <div class="wrap">
@@ -260,7 +239,7 @@
           <span class="online">💻 <span data-i="in.tag"></span></span>
           <h2 data-i="in.h2"></h2>
           <p data-i="in.p"></p>
-          <a class="btn btn-wa" href="#" data-wa data-msg="wa.solo" target="_blank" rel="noopener" data-i="in.cta"></a>
+          <a class="btn btn-yellow" href="#" data-wa data-msg="wa.solo" target="_blank" rel="noopener" data-i="in.cta"></a>
         </div>
         <div class="solo-r">
           <div class="rate"><span data-i="in.one"></span><b>30 €</b><small data-i="in.hour"></small></div>
@@ -283,7 +262,7 @@
   </section>
 
   <!-- REVIEWS: real parent reviews, originals in Russian; English translations are in i18n.js -->
-  <section id="reviews" class="c-blue">
+  <section id="reviews" class="c-violet">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="rv.tag">Отзывы</span><h2 data-i="rv.h2">Что говорят родители</h2></div>
@@ -321,7 +300,7 @@
   <a class="ig" href="https://ig.me/m/speakingclub.lv" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
 </div>
 <div class="mbar" id="mbar">
-  <a class="btn btn-main" href="#contacts" data-i="hero.cta1">Записаться на пробное →</a>
+  <a class="btn btn-main" href="#groups" data-go="pick" data-i="hero.cta1">Записаться на пробное →</a>
   <a class="btn btn-wa sq" href="#" data-wa target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="#14163a" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" stroke-width="1.5"/></svg></a>
 </div>
 
@@ -342,7 +321,7 @@
   </div>
 </footer>
 
-<script src="i18n.js?v=3de980d8"></script>
-<script src="app.js?v=aa302b94"></script>
+<script src="i18n.js?v=4cd37a5c"></script>
+<script src="app.js?v=38a61bda"></script>
 </body>
 </html>

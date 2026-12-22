@@ -2,7 +2,14 @@
 var CONFIG = {
   whatsapp: "37127555541",    // international number, digits only. Empty = WhatsApp buttons are hidden.
   phone: "+371 27 555 541",   // shown as text
-  address: "K. Barona iela 88"   // shown after "Riga, centre"
+  address: "K. Barona iela 88",  // shown after "Riga, centre"
+  /* groups offered at the end of the quiz. days: "d.mw" = Mon, Wed; "d.tt" = Tue, Thu (texts in i18n.js) */
+  groups: [
+    { type: "Kids",  name: "Kids 1",  days: "d.mw", time: "17:15–18:15" },
+    { type: "Kids",  name: "Kids 2",  days: "d.tt", time: "17:15–18:15" },
+    { type: "Teens", name: "Teens 1", days: "d.mw", time: "18:30–19:30" },
+    { type: "Teens", name: "Teens 2", days: "d.tt", time: "18:30–19:30" }
+  ]
 };
 
 (function () {
@@ -36,9 +43,9 @@ var CONFIG = {
     $$("#lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
     if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t(el.dataset.msg || "wa.msg")); });
-    /* English goes to the quiz, RU / LV to the age picker or contacts until the quiz is translated */
+    /* English goes to the quiz, RU / LV to the age picker until the quiz is translated */
     var home = onHome ? "" : "./", en = l === "en";
-    $$("[data-go]").forEach(function (el) { el.href = home + (en ? "#quiz" : el.dataset.go === "signup" ? "#contacts" : "#groups"); });
+    $$("[data-go]").forEach(function (el) { el.href = home + (en ? "#quiz" : "#groups"); });
     if (current) pick(l === "en" ? null : current);
   }
   $$("#lang button").forEach(function (b) { b.addEventListener("click", function () {
@@ -100,13 +107,7 @@ var CONFIG = {
     $$(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* --- schedule: mark today --- */
-  var today = new Date().getDay();
-  $$(".sched tr[data-days]").forEach(function (tr) {
-    if (tr.dataset.days.split(",").indexOf(String(today)) > -1) tr.classList.add("today");
-  });
-
-  /* --- age picker: age -> group; days and times are read from the schedule table --- */
+  /* --- age picker: age -> group; days and times are in CONFIG.groups --- */
   var current = null;
   var cards = $("#group-cards"), ageRes = $("#age-res"), ageBtns = $$("#ages button");
   function pick(age) {
@@ -114,19 +115,19 @@ var CONFIG = {
     var g = age ? (+age <= 12 ? "2" : "3") : null;
     ageBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.age === age); });
     cards.classList.toggle("filtering", !!g);
-    $$(".g[data-g], .sched tr[data-g]").forEach(function (el) { el.classList.toggle("pick", el.dataset.g === g); });
+    $$(".g[data-g]").forEach(function (el) { el.classList.toggle("pick", el.dataset.g === g); });
     ageRes.hidden = !g;
     if (!g) return;
     $("#age-title").textContent = t("ap.res").replace("{a}", age).replace("{g}", g === "2" ? "Kids" : "Teens");
-    fillSlots($("#age-slots"), g, function (name, days, time) {
+    fillSlots($("#age-slots"), g === "2" ? "Kids" : "Teens", function (name, days, time) {
       return t("wa.slot").replace("{a}", age).replace("{g}", name).replace("{d}", days).replace("{t}", time);
     });
   }
-  /* one booking card per group; days and times come from the schedule table */
-  function fillSlots(box, g, message) {
+  /* one booking card per group; days and times come from CONFIG.groups */
+  function fillSlots(box, type, message) {
     box.textContent = "";
-    $$('.sched tr[data-g="' + g + '"]').forEach(function (r) {
-      var name = r.dataset.name, days = r.children[1].textContent, time = r.children[2].textContent;
+    CONFIG.groups.filter(function (r) { return r.type === type; }).forEach(function (r) {
+      var name = r.name, days = t(r.days), time = r.time;
       var link = document.createElement("a");
       link.className = "slot";
       link.target = "_blank"; link.rel = "noopener";
@@ -249,7 +250,7 @@ var CONFIG = {
       char: function () { choice("char"); },
       charHope: function () { hope(A.char, "sun", A.char.r && Q.review); },
       speak: function () { choice("speak"); },
-      speakHope: function () { hope(A.speak, "mint"); },
+      speakHope: function () { hope(A.speak, "lilac"); },
       likes: function () {
         title(Q.likes.q);
         var box = add("div", "quiz-opts many"), b;
@@ -264,9 +265,9 @@ var CONFIG = {
         b = nextBtn(Q.next);
         b.disabled = !A.likes.length;
       },
-      likesHope: function () { hope(Q.fun, "sky", Q.fun); },
+      likesHope: function () { hope(Q.fun, "sun", Q.fun); },
       worry: function () { choice("worry"); },
-      worryHope: function () { hope(A.worry, "rose"); },
+      worryHope: function () { hope(A.worry, "lilac"); },
       promise: function () {
         var P = Q.promise;
         title(P.h);
@@ -282,7 +283,7 @@ var CONFIG = {
         var g = group(), R = Q.result;
         title(R.h);
         add("p", "quiz-sub", R.ages[g] + " · " + R.s);
-        fillSlots(add("div", "slots"), g === "Kids" ? "2" : "3", function (name, days, time) {
+        fillSlots(add("div", "slots"), g, function (name, days, time) {
           return message(Q.msg.group + name + " (" + days + ", " + time + ")");
         });
         add("p", "quiz-free", "✓ " + R.f);
@@ -300,6 +301,7 @@ var CONFIG = {
       body.textContent = "";
       body.className = "quiz-body s-" + s + (/Hope$/.test(s) ? " hope" : "");
       card.dataset.look = "";
+      card.classList.toggle("long", (A.name || "").length > 9);   /* long names: smaller text, same box */
       void body.offsetWidth;
       screens[s]();
       bar.style.width = Math.max(4, at / (steps.length - 1) * 100) + "%";

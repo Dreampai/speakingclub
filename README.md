@@ -18,7 +18,7 @@ Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}`
 Answers are not stored or sent anywhere; they only go into the WhatsApp message the parent sends.
 
 ## Age picker (RU / LV until the quiz is translated)
-Ages 9–12 go to Kids, 13–17 to Teens. Days and times come from the schedule table in `index.html`, so edit them only there.
+Ages 9–12 go to Kids, 13–17 to Teens. Days and times are in `CONFIG.groups` at the top of `app.js`, so edit them only there.
 The WhatsApp messages parents send are `wa.msg` and `wa.slot` (`i18n.js`, all three languages).
 
 ## Draft mode
@@ -41,4 +41,4 @@ Run `python3 stamp.py`. It marks the styles and texts with a version, so visitor
 
 ## Section colours
 
-Add `c-sun`, `c-sky`, `c-violet` or `c-blue` to a `<section>` to give it a full-width colour. Two neighbours should never share one.
+Add `c-sun`, `c-sky` or `c-violet` to a `<section>` to give it a full-width colour. Two neighbours should never share one.
