@@ -1,11 +1,12 @@
 # Speaking Club — website
 
-Static one-page site (RU / LV / EN) for Speaking Club, an English speaking school in Riga.
-Hosted on GitHub Pages — no build step, just `index.html`, `styles.css`, `i18n.js`, `app.js`.
+Static site (RU / LV / EN) for Speaking Club, an English speaking school in Riga.
+Hosted on GitHub Pages — no build step: `index.html` (main page), `about.html`, `events.html`, `faq.html`, `styles.css`, `i18n.js`, `app.js`.
 
 ## Edit
 - **Contacts** (WhatsApp, phone, address): top of `app.js` → `CONFIG`. WhatsApp buttons stay hidden until a number is set.
-- **Russian text**: directly in `index.html`.
+- **Menu, header and footer** are repeated in all four pages: change them in each one.
+- **Russian text**: directly in the HTML pages.
 - **Latvian / English text**: `i18n.js`, same `data-i` key as in the HTML.
 - **Photos**: replace the illustrations (see HTML comments) with `<img>` or `background-image`, put files in `img/`.
 
@@ -21,8 +22,8 @@ The WhatsApp messages parents send are `wa.msg` and `wa.slot` (`i18n.js`, all th
 Open the site with `?draft` (e.g. `.../speakingclub/?draft`) to see yellow notes about content still to fill in.
 Normal visitors don't see them.
 
-The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in `index.html`.
+The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in all four pages.
 
 ## English first
-Blocks marked `data-only="en"` in `index.html` (quiz, three membership tiers, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
+Blocks marked `data-only="en"` (quiz, three membership tiers, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
 Blocks marked `data-not="en"` (the older FAQ questions) are the reverse: shown in RU / LV only.

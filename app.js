@@ -19,7 +19,8 @@ var CONFIG = {
   $$('[data-cfg="address"]').forEach(function (el) { el.textContent = CONFIG.address ? " · " + CONFIG.address : ""; });
   $("#year").textContent = new Date().getFullYear();
 
-  /* --- language --- */
+  /* --- language (remembered from page to page) --- */
+  var onHome = !!$("#quiz");
   var D = window.I18N || {};
   var nodes = $$("[data-i]");
   D.ru = D.ru || {};
@@ -31,14 +32,19 @@ var CONFIG = {
     lang = l;
     nodes.forEach(function (el) { var v = t(el.getAttribute("data-i")); if (v != null) el.innerHTML = v; });
     doc.lang = l;
-    document.title = t("title");
+    document.title = doc.dataset.title ? t(doc.dataset.title) + " — Speaking Club" : t("title");
     $$("#lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
-    if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t("wa.msg")); });
-    $("#hero-pick").href = l === "en" ? "#quiz" : "#groups";
+    if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t(el.dataset.msg || "wa.msg")); });
+    /* English goes to the quiz, RU / LV to the age picker or contacts until the quiz is translated */
+    var home = onHome ? "" : "index.html", en = l === "en";
+    $$("[data-go]").forEach(function (el) { el.href = home + (en ? "#quiz" : el.dataset.go === "signup" ? "#contacts" : "#groups"); });
     if (current) pick(l === "en" ? null : current);
   }
-  $$("#lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.l); }); });
+  $$("#lang button").forEach(function (b) { b.addEventListener("click", function () {
+    setLang(b.dataset.l);
+    if (/[?&]lang=/.test(location.search)) history.replaceState(null, "", location.search.replace(/lang=\w+/, "lang=" + b.dataset.l) + location.hash);
+  }); });
 
   /* --- mobile menu --- */
   var header = $("header"), burger = $("#burger");
@@ -53,21 +59,16 @@ var CONFIG = {
   /* --- moving sash: repeat the words so one row is wider than any screen and the loop has no gap --- */
   $$(".strip .row").forEach(function (r) { r.innerHTML = new Array(9).join(r.innerHTML); });
 
-  /* --- header shadow, scroll-spy, floating buttons --- */
-  var links = $$("#menu a");
-  var sections = links.map(function (a) { return $(a.getAttribute("href")); });
-  var contacts = $("#contacts"), hero = $(".hero"), quizEl = $("#quiz");
+  /* --- header shadow, floating buttons --- */
+  var contacts = $("#contacts") || $("#go"), hero = $(".hero, .p-hero"), quizEl = $("#quiz");
   var floaters = [$("#float"), $("#mbar")];
   function onScroll() {
     var y = window.scrollY;
     header.classList.toggle("scrolled", y > 8);
-    var active = -1;
-    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < 140) active = i; });
-    links.forEach(function (a, i) { a.classList.toggle("active", i === active); });
     var c = contacts.getBoundingClientRect().top < window.innerHeight * 0.8;
     var h = hero.getBoundingClientRect().bottom > 80;
-    var qr = quizEl.getBoundingClientRect();
-    var q = qr.top < window.innerHeight * 0.7 && qr.bottom > window.innerHeight * 0.4;
+    var qr = quizEl && quizEl.getBoundingClientRect();
+    var q = qr && qr.top < window.innerHeight * 0.7 && qr.bottom > window.innerHeight * 0.4;
     floaters.forEach(function (f) { f.classList.toggle("hide", c || h || q); });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -141,7 +142,7 @@ var CONFIG = {
   });
 
   /* --- quiz: answers stay in this page until the parent sends the WhatsApp message --- */
-  (function () {
+  if (onHome) (function () {
     var Q = D.en.quiz, body = $("#quiz-body"), bar = $("#quiz-bar"), card = $("#quiz-card");
     var steps = ["age", "name", "char", "charHope", "speak", "speakHope", "likes", "likesHope", "worry", "worryHope", "promise", "result"];
     var at = 0, A = { likes: [] }, timer = null, busy = false;
@@ -205,7 +206,7 @@ var CONFIG = {
         add("figcaption", "", review.w, f);
       }
       if (calm) { nextBtn(Q.next); return; }
-      var ms = review ? 5000 : 3400;
+      var ms = review ? 6000 : 4400;
       var line = add("div", "quiz-timer");
       add("i", "", null, line).style.animationDuration = ms + "ms";
       timer = setTimeout(function () { go(at + 1); }, ms);
@@ -313,7 +314,7 @@ var CONFIG = {
   /* --- typing bubble --- */
   var phrases = ["Let's speak English!", "How was your day?", "I can do it!", "Nice to meet you!", "What do you think?"];
   var typed = $("#typed"), pi = 0, ci = phrases[0].length, del = true;
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (typed && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     (function tick() {
       var p = phrases[pi];
       if (del) { ci--; if (ci <= 0) { del = false; pi = (pi + 1) % phrases.length; } }
@@ -328,4 +329,10 @@ var CONFIG = {
   var saved = null; try { saved = localStorage.getItem("sc-lang"); } catch (e) {}
   var nav = (navigator.language || "").slice(0, 2);
   setLang(q || saved || (nav === "lv" || nav === "en" ? nav : "ru"));
+
+  /* arriving from another page at #quiz or #groups: the block is hidden until the language is set, so scroll again */
+  var target = /^#[\w-]+$/.test(location.hash) && $(location.hash);
+  if (target) window.addEventListener("load", function () {
+    setTimeout(function () { target.scrollIntoView({ behavior: "instant", block: "start" }); }, 0);
+  });
 })();
