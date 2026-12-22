@@ -142,9 +142,10 @@ var CONFIG = {
 
   /* --- quiz: answers stay in this page until the parent sends the WhatsApp message --- */
   (function () {
-    var Q = D.en.quiz, body = $("#quiz-body"), bar = $("#quiz-bar"), back = $("#quiz-back"), card = $("#quiz-card");
-    var steps = ["age", "name", "char", "charHope", "speak", "speakHope", "likes", "likesHope", "worry", "promise", "result"];
-    var at = 0, A = { likes: [] };
+    var Q = D.en.quiz, body = $("#quiz-body"), bar = $("#quiz-bar"), card = $("#quiz-card");
+    var steps = ["age", "name", "char", "charHope", "speak", "speakHope", "likes", "likesHope", "worry", "worryHope", "promise", "result"];
+    var at = 0, A = { likes: [] }, timer = null, busy = false;
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function fill(s) {
       return s.replace(/\{(\w)\}/g, function (m, k) {
@@ -156,7 +157,11 @@ var CONFIG = {
     function add(tag, cls, text, parent) {
       var n = document.createElement(tag);
       if (cls) n.className = cls;
-      if (text != null) n.textContent = fill(text);
+      if (text != null) text.split("*").forEach(function (part, i) {   /* *part* = highlighted */
+        if (!part) return;
+        if (i % 2) { var m = document.createElement("mark"); m.textContent = fill(part); n.appendChild(m); }
+        else n.appendChild(document.createTextNode(fill(part)));
+      });
       (parent || body).appendChild(n);
       return n;
     }
@@ -175,24 +180,37 @@ var CONFIG = {
       b.addEventListener("click", function () { onTap(b); });
       return b;
     }
+    /* show the tapped answer for a moment, then move on */
+    function chosen(b) {
+      if (busy) return;
+      busy = true;
+      b.setAttribute("aria-pressed", "true");
+      setTimeout(function () { go(at + 1); }, calm ? 0 : 260);
+    }
     function choice(key) {
       title(Q[key].q);
-      var box = add("div", "quiz-opts" + (Q[key].o.length > 3 ? " two" : ""));
+      var box = add("div", "quiz-opts n" + Q[key].o.length);
       Q[key].o.forEach(function (o) {
-        option(o, box, function () { A[key] = o; go(at + 1); }).setAttribute("aria-pressed", A[key] === o);
+        option(o, box, function (b) { if (!busy) A[key] = o; chosen(b); });
       });
     }
-    function quote(r) {
-      var f = add("figure", "quiz-quote");
-      add("blockquote", "", r.q, f);
-      add("figcaption", "", r.w, f);
+    /* strong short promise: moves on by itself, a tap skips ahead */
+    function hope(o, look, review) {
+      card.dataset.look = look;
+      add("div", "quiz-burst", o.i).setAttribute("aria-hidden", "true");
+      title(o.h);
+      if (review) {
+        var f = add("figure", "quiz-quote");
+        add("blockquote", "", review.q, f);
+        add("figcaption", "", review.w, f);
+      }
+      if (calm) { nextBtn(Q.next); return; }
+      var ms = review ? 5000 : 3400;
+      var line = add("div", "quiz-timer");
+      add("i", "", null, line).style.animationDuration = ms + "ms";
+      timer = setTimeout(function () { go(at + 1); }, ms);
     }
-    function hope(text, review) {
-      add("div", "quiz-spark", "✦").setAttribute("aria-hidden", "true");
-      title(text);
-      if (review) quote(review);
-      nextBtn(Q.next);
-    }
+    card.addEventListener("click", function () { if (timer) go(at + 1); }, true);
     function message(groupLine) {
       var M = Q.msg, L = [M.hi, groupLine, M.char + A.char.m, M.speak + A.speak.m,
         M.likes + A.likes.map(function (o) { return o.t.toLowerCase(); }).join(", ")];
@@ -203,12 +221,11 @@ var CONFIG = {
     var screens = {
       age: function () {
         title(Q.age);
-        var box = add("div", "ages");
+        var box = add("div", "quiz-ages");
         for (var y = 9; y <= 17; y++) (function (y) {
           var b = add("button", "", String(y), box);
           b.type = "button";
-          b.setAttribute("aria-pressed", A.age === y);
-          b.addEventListener("click", function () { A.age = y; go(at + 1); });
+          b.addEventListener("click", function () { if (!busy) A.age = y; chosen(b); });
         })(y);
       },
       name: function () {
@@ -229,13 +246,12 @@ var CONFIG = {
         });
       },
       char: function () { choice("char"); },
-      charHope: function () { hope(A.char.h, A.char.r && Q.review); },
+      charHope: function () { hope(A.char, "sun", A.char.r && Q.review); },
       speak: function () { choice("speak"); },
-      speakHope: function () { hope(A.speak.h); },
+      speakHope: function () { hope(A.speak, "mint"); },
       likes: function () {
         title(Q.likes.q);
-        add("p", "quiz-sub", Q.likes.s);
-        var box = add("div", "quiz-opts two"), b;
+        var box = add("div", "quiz-opts many"), b;
         Q.likes.o.forEach(function (o) {
           option(o, box, function (el) {
             var i = A.likes.indexOf(o);
@@ -247,13 +263,18 @@ var CONFIG = {
         b = nextBtn(Q.next);
         b.disabled = !A.likes.length;
       },
-      likesHope: function () { hope(Q.fun.h, Q.fun); },
+      likesHope: function () { hope(Q.fun, "sky", Q.fun); },
       worry: function () { choice("worry"); },
+      worryHope: function () { hope(A.worry, "rose"); },
       promise: function () {
-        add("p", "quiz-reply", A.worry.h);
-        title(Q.promise.h);
-        Q.promise.p.forEach(function (p) { add("p", "quiz-p", p); });
-        nextBtn(Q.promise.cta);
+        var P = Q.promise;
+        title(P.h);
+        add("p", "quiz-p", P.p);
+        var f = add("div", "quiz-gift");
+        add("span", "", P.free, f);
+        add("strong", "", P.big, f);
+        add("p", "", P.why, f);
+        nextBtn(P.cta);
       },
       result: function () {
         var g = group(), R = Q.result;
@@ -263,25 +284,22 @@ var CONFIG = {
           return message(Q.msg.group + name + " (" + days + ", " + time + ")");
         });
         add("p", "quiz-free", "🎁 " + R.f);
-        var foot = add("div", "quiz-foot");
         if (waUrl) {
-          var o = add("a", "", R.other, foot);
+          var o = add("a", "quiz-other", R.other);
           o.href = waLink(message(Q.msg.none)); o.target = "_blank"; o.rel = "noopener";
         }
-        var again = add("button", "", Q.again, foot);
-        again.type = "button";
-        again.addEventListener("click", function () { A = { likes: [] }; go(0); });
       }
     };
 
     function go(n, first) {
+      clearTimeout(timer); timer = null; busy = false;
       at = n;
       var s = steps[at];
       body.textContent = "";
-      body.className = "quiz-body" + (/Hope$|promise/.test(s) ? " hope" : "");
-      card.classList.toggle("is-hope", /Hope$|promise/.test(s));
+      body.className = "quiz-body s-" + s + (/Hope$/.test(s) ? " hope" : "");
+      card.dataset.look = "";
+      void body.offsetWidth;
       screens[s]();
-      back.hidden = !at;
       bar.style.width = Math.max(4, at / (steps.length - 1) * 100) + "%";
       if (first) return;
       var f = $("input", body) || $(".quiz-q", body);
@@ -289,7 +307,6 @@ var CONFIG = {
       var r = card.getBoundingClientRect();
       if (r.top < 70 || (r.bottom > window.innerHeight && r.top > 100)) card.scrollIntoView({ block: "start" });
     }
-    back.addEventListener("click", function () { go(at - 1); });
     go(0, true);
   })();
 

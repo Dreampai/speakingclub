@@ -10,7 +10,7 @@ Hosted on GitHub Pages — no build step, just `index.html`, `styles.css`, `i18n
 - **Photos**: replace the illustrations (see HTML comments) with `<img>` or `background-image`, put files in `img/`.
 
 ## Quiz (English)
-Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}` is the child's name). Steps and logic: `app.js`.
+Questions, hope screens and the WhatsApp message: `i18n.js` → `en.quiz` (`{n}` is the child's name, `*text*` is highlighted). Hope screens move on by themselves after a few seconds. The card has one fixed height so the page never jumps. Steps and logic: `app.js`.
 Answers are not stored or sent anywhere; they only go into the WhatsApp message the parent sends.
 
 ## Age picker (RU / LV until the quiz is translated)
@@ -24,5 +24,5 @@ Normal visitors don't see them.
 The site is hidden from Google for now. When it is ready to be found, remove the `noindex` meta tag in `index.html`.
 
 ## English first
-Blocks marked `data-only="en"` in `index.html` (lesson timeline, individual lessons, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
+Blocks marked `data-only="en"` in `index.html` (quiz, three membership tiers, lesson timeline, sibling discount, class languages, parent FAQs) only show in English until RU / LV texts are added.
 Blocks marked `data-not="en"` (the older FAQ questions) are the reverse: shown in RU / LV only.

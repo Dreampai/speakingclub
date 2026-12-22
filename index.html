@@ -80,23 +80,16 @@
   </section>
 
   <div class="strip" aria-hidden="true">
-    <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Riga<i>✦</i></span></div>
-    <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Riga<i>✦</i></span></div>
+    <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>English<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Fun<i>✦</i></span><span>Riga<i>✦</i></span></div>
+    <div class="row"><span>Kids<i>✦</i></span><span>Teens<i>✦</i></span><span>English<i>✦</i></span><span>Speaking<i>✦</i></span><span>Games<i>✦</i></span><span>Fun<i>✦</i></span><span>Riga<i>✦</i></span></div>
   </div>
 
   <!-- QUIZ: English only for now. Texts are in i18n.js -> en.quiz, logic in app.js -->
   <section id="quiz" data-only="en">
     <div class="wrap">
-      <div class="quiz-head">
-        <span class="tag" data-i="quiz.tag"></span>
-        <h2 data-i="quiz.h2"></h2>
-        <p data-i="quiz.p"></p>
-      </div>
+      <h2 class="quiz-title" data-i="quiz.h2"></h2>
       <div class="quiz-card" id="quiz-card">
-        <div class="quiz-top">
-          <button type="button" class="quiz-back" id="quiz-back" aria-label="Back" hidden>←</button>
-          <div class="quiz-bar" aria-hidden="true"><i id="quiz-bar"></i></div>
-        </div>
+        <div class="quiz-bar" aria-hidden="true"><i id="quiz-bar"></i></div>
         <div class="quiz-body" id="quiz-body"></div>
       </div>
     </div>
@@ -154,14 +147,14 @@
           <span class="age" data-i="age.2">9–12 лет</span>
           <h3>Kids</h3>
           <p data-i="g2.p">Учимся строить фразы и не бояться говорить. Грамматика — по ходу, в играх и мини-проектах.</p>
-          <div class="more"><span>110 € / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
+          <div class="more"><span><span data-only="en" data-i="from"></span><span data-not="en">110 €</span> / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
         </article>
         <article class="g c3" data-g="3">
           <span class="emo" aria-hidden="true">🎧</span>
           <span class="age" data-i="age.3">13–17 лет</span>
           <h3>Teens</h3>
           <p data-i="g3.p">Обсуждаем то, что интересно подросткам, и подтягиваем школьную программу между делом.</p>
-          <div class="more"><span>110 € / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
+          <div class="more"><span><span data-only="en" data-i="from"></span><span data-not="en">110 €</span> / <span data-i="mo">мес</span></span><a href="#contacts" aria-label="→">→</a></div>
         </article>
       </div>
     </div>
@@ -219,43 +212,18 @@
     </div>
   </section>
 
-  <!-- INTENSIVE -->
-  <section>
-    <div class="wrap">
-      <div class="intensive reveal">
-        <div class="int-l">
-          <span class="tag" data-i="int.tag">Интенсив</span>
-          <h2 data-i="int.h2">Английский интенсив для детей и подростков</h2>
-          <div class="chip">Present Simple + Present Continuous</div>
-          <ul class="checks">
-            <li data-i="int.l1">Два ключевых времени для школы и разговорной речи</li>
-            <li data-i="int.l2">Объяснение, практика и игры за одну встречу</li>
-            <li data-i="int.l3">Помогает закрыть пробел перед контрольной</li>
-          </ul>
-          <a class="btn btn-main" href="#contacts" data-i="int.cta">Узнать дату</a>
-        </div>
-        <div class="int-r">
-          <span class="clock" aria-hidden="true"></span>
-          <div class="big" data-i="int.big">3 ч</div>
-          <p><span data-i="int.p">Воркшоп в формате одной встречи. Ближайшую дату и стоимость уточняйте у нас.</span> <span class="ph">Дата и стоимость — уточнить</span></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- GALLERY -->
   <section style="padding-top:0">
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="gal.tag">Жизнь клуба</span><h2 data-i="gal.h2">Английский за пределами класса</h2></div>
-        <p data-i="gal.p">Кроме уроков — встречи, игры и выходы в город.</p>
       </div>
       <!-- To use real photos add style="background-image:url(img/xyz.jpg)" to a .tile -->
       <div class="gallery reveal">
-        <div class="tile t1 w2 h2"><span class="em" aria-hidden="true">🏙️</span><span class="lbl" data-i="gal1">Выходы в город</span></div>
+        <div class="tile t1 w2 h2"><span class="em" aria-hidden="true">🍿</span><span class="lbl" data-i="gal1">Киновечера</span></div>
         <div class="tile t2"><span class="em" aria-hidden="true">🎲</span><span class="lbl" data-i="gal2">Игровые вечера</span></div>
-        <div class="tile t3"><span class="em" aria-hidden="true">📚</span><span class="lbl" data-i="gal3">Интенсивы и воркшопы</span></div>
-        <div class="tile t4 w2"><span class="em" aria-hidden="true">🎉</span><span class="lbl" data-i="gal4">Праздники и встречи клуба</span></div>
+        <div class="tile t3"><span class="em" aria-hidden="true">🛠️</span><span class="lbl" data-i="gal3">Мастер-классы</span></div>
+        <div class="tile t4 w2"><span class="em" aria-hidden="true">🏙️</span><span class="lbl" data-i="gal4">Выходы в город</span></div>
       </div>
       <p style="margin-top:12px"><span class="ph">Заменить плитки на настоящие фото; оставить только форматы, которые клуб правда проводит</span></p>
     </div>
@@ -266,9 +234,9 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="tag" data-i="pr.tag">Стоимость</span><h2 data-i="pr.h2">Простые цены, без скрытых платежей</h2></div>
-        <p data-i="pr.p">Абонемент на месяц. Первые два занятия бесплатно, чтобы попробовать без обязательств.</p>
+        <p data-not="en" data-i="pr.p">Абонемент на месяц. Первые два занятия бесплатно, чтобы попробовать без обязательств.</p>
       </div>
-      <div class="prices reveal">
+      <div class="prices reveal" data-not="en">
         <div class="pc">
           <h3 data-i="pc1.h">Разовое посещение</h3>
           <p class="sub" data-i="pc1.s">Прийти на одно занятие</p>
@@ -281,19 +249,36 @@
           <h3 data-i="pc2.h">Абонемент</h3>
           <p class="sub" data-i="pc2.s">Группы Kids и Teens</p>
           <div class="sum">110 € <small>/ <span data-i="mo">мес</span></small></div>
-          <ul><li data-i="pc2.l1">2 занятия в неделю по 1 часу</li><li data-i="pc2.l2">Группа до 8 человек</li><li data-i="pc2.l3">Первые 2 занятия бесплатно</li><li data-only="en" data-i="pc2.l4"></li><li data-only="en" data-i="pc2.l5"></li></ul>
+          <ul><li data-i="pc2.l1">2 занятия в неделю по 1 часу</li><li data-i="pc2.l2">Группа до 8 человек</li><li data-i="pc2.l3">Первые 2 занятия бесплатно</li></ul>
           <a class="btn btn-yellow" href="#contacts" data-i="pc2.cta">Начать бесплатно</a>
         </div>
-        <div class="pc" data-only="en">
-          <h3 data-i="pc3.h"></h3>
-          <p class="sub" data-i="pc3.s"></p>
-          <div class="sum">30 € <small>/ <span data-i="hour"></span></small></div>
-          <p class="deal" data-i="pc3.deal"></p>
-          <ul><li data-i="pc3.l1"></li><li data-i="pc3.l2"></li></ul>
-          <a class="btn btn-ghost" href="#contacts" data-i="cta.signup">Записаться</a>
+      </div>
+      <div class="prices three reveal" data-only="en">
+        <div class="pc">
+          <h3 data-i="ti1.h"></h3>
+          <div class="sum">80 € <small>/ <span data-i="mo">мес</span></small></div>
+          <p class="free" data-i="ti1.free"></p>
+          <ul><li data-i="ti1.l1"></li><li data-i="ti.l2"></li></ul>
+          <a class="btn btn-ghost" href="#quiz" data-i="ti.cta"></a>
+        </div>
+        <div class="pc hot">
+          <span class="badge" data-i="ti2.badge"></span>
+          <h3 data-i="ti2.h"></h3>
+          <div class="sum">110 € <small>/ <span data-i="mo">мес</span></small></div>
+          <p class="free" data-i="ti2.free"></p>
+          <ul><li data-i="ti2.l1"></li><li data-i="ti.l2"></li></ul>
+          <a class="btn btn-yellow" href="#quiz" data-i="ti.cta"></a>
+        </div>
+        <div class="pc">
+          <h3 data-i="ti3.h"></h3>
+          <div class="sum"><s>230 €</s> 190 € <small>/ <span data-i="mo">мес</span></small></div>
+          <p class="free" data-i="ti3.free"></p>
+          <ul><li data-i="ti2.l1"></li><li data-i="ti3.l1"></li><li data-i="ti.l2"></li></ul>
+          <a class="btn btn-ghost" href="#quiz" data-i="ti.cta"></a>
         </div>
       </div>
-      <p class="note">🎁 <span data-i="free2">Первые 2 занятия — бесплатно</span></p>
+      <div class="price-notes" data-only="en"><p data-i="ti.star"></p><p data-i="ti.extra"></p><p data-i="ti.pay"></p></div>
+      <p class="note" data-not="en">🎁 <span data-i="free2">Первые 2 занятия — бесплатно</span></p>
     </div>
   </section>
 
