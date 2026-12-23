@@ -43,8 +43,6 @@ var CONFIG = {
   var onHome = !!$("#quiz");
   var D = window.I18N || {};
   var nodes = $$("[data-i]");
-  D.ru = D.ru || {};
-  nodes.forEach(function (el) { var k = el.getAttribute("data-i"); if (!(k in D.ru)) D.ru[k] = el.innerHTML; });
   var lang = "ru", quizLang = null;
   function t(k) { return (D[lang] && D[lang][k] != null) ? D[lang][k] : D.ru[k]; }
   function setLang(l) {
@@ -52,15 +50,19 @@ var CONFIG = {
     lang = l;
     nodes.forEach(function (el) { var v = t(el.getAttribute("data-i")); if (v != null) el.innerHTML = v; });
     doc.lang = l;
-    document.title = doc.dataset.title ? t(doc.dataset.title) + " — Speaking Club" : t("title");
-    $$("#lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
+    document.title = t("seo")[doc.dataset.page].t;
+    $$("#lang a").forEach(function (b) { if (b.dataset.l === l) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     try { localStorage.setItem("sc-lang", l); } catch (e) {}
     if (waUrl) waEls.forEach(function (el) { if (el.tagName === "A") el.href = waLink(t(el.dataset.msg || "wa.msg")); });
     if (quizLang) quizLang();
   }
-  $$("#lang button").forEach(function (b) { b.addEventListener("click", function () {
+  /* each language has its own address; switch without a reload so the quiz keeps its answers */
+  $$("#lang a").forEach(function (b) { b.addEventListener("click", function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (b.dataset.l === lang) return;
     setLang(b.dataset.l);
-    if (/[?&]lang=/.test(location.search)) history.replaceState(null, "", location.search.replace(/lang=\w+/, "lang=" + b.dataset.l) + location.hash);
+    history.replaceState(null, "", b.pathname + location.search + location.hash);
   }); });
 
   /* --- mobile menu --- */
@@ -348,11 +350,8 @@ var CONFIG = {
     })();
   }
 
-  /* --- initial language: ?lang= > saved > browser > ru --- */
-  var q = (location.search.match(/lang=(ru|lv|en)/) || [])[1];
-  var saved = null; try { saved = localStorage.getItem("sc-lang"); } catch (e) {}
-  var nav = (navigator.language || "").slice(0, 2);
-  setLang(q || saved || (nav === "lv" || nav === "en" ? nav : "ru"));
+  /* --- the address decides the language: /ru/, /lv/ or /en/ (the choice for "/" is made in stamp.py) --- */
+  setLang(doc.lang);
 
   /* --- links inside the page scroll without changing the address, so a reload starts from the top --- */
   function clean() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
