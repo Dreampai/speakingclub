@@ -42,4 +42,4 @@ Add `c-sun`, `c-sky` or `c-violet` to a `<section>` to give it a full-width colo
 ## Visitor numbers
 
 Umami (https://cloud.umami.is) counts visits on speakingclub.lv only, not local copies. The script tag is in the head of all four pages.
-`app.js` also counts: `Quiz started`, `Quiz finished`, `WhatsApp tap`, `Instagram tap`. Names and quiz answers are never sent.
+`app.js` also counts: `Quiz started`, `Quiz finished`, `WhatsApp tap`, `Instagram tap`, each with the site language. Names and quiz answers are never sent.

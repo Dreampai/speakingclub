@@ -18,12 +18,16 @@ var CONFIG = {
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
   /* --- visit counter (Umami): only counts taps, never sends a name or a quiz answer --- */
-  function count(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} }
+  function count(name, from) {
+    var data = { language: { ru: "Russian", lv: "Latvian", en: "English" }[lang] };   /* the one chosen on the site */
+    if (from) data.from = from;
+    try { if (window.umami) window.umami.track(name, data); } catch (e) {}
+  }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
     var app = a.hostname === "wa.me" ? "WhatsApp" : /(^|\.)(instagram\.com|ig\.me)$/.test(a.hostname) ? "Instagram" : "";
-    if (app) count(app + " tap", { from: a.closest("#quiz") ? "quiz" : "page" });
+    if (app) count(app + " tap", a.closest("#quiz") ? "quiz" : "page");
   }, true);
 
   /* --- contacts from CONFIG --- */
