@@ -17,6 +17,15 @@ var CONFIG = {
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* --- visit counter (Umami): only counts taps, never sends a name or a quiz answer --- */
+  function count(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var app = a.hostname === "wa.me" ? "WhatsApp" : /(^|\.)(instagram\.com|ig\.me)$/.test(a.hostname) ? "Instagram" : "";
+    if (app) count(app + " tap", { from: a.closest("#quiz") ? "quiz" : "page" });
+  }, true);
+
   /* --- contacts from CONFIG --- */
   var waUrl = CONFIG.whatsapp ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") : "";
   var waEls = $$("[data-wa]");
@@ -283,6 +292,8 @@ var CONFIG = {
       screens[s]();
       bar.style.width = Math.max(4, at / (steps.length - 1) * 100) + "%";
       if (first) return;
+      if (at === 1) count("Quiz started");
+      if (s === "result") count("Quiz finished");
       var f = $("input", body) || $(".quiz-q", body);
       f.focus({ preventScroll: true });
       var r = card.getBoundingClientRect();

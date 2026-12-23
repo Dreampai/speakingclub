@@ -38,3 +38,8 @@ Run `python3 stamp.py`. It marks the styles and texts with a version, so visitor
 ## Section colours
 
 Add `c-sun`, `c-sky` or `c-violet` to a `<section>` to give it a full-width colour. Two neighbours should never share one.
+
+## Visitor numbers
+
+Umami (https://cloud.umami.is) counts visits on speakingclub.lv only, not local copies. The script tag is in the head of all four pages.
+`app.js` also counts: `Quiz started`, `Quiz finished`, `WhatsApp tap`, `Instagram tap`. Names and quiz answers are never sent.
