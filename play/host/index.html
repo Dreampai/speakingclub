@@ -141,6 +141,13 @@ body{--u:1}
 .kid:hover{border-color:var(--hov)}
 .kid:hover s{display:block}
 .kid s{display:none;position:absolute;right:-5px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;text-decoration:none;font-size:13px;line-height:22px;text-align:center}
+iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:calc(100% - 66px);border:0;background:var(--bg)}
+.racing #bar{display:none}.racing iframe.race{top:0;height:100%}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.game{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 18px;border-radius:20px;background:var(--satin-purple);color:#fff;box-shadow:var(--glow-purple);transition:transform .12s,filter .15s}
+.game i{font-style:normal;font-size:32px;line-height:1}.game b{display:block;font-family:var(--head);font-size:18px;letter-spacing:-.02em}.game small{display:block;font-size:13.5px;opacity:.85;margin-top:2px;line-height:1.3}
+.game:active{transform:scale(.98)}@media (hover:hover) and (pointer:fine){.game:hover{filter:brightness(1.07)}}
+.people .low{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.people .low h2{font-size:18px}
 .none{margin:auto;color:var(--muted);font-size:18px;text-align:center;line-height:1.5}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .acts .sp{flex:1}
@@ -2530,17 +2537,18 @@ const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
 const points = (g, n) => g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
-function Line(code, hello, onState, onBye){
+function Line(code, hello, onState, onBye, onData){
   let ws = null, tries = 0, over = false, beat = null, heard = 0, wait = null;
   const note = on => { $('net').hidden = !on; };
   function open(){
-    clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code);
+    clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code); ws.binaryType = 'arraybuffer';
     const mine = ws; heard = Date.now();
     ws.onopen = () => { tries = 0; mine.send(JSON.stringify(hello())); };
     ws.onmessage = e => {
       if(mine !== ws) return;
       heard = Date.now(); if(e.data === 'pong') return;
       note(false);
+      if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
       if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m);
     };
@@ -2561,7 +2569,9 @@ function Line(code, hello, onState, onBye){
   function seen(){ if(document.hidden || over) return; if(ws && ws.readyState === 1){ heard = Date.now() - 30000; ws.send('ping'); ws.send(JSON.stringify(hello())); } else if(!ws || ws.readyState > 1){ tries = 0; open(); } }
   document.addEventListener('visibilitychange', seen);
   beat = setInterval(check, 15000); open();
-  return { send:m => { if(ws && ws.readyState === 1){ ws.send(JSON.stringify(m)); return true; } return false; }, stop };
+  return { send:m => { if(ws && ws.readyState === 1){ ws.send(JSON.stringify(m)); return true; } return false; }, stop,
+    /* pictures of a race. raw(null) only asks: is the line free? */
+    raw:b => { const ok = !!ws && ws.readyState === 1 && ws.bufferedAmount < 60000; if(ok && b) ws.send(b); return ok; } };
 }
 
 /* ---------- timer bar ---------- */
@@ -2602,8 +2612,17 @@ let wake = null;
 async function stayAwake(){ try{ if(!wake || wake.released) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && wake) stayAwake(); });
 
+/* Marble Race lives in a page of its own (race.js) and is shown inside this one */
+function raceFrame(src, role, send, raw){
+  const f = document.createElement('iframe'); let api = null, last = null;
+  f.className = 'race'; f.title = 'Marble Race'; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
+  f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
+  $('app').replaceChildren(f);
+  return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+}
+
 const LEVELS = ['A0', 'A1', 'A2', 'B1'];
-let pass = lsGet('scHost.pass', ''), room = lsGet('scHost.room', ''), line = null, V = null, screen = '', lib = null, choosing = false, last = null;
+let pass = lsGet('scHost.pass', ''), room = lsGet('scHost.room', ''), line = null, V = null, screen = '', race = null, lib = null, choosing = false, last = null;
 let own = lsGet('scHost.topics', []);
 const set = Object.assign({count:0, time:20, fast:true, say:false}, lsGet('scHost.quiz', {}));
 const picked = new Set(); let level = 'all', query = '';
@@ -2636,7 +2655,7 @@ function login(err){
   };
 }
 function home(err){
-  screen = 'home'; V = null; choosing = false; barButtons();
+  screen = 'home'; V = null; race = null; choosing = false; document.body.classList.remove('racing'); barButtons();
   $('app').innerHTML = '<div class="card mid"><h1>Ready to <span class="ylw">play?</span></h1><p>Open a room and the students can join it with a code. When you close the room, all names and points are deleted.</p>' + (err ? '<div class="err" role="alert">' + esc(ERR[err] || err) + '</div>' : '') + '<button class="btn main big" id="open">Open a room</button></div>';
   $('open').onclick = async () => {
     $('open').disabled = true; const r = await api('/rooms', {});
@@ -2658,20 +2677,25 @@ const send = m => line && line.send(m);
 function barButtons(){
   const g = V && V.game;
   $('barR').innerHTML = !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
-    (g && g.step !== 'end' ? '<button class="btn sm" data-a="finish">End quiz</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
+    (g && g.type === 'race' ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? '<button class="btn sm" data-a="finish">End quiz</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
 }
 
 /* ---------- what the host sees ---------- */
 function draw(){
-  const g = V.game, k = choosing ? 'pick' : !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
+  const g = V.game, isRace = !choosing && !!g && g.type === 'race';
+  document.body.classList.toggle('racing', isRace && g.step === 'race');
+  if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=7c56f79e', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
+  race = null;
+  const k = choosing ? 'pick' : !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   barButtons();
   if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? pickScreen : !g ? lobby : g.step === 'end' ? end : question)(g); }
   if(!choosing) (!g ? crowd : g.step === 'end' ? () => {} : dock)(g);
 }
+const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race']];
 function lobby(){
   const url = joinURL(), q = qrcode(0, 'M'); q.addData(url + '#' + V.code); q.make();
   $('app').innerHTML = '<div class="lobby"><section class="card how">' + q.createSvgTag({cellSize:4, margin:0, scalable:true}) + '<small>Scan it, or go to</small><div class="addr">' + esc(url.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</div><small style="margin-top:12px">Room code</small><div class="code">' + V.code + '</div><button class="btn sm" data-a="copy">Copy the link</button></section>' +
-    '<section class="card people"><h1 id="cnt"></h1><div class="crowd" id="crowd"></div><div class="acts"><button class="btn" data-a="lock" id="lock"></button><span class="sp"></span><button class="btn main big" data-a="choose">Choose a quiz</button></div></section></div>';
+    '<section class="card people"><h1 id="cnt"></h1><div class="crowd" id="crowd"></div><div class="low"><h2>Choose a game</h2><button class="btn sm" data-a="lock" id="lock"></button></div><div class="games">' + GAMES.map(g => '<button class="game" data-a="' + g[0] + '"><i>' + g[1] + '</i><span><b>' + g[2] + '</b><small>' + g[3] + '</small></span></button>').join('') + '</div></section></div>';
 }
 function crowd(){
   const n = V.people.length; $('cnt').textContent = n ? plural(n, 'player') + ' here' : 'Waiting for players';
@@ -2779,7 +2803,8 @@ document.addEventListener('click', e => {
     case 'import': $('file').click(); break;
     case 'start': start([...picked]); break;
     case 'again': start(last); break;
-    case 'lobby': send({t:'lobby'}); break;
+    case 'race': send(Object.assign({t:'start', game:'race'}, lsGet('scHost.race', {}))); break;
+    case 'lobby': case 'leave': send({t:'lobby'}); break;
     case 'options': case 'show': case 'next': send({t:d.a, i}); break;
     case 'finish': askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
     case 'close': askBox('Close the room?', 'Everybody leaves, and all names and points are deleted.', 'Close room', () => send({t:'close'})); break;

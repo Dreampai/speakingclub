@@ -169,6 +169,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 
 .rev span{color:var(--muted)}
 .rev .ok{color:var(--purple);font-weight:800}
 .end .foot{text-align:center;color:var(--muted);margin-top:22px}
+iframe.race{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 @media (max-width:400px){.top{gap:7px}.top .pill{font-size:14.5px;padding:6px 12px}.top .me{padding:4px 12px 4px 5px}}
 @media (max-width:520px){.options:not(.two){grid-template-columns:1fr}.q .options:not(.two){grid-auto-rows:minmax(56px,1fr)}}
 </style>
@@ -191,17 +192,18 @@ const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
 const points = (g, n) => g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
-function Line(code, hello, onState, onBye){
+function Line(code, hello, onState, onBye, onData){
   let ws = null, tries = 0, over = false, beat = null, heard = 0, wait = null;
   const note = on => { $('net').hidden = !on; };
   function open(){
-    clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code);
+    clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code); ws.binaryType = 'arraybuffer';
     const mine = ws; heard = Date.now();
     ws.onopen = () => { tries = 0; mine.send(JSON.stringify(hello())); };
     ws.onmessage = e => {
       if(mine !== ws) return;
       heard = Date.now(); if(e.data === 'pong') return;
       note(false);
+      if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
       if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m);
     };
@@ -222,7 +224,9 @@ function Line(code, hello, onState, onBye){
   function seen(){ if(document.hidden || over) return; if(ws && ws.readyState === 1){ heard = Date.now() - 30000; ws.send('ping'); ws.send(JSON.stringify(hello())); } else if(!ws || ws.readyState > 1){ tries = 0; open(); } }
   document.addEventListener('visibilitychange', seen);
   beat = setInterval(check, 15000); open();
-  return { send:m => { if(ws && ws.readyState === 1){ ws.send(JSON.stringify(m)); return true; } return false; }, stop };
+  return { send:m => { if(ws && ws.readyState === 1){ ws.send(JSON.stringify(m)); return true; } return false; }, stop,
+    /* pictures of a race. raw(null) only asks: is the line free? */
+    raw:b => { const ok = !!ws && ws.readyState === 1 && ws.bufferedAmount < 60000; if(ok && b) ws.send(b); return ok; } };
 }
 
 /* ---------- timer bar ---------- */
@@ -262,6 +266,15 @@ function rowHTML(g, r, people, me){
 let wake = null;
 async function stayAwake(){ try{ if(!wake || wake.released) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && wake) stayAwake(); });
+
+/* Marble Race lives in a page of its own (race.js) and is shown inside this one */
+function raceFrame(src, role, send, raw){
+  const f = document.createElement('iframe'); let api = null, last = null;
+  f.className = 'race'; f.title = 'Marble Race'; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
+  f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
+  $('app').replaceChildren(f);
+  return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+}
 
 const LOGO = $('logo').innerHTML;
 const AVS = ['🦊','🐼','🐯','🐸','🐵','🦁','🐨','🐙','🦄','🐧','🦖','🐢','🦋','🐝','🦉','🐬','🐰','🐻','🦈','🐲','🐱','🐶','🦜','🐮'];
@@ -334,7 +347,7 @@ function enter(c){
   line = Line(c, () => ({t:'join', key, name:me.name, av:me.av}), state, why => {
     line = null; sessionStorage.removeItem('scOnline.in');
     if(['closed', 'removed', 'elsewhere'].includes(why)) message(why); else { code = ''; codeScreen(WHY[why] || 'Something went wrong. Please try again.', c); }
-  });
+  }, b => race && race.frame(b));
 }
 function message(why){
   screen = 'bye'; cancelAnimationFrame(tick); if(why !== 'elsewhere'){ code = ''; history.replaceState(null, '', location.pathname); }
@@ -343,7 +356,7 @@ function message(why){
 }
 
 /* ---------- what the room shows ---------- */
-let V = null, sent = -1;
+let V = null, sent = -1, race = null;
 function answer(c){
   const g = V.game; if(!g || g.step !== 'ask' || g.mine || sent === g.i) return;
   if(line.send({t:'answer', i:g.i, c})){ sent = g.i; g.mine = {c}; patch(g); }
@@ -351,6 +364,8 @@ function answer(c){
 function state(v){
   V = v; const g = v.game, k = !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
+  if(g && g.type === 'race'){ if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=7c56f79e', 'player', m => line && line.send(m)); } race.state(v); return; }
+  race = null;
   if(!g || g.step === 'end') sent = -1;
   if(!g){
     screen = k;
