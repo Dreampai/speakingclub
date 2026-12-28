@@ -48,17 +48,17 @@ input::placeholder{color:#8b8ca3}
 .ylw{display:inline-block;background:var(--satin-gold);box-shadow:var(--glow-gold);padding:.02em .28em .1em;border-radius:.24em;transform:rotate(-2deg)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:15px;font-weight:800;font-size:16px;white-space:nowrap;
   background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),var(--soften);transition:transform .12s,filter .15s,box-shadow .15s,color .15s}
-.btn:hover:not(:disabled){color:var(--purple);box-shadow:inset 0 0 0 1px var(--hov),var(--soften)}
+@media (hover:hover) and (pointer:fine){.btn:hover:not(:disabled){color:var(--purple);box-shadow:inset 0 0 0 1px var(--hov),var(--soften)}}
 .btn.main,.btn.main:hover:not(:disabled){background:var(--satin-purple);color:#fff;box-shadow:var(--glow-purple)}
 .btn.gold,.btn.gold:hover:not(:disabled){background:var(--satin-gold);color:var(--navy);box-shadow:var(--glow-gold)}
-.btn.main:hover:not(:disabled),.btn.gold:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){.btn.main:hover:not(:disabled),.btn.gold:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.45}
 .btn.big{min-height:58px;padding:0 30px;font-size:18px;border-radius:18px}
 .btn.sm{min-height:40px;padding:0 15px;font-size:14.5px;border-radius:12px}
 .link{color:var(--purple);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:4px}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:var(--satin-white);font-weight:800;font-size:14.5px;box-shadow:inset 0 0 0 1px var(--line),0 4px 10px -8px rgba(20,22,58,.3)}
-.chip:hover{box-shadow:inset 0 0 0 1px var(--hov),0 4px 10px -8px rgba(20,22,58,.3)}
+@media (hover:hover) and (pointer:fine){.chip:hover{box-shadow:inset 0 0 0 1px var(--hov),0 4px 10px -8px rgba(20,22,58,.3)}}
 .chip.on{background:var(--satin-navy);color:#fff;box-shadow:var(--shine),0 6px 12px -7px rgba(20,22,58,.6)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--satin-white);box-shadow:var(--soften);font-weight:800;border-radius:999px;padding:7px 16px;white-space:nowrap}
@@ -82,7 +82,7 @@ input::placeholder{color:#8b8ca3}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,1.6vh,16px)}
 .opt{position:relative;display:flex;align-items:center;justify-content:center;gap:.5em;text-align:center;font-weight:800;line-height:1.18;color:var(--navy);background:var(--satin-white);border-radius:22px;padding:12px 16px;overflow-wrap:anywhere;
   box-shadow:inset 0 0 0 1px var(--line),0 3px 0 var(--edge),0 18px 26px -20px rgba(20,22,58,.4);transition:transform .1s,box-shadow .12s,opacity .25s}
-button.opt:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px #8f62de,0 5px 0 var(--edge),0 22px 30px -20px rgba(85,23,180,.45);transform:translateY(-2px)}
+.mouse button.opt:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px #8f62de,0 5px 0 var(--edge),0 22px 30px -20px rgba(85,23,180,.45);transform:translateY(-2px)}
 button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #8f62de,0 1px 0 var(--edge)}
 .opt.picked{background:var(--satin-purple);color:#fff;box-shadow:var(--shine),0 3px 0 #360b7a,0 18px 28px -16px rgba(85,23,180,.7)}
 .opt.right{background:var(--satin-gold);color:var(--navy);box-shadow:var(--shine-gold),0 3px 0 #dba91b,0 20px 30px -16px rgba(170,125,0,.7)}
@@ -331,7 +331,17 @@ function state(v){
   if(k !== screen){ const fresh = screen; screen = k; g.step === 'end' ? end(g, v) : question(g, mine); if(fresh !== k) scrollTo(0, 0); }
   if(g.step !== 'end') patch(g);
 }
+// An answer lights up under the pointer only after a real mouse has moved on this question.
+// Otherwise the spot tapped last time would look chosen on the next question.
+let at = '';
+addEventListener('pointermove', e => {
+  const p = e.clientX + ',' + e.clientY, moved = at && p !== at; at = p;
+  if(e.pointerType !== 'mouse') document.documentElement.classList.remove('mouse');
+  else if(moved) document.documentElement.classList.add('mouse');
+});
+addEventListener('pointerdown', e => { if(e.pointerType !== 'mouse') document.documentElement.classList.remove('mouse'); });
 function question(g, mine){
+  document.documentElement.classList.remove('mouse');
   const row = g.table.find(r => r.id === V.me), n = (g.q.options || []).length;
   $('app').innerHTML = '<div class="top"><span class="pill me">' + avatar(mine.av) + '<b>' + esc(mine.name) + '</b></span><span class="sp"></span><span class="pill" id="pts">' + points(g, row.pts) + '</span><span class="pill">' + (g.i + 1) + ' / ' + g.n + '</span></div>' +
     '<div class="timer" id="timer"><i></i></div><section class="card q"><div class="scene"><div class="em">' + esc(g.q.emoji || '💬') + '</div><div class="q-text">' + esc(g.q.text) + '</div></div>' +
