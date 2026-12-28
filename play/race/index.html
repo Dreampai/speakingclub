@@ -2375,7 +2375,26 @@ window.Race = (() => {
     raw(buf);
   }
   const render0 = render;
-  render = () => { render0(); if(role === 'host') capture(race); else yourMarble(race); };
+  render = () => { if(role !== 'host'){ render0(); yourMarble(race); return; } if(!document.hidden) render0(); capture(race); };
+
+  /* ---------- the host may look at another tab ----------
+     The browser stops drawing a tab nobody sees, and the race with it. So while the tab is hidden, a timer in a
+     worker (those are not slowed down) moves the race on; nothing is painted, the places are still sent. */
+  function keepRunning(){
+    const draw = window.requestAnimationFrame.bind(window); let todo = new Map(), n = 0, asked = false, timer = null;
+    const run = () => { const now = performance.now(), list = todo; todo = new Map(); for(const f of list.values()) f(now); };
+    const ask = () => { if(!asked){ asked = true; draw(() => { asked = false; run(); }); } };
+    window.requestAnimationFrame = f => { todo.set(++n, f); if(!document.hidden || !timer) ask(); return n; };
+    window.cancelAnimationFrame = id => { todo.delete(id); };
+    try{
+      timer = new Worker(URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),16)}'], {type:'text/javascript'})));
+      timer.onerror = () => { timer = null; };
+      timer.onmessage = () => { if(document.hidden) run(); };
+      const seen = () => { if(timer) timer.postMessage(document.hidden); if(!document.hidden && todo.size) ask(); };
+      document.addEventListener('visibilitychange', seen); seen();
+    } catch(e){ timer = null; }
+    const watchSpeed0 = watchSpeed; watchSpeed = (r, now) => { if(document.hidden) r.watch = null; else watchSpeed0(r, now); };
+  }
 
   /* ================= the host ================= */
   let step = 10, custom = false, undo = [], counts = {}, sentAt = 0;
@@ -2652,7 +2671,7 @@ window.Race = (() => {
     if(g.ready.includes(v.me) || screen === 'end'){ screen = 'wait'; look = null; waiting(); } else { screen = 'studio'; studio(); }
   }
   return {
-    begin(who, send, sendRaw){ role = who; out = send; raw = sendRaw || raw; document.body.classList.add('as-' + who); },
+    begin(who, send, sendRaw){ role = who; out = send; raw = sendRaw || raw; if(who === 'host') keepRunning(); document.body.classList.add('as-' + who); },
     state, frame,
     get race(){ return race; }, get view(){ return V; }, get queue(){ return q; }
   };

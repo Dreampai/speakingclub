@@ -364,7 +364,7 @@ function answer(c){
 function state(v){
   V = v; const g = v.game, k = !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && g.type === 'race'){ if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=7c56f79e', 'player', m => line && line.send(m)); } race.state(v); return; }
+  if(g && g.type === 'race'){ if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=28b42ce5', 'player', m => line && line.send(m)); } race.state(v); return; }
   race = null;
   if(!g || g.step === 'end') sent = -1;
   if(!g){
