@@ -2684,7 +2684,7 @@ function barButtons(){
 function draw(){
   const g = V.game, isRace = !choosing && !!g && g.type === 'race';
   document.body.classList.toggle('racing', isRace && g.step === 'race');
-  if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=28b42ce5', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
+  if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=768590f3', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
   race = null;
   const k = choosing ? 'pick' : !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   barButtons();

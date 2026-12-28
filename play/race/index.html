@@ -2336,6 +2336,7 @@ window.Race = (() => {
     const T = tx, ph = r.phase === 'countdown' ? Math.max(1, Math.ceil(r.countdown)) : 0;
     // bumps are short: remember them until the next message
     if(!r.replay) r.reg.bumpers.forEach((b, i) => { if(b.hit > .9) T.hits.set(i, 1); });
+    if(between) return;
     const gap = !r.gateOpen && !ph ? 400 : n > 400 ? 95 : 66;
     if(now - T.last < gap && ph === T.ph) return;
     if(!raw(null)) return;                              // the line is busy: wait, nothing gets lost
@@ -2380,9 +2381,17 @@ window.Race = (() => {
   /* ---------- the host may look at another tab ----------
      The browser stops drawing a tab nobody sees, and the race with it. So while the tab is hidden, a timer in a
      worker (those are not slowed down) moves the race on; nothing is painted, the places are still sent. */
+  let between = false;
   function keepRunning(){
     const draw = window.requestAnimationFrame.bind(window); let todo = new Map(), n = 0, asked = false, timer = null;
-    const run = () => { const now = performance.now(), list = todo; todo = new Map(); for(const f of list.values()) f(now); };
+    const once = t => { const list = todo; todo = new Map(); for(const f of list.values()) f(t); };
+    let last = 0;
+    const run = () => {
+      const now = performance.now();
+      // some browsers wake a hidden tab only a few times a second: play the missed moments one by one, so the race keeps its speed
+      if(document.hidden) for(let t = Math.max(last, now - 1500) + 17; t < now - 8; t += 17){ between = true; try{ once(t); } finally{ between = false; } if(performance.now() - now > 400) break; }
+      last = now; once(now);
+    };
     const ask = () => { if(!asked){ asked = true; draw(() => { asked = false; run(); }); } };
     window.requestAnimationFrame = f => { todo.set(++n, f); if(!document.hidden || !timer) ask(); return n; };
     window.cancelAnimationFrame = id => { todo.delete(id); };
