@@ -378,7 +378,7 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 #app:has(.dock) #timer{height:9px;margin-top:0}
 .hstage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);gap:clamp(18px,3vw,50px);padding:clamp(18px,3vh,34px) clamp(20px,3vw,46px)}
 .hstage .art{height:100%;min-height:0}.hstage .hz{min-height:0;height:100%;align-items:stretch;gap:clamp(8px,1.6vh,16px)}
-.dstage .dwrap .die{height:min(76%,300px)}
+.dstage .dwrap .die{height:min(62%,280px)}.dsay,.dcap{position:relative;z-index:1}
 .hstage .clue{font-size:clamp(18px,2vw,34px);margin-top:4px}.hbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hstage .pips{justify-content:center;gap:11px}.hstage .pips i{width:clamp(16px,1.6vw,26px);height:clamp(16px,1.6vw,26px)}.hstage .lastn{font-size:clamp(16px,1.6vw,25px)}
 .misses{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:clamp(34px,4.6vh,48px)}.misses i{font-style:normal;font-weight:800;font-size:clamp(17px,1.7vw,26px);min-width:1.7em;text-align:center;padding:.12em .3em .18em;border-radius:.4em;background:var(--track);color:var(--muted);text-decoration:line-through}
@@ -391,7 +391,11 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .tend{flex:1;min-height:0;display:flex;flex-direction:column;padding:30px 34px 24px;text-align:center}.tend h1{font-size:clamp(28px,3.6vw,54px)}.tend>p{color:var(--muted);font-size:clamp(18px,1.9vw,28px);margin:12px 0 22px}
 .tend .tale{flex:1;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:safe center;gap:12px;padding:4px}.tend .part{flex:0 1 230px;padding:12px 16px;border-radius:20px;box-shadow:var(--soften)}.tend .part i{font-size:44px}.tend .part b{font-size:19px}.tend .part small{font-size:15px}
 @media (max-width:1150px){.dock .btn.big{padding:0 16px;font-size:16px}}
-@media (max-width:900px){.hstage{grid-template-columns:1fr;grid-template-rows:200px auto}.hbox{min-height:110px}.mstage .mbox{height:62vh}.dstage .dbox{height:260px;flex:none}}
+@media (max-width:900px){.hstage{grid-template-columns:minmax(0,1fr);grid-template-rows:200px auto}.hbox{min-height:110px}.mstage .mbox{height:62vh}.dstage .dbox{height:260px;flex:none}}
+/* the host page on a phone: the buttons take as many rows as they need */
+@media (max-width:760px){.dock #tacts{flex:1 1 100%;flex-wrap:wrap}.dock #tacts .btn{flex:1 1 40%}.dock #lead{flex:1 1 100%}.set .lvls{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#bar #fs{display:none}}
+/* a name of very wide letters goes on in the next line */
+.turn>span:not(.av){min-width:0;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -407,6 +411,9 @@ const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const lsGet = (k, fb) => { try{ const v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); }catch(e){ return fb; } };
 const lsSet = (k, v) => { try{ v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
+/* the same, but forgotten when the tab is closed. Some browsers forbid both */
+const ssGet = k => { try{ return sessionStorage.getItem(k); }catch(e){ return null; } };
+const ssSet = (k, v) => { try{ v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); }catch(e){} };
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
@@ -475,6 +482,8 @@ function fit(box, items, max, min){
   set();
   while(s > min && (box.scrollHeight > box.clientHeight + 1 || els.some(e => e.scrollWidth > e.clientWidth + 1))){ s -= 1; set(); }
 }
+/* the winners' steps are only for those with points; everybody else is in the list, nobody is left out */
+const below = t => t.filter((r, i) => i > 2 || !r.pts);
 function podium(g, people){
   const who = id => people.find(p => p.id === id) || {name:'', av:''}, top = g.table.filter(r => r.pts > 0).slice(0, 3);
   if(!top.length) return '';
@@ -541,8 +550,9 @@ function codeScreen(err, c){
 /* the room answers whether this code is right and there is a place */
 async function check(c){
   const my = ++asked, b = document.querySelector('#cf .btn'); if(b){ b.disabled = true; b.textContent = 'Checking…'; }
-  let why = 'net';
-  try{ const r = await fetch(SERVER + '/room/' + c, {method:'POST', body:key, signal:AbortSignal.timeout(9000)}), d = await r.json(); if(r.ok) why = d.why; }catch(e){}
+  let why = 'net'; const stop = new AbortController(), late = setTimeout(() => stop.abort(), 9000);
+  try{ const r = await fetch(SERVER + '/room/' + c, {method:'POST', body:key, signal:stop.signal}), d = await r.json(); if(r.ok) why = d.why; }catch(e){}
+  clearTimeout(late);
   if(my !== asked) return;
   if(why) codeScreen(WHY[why] || 'Something went wrong. Please try again.', c); else nameScreen(c);
 }
@@ -568,16 +578,16 @@ $('app').addEventListener('input', e => { if($('jerr')) $('jerr').hidden = true;
 $('app').addEventListener('submit', e => {
   e.preventDefault();
   if(e.target.id === 'cf'){ const c = $('code').value; return /^\d{5}$/.test(c) ? check(c) : complain('The room code has 5 numbers.', $('code')); }
-  const name = $('name').value.trim(); if(!name) return complain('Please write your name.', $('name'));
+  const name = $('name').value.replace(/[\p{C}<>]/gu, '').trim(); if(!name) return complain('Please write your name.', $('name'));
   me.name = name; lsSet('scOnline.me', me); document.activeElement.blur(); enter(code);
 });
 function enter(c){
   code = c; history.replaceState(null, '', '#' + c); stayAwake();
   const b = document.querySelector('#jf .btn'); if(b){ b.disabled = true; b.textContent = 'Joining…'; }
   if(line) line.stop();
-  sessionStorage.setItem('scOnline.in', c);
-  line = Line(c, () => ({t:'join', key, name:me.name, av:me.av}), state, why => {
-    line = null; sessionStorage.removeItem('scOnline.in');
+  ssSet('scOnline.in', c);
+  line = Line(c, () => { mayBeLost(); return {t:'join', key, name:me.name, av:me.av}; }, state, why => {
+    line = null; ssSet('scOnline.in', null);
     if(['closed', 'removed', 'elsewhere'].includes(why)) message(why); else { code = ''; codeScreen(WHY[why] || 'Something went wrong. Please try again.', c); }
   }, b => race && race.frame(b));
 }
@@ -589,21 +599,27 @@ function message(why){
 }
 
 /* ---------- what the room shows ---------- */
-let V = null, sent = -1, race = null;
+let V = null, sent = '', sentC = -1, race = null;
+const thisQ = g => g.id + ':' + g.i;
+/* after a break in the line: what was tapped last may never have arrived, so it can be tapped again. The room counts everything only once */
+function mayBeLost(){
+  sent = ''; if(T) T.sent = -1; if(U) U.busy = false;
+  document.querySelectorAll('#check,[data-d]').forEach(b => { b.disabled = false; });
+}
 function answer(c){
-  const g = V.game; if(!g || g.step !== 'ask' || g.mine || sent === g.i) return;
-  if(line.send({t:'answer', i:g.i, c})){ sent = g.i; g.mine = {c}; patch(g); }
+  const g = V.game; if(!g || g.step !== 'ask' || g.mine || sent === thisQ(g)) return;
+  if(line.send({t:'answer', i:g.i, c})){ sent = thisQ(g); sentC = c; g.mine = {c}; patch(g); }
 }
 function state(v){
-  V = v; const g = v.game, k = !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
+  V = v; const g = v.game, k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && g.type === 'race'){ if(U) stopSolo(); leaveTurns(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=768590f3', 'player', m => line && line.send(m)); } race.state(v); return; }
+  if(g && g.type === 'race'){ if(U) stopSolo(); leaveTurns(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=7bba9467', 'player', m => line && line.send(m)); } race.state(v); return; }
   race = null;
   if(isTurn(g)){ if(U) stopSolo(); return turns(v, mine); }
   leaveTurns();
   if(g && (g.type === 'train' || g.type === 'sort')) return solo(v, mine);
   if(U) stopSolo();
-  if(!g || g.step === 'end') sent = -1;
+  if(g && g.step === 'ask' && !g.mine && sent === thisQ(g)) g.mine = {c:sentC};   // somebody else was quicker, ours is still on its way
   if(!g){
     screen = k;
     $('app').innerHTML = LOGO + '<div class="card wait"><span class="big">' + avatar(mine.av) + '</span><h1>You’re in, ' + esc(mine.name) + '!</h1><p>The game will start soon.</p><div class="here">' +
@@ -648,7 +664,7 @@ function patch(g){
 }
 function end(g, v){
   cancelAnimationFrame(tick);
-  const row = g.table.find(r => r.id === v.me), rest = g.table.slice(3, 10);
+  const row = g.table.find(r => r.id === v.me), rest = near(g.table, v.me).filter(r => below(g.table).includes(r));
   $('app').innerHTML = LOGO + '<section class="card end"><h1>' + (row.place <= 3 && row.pts ? '<span class="ylw">' + nth(row.place) + ' place!</span>' : 'You are ' + nth(row.place)) + '</h1><p class="mine">' + row.ok + ' of ' + g.played + ' correct' + (g.fast ? ', ' + num(row.pts) + ' points' : '') + '</p>' + podium(g, v.people) +
     (rest.length ? '<div class="rows" style="margin-top:14px">' + rest.map(r => rowHTML(g, r, v.people, v.me)).join('') + '</div>' : '') +
     (g.review.length ? '<h2>Have another look</h2>' + g.review.map(r => '<div class="rev"><b>' + esc((r.emoji ? r.emoji + ' ' : '') + r.text) + '</b><span class="ok">✓ ' + esc(r.right) + '</span>' + (r.mine ? ' <span>&nbsp; You said: ' + esc(r.mine) + '</span>' : '') + '</div>').join('') : g.played ? '<p class="foot">Every answer correct. Amazing!</p>' : '') +
@@ -734,7 +750,7 @@ function waiting(g, v){
 /* the first places, and always yourself */
 function near(t, id){ const l = t.slice(0, 8), me = t.find(r => r.id === id); if(me && !l.includes(me)) l[7] = me; return l; }
 function soloEnd(g, v, row){
-  const what = g.type === 'train' ? plural(row.pts, 'train') + ' left the station' : plural(row.pts, 'word') + ' sorted', rest = near(g.table, v.me).filter(r => g.table.indexOf(r) > 2);
+  const what = g.type === 'train' ? plural(row.pts, 'train') + ' left the station' : plural(row.pts, 'word') + ' sorted', rest = near(g.table, v.me).filter(r => below(g.table).includes(r));
   $('app').innerHTML = LOGO + '<section class="card end"><h1>' + (row.place <= 3 && row.pts ? '<span class="ylw">' + nth(row.place) + ' place!</span>' : 'You are ' + nth(row.place)) + '</h1><p class="mine">' + what + (row.end !== null ? ' in ' + mmss(row.end) : '') + ', ' + row.first + ' right first time</p>' + podium(soloTable(g), v.people) +
     (rest.length ? '<div class="rows" style="margin-top:14px">' + rest.map(r => rowHTML(g, soloRow(g, r), v.people, v.me)).join('') + '</div>' : '') +
     (g.review && g.review.length ? '<h2>Say these again</h2>' + (g.type === 'train' ? g.review.map(t => '<div class="rev"><b>' + esc(t) + '</b></div>').join('') : '<div class="chips">' + g.review.map(t => '<span class="pill">' + esc(t) + '</span>').join('') + '</div>') : row.pts ? '<p class="foot">Everything right the first time. Amazing!</p>' : '') +
@@ -918,6 +934,16 @@ function sortBack(g){
 function bucketSize(){
   const n = U.cur.cats.length, wide = innerWidth >= 700 || innerHeight < 480, cols = wide ? n : n === 4 ? 2 : Math.min(3, n), rows = Math.ceil(n / cols), all = ($('app').clientHeight - 90) * ($('yard').classList.contains('tight') ? .33 : innerHeight < 480 ? .42 : .44);
   $('buckets').style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; $('buckets').style.setProperty('--bh', Math.min(260, Math.floor((all - (rows - 1) * 10) / rows)) + 'px');
+  bucketNames();
+}
+/* a long name gets smaller letters, so that no word is broken in two */
+function bucketNames(){
+  const m = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('.bucket .nm').forEach(el => {
+    el.style.fontSize = ''; const c = getComputedStyle(el), p = getComputedStyle(el.parentNode), room = el.parentNode.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight) - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2, size = parseFloat(c.fontSize);
+    m.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; const w = Math.max(...el.textContent.trim().split(/\s+/).map(x => m.measureText(x).width));
+    if(room > 0 && w > room) el.style.fontSize = Math.max(8, size * room / w) + 'px';
+  });
 }
 
 /* ---------- Hangman, Memory and Story Dice: what the students' page and the big screen share ---------- */
@@ -1246,7 +1272,7 @@ $('app').addEventListener('click', e => {
 addEventListener('resize', () => { if(!T || !V || !isTurn(V.game) || V.game.step === 'end') return; V.game.type === 'hangman' ? hangFit(V.game) : V.game.type === 'memory' ? memFit() : 0; });
 addEventListener('keydown', e => { const b = T && /^[a-z]$/i.test(e.key) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && document.querySelector('[data-l="' + e.key.toUpperCase() + '"]'); if(b && !b.disabled) b.click(); });
 const finEnd = (g, v, title, sub, more, unit) => {
-  const t = Object.assign({}, g, {table:g.table.map(r => Object.assign({}, r, {txt:plural(r.pts, unit)}))}), rest = near(t.table, v.me).filter(r => t.table.indexOf(r) > 2);
+  const t = Object.assign({}, g, {table:g.table.map(r => Object.assign({}, r, {txt:plural(r.pts, unit)}))}), rest = near(t.table, v.me).filter(r => below(t.table).includes(r));
   $('app').innerHTML = LOGO + '<section class="card end"><h1>' + title + '</h1><p class="mine">' + sub + '</p>' + podium(t, v.people) + (rest.length ? '<div class="rows" style="margin-top:14px">' + rest.map(r => rowHTML(t, r, v.people, v.me)).join('') + '</div>' : '') + more + '<p class="foot">Stay here. The next game will open by itself.</p></section>';
 };
 
@@ -1297,13 +1323,13 @@ const diceHTML = () => '<div class="trail" id="trail"></div><section class="card
 function diceWait(g, v){ const i = g.todo.filter(id => (kid(v, id) || {}).on).indexOf(v.me); return i < 0 ? g.mine ? 'You tell another part later' : 'Your part is told' : i ? i + ' more before you' : 'You are next'; }
 function diceNow(g, v){
   const m = g.mine, mine = turnBar(g, v, m && m.rolled ? 'Add to the story.' : 'Roll your die.', 'is telling the story');
-  $('pts').hidden = true; $('num').textContent = 'Part ' + Math.min(g.story.length + 1, g.parts);
+  $('pts').hidden = true; $('num').textContent = 'Part ' + g.part;
   const tr = g.story.slice(-9).map(s => '<i>' + esc(s.e) + '</i>').join(''); if($('trail').dataset.h !== tr){ $('trail').dataset.h = tr; $('trail').innerHTML = tr || '<small>' + esc(g.begin) + '</small>'; }
   const f = m || g.cur;
   if(f){ const k = (m ? 'me' + m.n : g.turn) + f.set + f.rolled + (f.e || ''); Die.show($('dbox'), f, k, !T.on || (T.k && T.k === k)); T.k = k; T.on = true; }
   const cap = f ? '<small>' + esc(f.set) + '</small><b>' + (f.rolled ? esc(f.w) : '?') + '</b>' : '', c = $('dcap');
   if(c.dataset.h !== cap){ c.classList.toggle('soon', c.dataset.h !== undefined && !!f && f.rolled); c.dataset.h = cap; c.innerHTML = cap; }   // the word comes when the die has landed
-  const first = !g.story.length, last = g.story.length === g.parts - 1;
+  const first = !g.story.length, last = g.fin;
   $('dsay').innerHTML = !m ? '<p>Your part of the story is told. Listen to the rest!</p>' : mine ? '<h2>' + (first ? esc(g.begin) : last ? 'Finish the story!' : 'And then …') + '</h2><p>' + esc(g.rule) + '</p>' + (g.help.length ? '<div class="hlp">' + g.help.map(h => '<span>' + esc(h) + '</span>').join('') + '</div>' : '') : '<p>' + (m.rolled ? 'Think of a sentence with your picture.' : 'Roll your die now, so you have time to think.') + '</p>';
   const a = !m ? '' : !m.rolled ? '<button class="btn main big" data-d="roll">Roll my die</button>' : (m.again ? '' : '<button class="btn big" data-d="again">Another picture</button>') + (mine ? '<button class="btn main big" data-d="told">I said it</button>' : '');
   if($('dact').dataset.h !== a + g.rev * mine){ $('dact').dataset.h = a + g.rev * mine; $('dact').innerHTML = a; }
@@ -1316,7 +1342,7 @@ function diceEnd(g){
 addEventListener('hashchange', () => { const c = linkCode(); if(c && c !== code){ if(line){ line.stop(); line = null; } code = c; joinScreen(); } });
 /* a reload in the middle of a game goes straight back in */
 if(LOOK){ document.body.inert = true; window.Look = v => { if(!V || V.me !== v.me){ if(U) stopSolo(); screen = ''; } state(v); }; }
-else { const c = linkCode(); if(c && me.name && sessionStorage.getItem('scOnline.in') === c) enter(c); else joinScreen(); }
+else { const c = linkCode(); if(c && me.name && ssGet('scOnline.in') === c) enter(c); else joinScreen(); }
 </script>
 </body>
 </html>

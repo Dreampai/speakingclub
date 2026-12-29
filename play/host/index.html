@@ -118,7 +118,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 
 
 body{--u:1}
 #bar{height:66px;display:flex;align-items:center;gap:10px;padding:0 26px;background:rgba(248,244,238,.82);border-bottom:1px solid rgba(228,222,237,.8)}
-#bar .sp{flex:1}
+#bar .sp{flex:1}#bar .acts{flex-wrap:nowrap}
 #bar .ic-b{width:42px;padding:0}
 #app{height:calc(100dvh - 66px);padding:18px 26px 20px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
 .mid{margin:auto;width:min(460px,100%);padding:34px 30px 28px}
@@ -215,7 +215,7 @@ iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:ca
 #ask h2{font-size:21px;margin-bottom:10px}#ask p{color:var(--muted);line-height:1.5}
 #ask .acts{justify-content:flex-end;margin-top:22px}
 @media (max-width:1150px){.board{padding:20px 12px 12px}.board .row{gap:8px;padding:7px 11px 7px 8px}.board .gain{display:none}}
-@media (max-width:900px){#app{height:auto;min-height:calc(100dvh - 66px)}#bar,#app{padding-left:14px;padding-right:14px}.brand .word{display:none}
+@media (max-width:900px){#app{height:auto;min-height:calc(100dvh - 66px)}#bar,#app{padding-left:14px;padding-right:14px}.brand .word{display:none}#bar .acts{gap:6px}#bar .pill,#bar .btn{white-space:nowrap}
  .lobby,.pick,.stage.with,.fin{grid-template-columns:minmax(0,1fr)}.topics{max-height:50vh}.q .options{grid-auto-rows:minmax(74px,auto)}.hud{grid-template-columns:1fr auto}.hud h1{display:none}.how svg{width:190px}.dock{flex-wrap:wrap}.fin .a{overflow:visible}}
 /* Sentence Train and Word Sort */
 .go-b{gap:10px}
@@ -423,7 +423,7 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 #app:has(.dock) #timer{height:9px;margin-top:0}
 .hstage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);gap:clamp(18px,3vw,50px);padding:clamp(18px,3vh,34px) clamp(20px,3vw,46px)}
 .hstage .art{height:100%;min-height:0}.hstage .hz{min-height:0;height:100%;align-items:stretch;gap:clamp(8px,1.6vh,16px)}
-.dstage .dwrap .die{height:min(76%,300px)}
+.dstage .dwrap .die{height:min(62%,280px)}.dsay,.dcap{position:relative;z-index:1}
 .hstage .clue{font-size:clamp(18px,2vw,34px);margin-top:4px}.hbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hstage .pips{justify-content:center;gap:11px}.hstage .pips i{width:clamp(16px,1.6vw,26px);height:clamp(16px,1.6vw,26px)}.hstage .lastn{font-size:clamp(16px,1.6vw,25px)}
 .misses{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;min-height:clamp(34px,4.6vh,48px)}.misses i{font-style:normal;font-weight:800;font-size:clamp(17px,1.7vw,26px);min-width:1.7em;text-align:center;padding:.12em .3em .18em;border-radius:.4em;background:var(--track);color:var(--muted);text-decoration:line-through}
@@ -436,7 +436,11 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .tend{flex:1;min-height:0;display:flex;flex-direction:column;padding:30px 34px 24px;text-align:center}.tend h1{font-size:clamp(28px,3.6vw,54px)}.tend>p{color:var(--muted);font-size:clamp(18px,1.9vw,28px);margin:12px 0 22px}
 .tend .tale{flex:1;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:safe center;gap:12px;padding:4px}.tend .part{flex:0 1 230px;padding:12px 16px;border-radius:20px;box-shadow:var(--soften)}.tend .part i{font-size:44px}.tend .part b{font-size:19px}.tend .part small{font-size:15px}
 @media (max-width:1150px){.dock .btn.big{padding:0 16px;font-size:16px}}
-@media (max-width:900px){.hstage{grid-template-columns:1fr;grid-template-rows:200px auto}.hbox{min-height:110px}.mstage .mbox{height:62vh}.dstage .dbox{height:260px;flex:none}}
+@media (max-width:900px){.hstage{grid-template-columns:minmax(0,1fr);grid-template-rows:200px auto}.hbox{min-height:110px}.mstage .mbox{height:62vh}.dstage .dbox{height:260px;flex:none}}
+/* the host page on a phone: the buttons take as many rows as they need */
+@media (max-width:760px){.dock #tacts{flex:1 1 100%;flex-wrap:wrap}.dock #tacts .btn{flex:1 1 40%}.dock #lead{flex:1 1 100%}.set .lvls{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#bar #fs{display:none}}
+/* a name of very wide letters goes on in the next line */
+.turn>span:not(.av){min-width:0;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -2752,6 +2756,9 @@ const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const lsGet = (k, fb) => { try{ const v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); }catch(e){ return fb; } };
 const lsSet = (k, v) => { try{ v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
+/* the same, but forgotten when the tab is closed. Some browsers forbid both */
+const ssGet = k => { try{ return sessionStorage.getItem(k); }catch(e){ return null; } };
+const ssSet = (k, v) => { try{ v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); }catch(e){} };
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
@@ -2820,6 +2827,8 @@ function fit(box, items, max, min){
   set();
   while(s > min && (box.scrollHeight > box.clientHeight + 1 || els.some(e => e.scrollWidth > e.clientWidth + 1))){ s -= 1; set(); }
 }
+/* the winners' steps are only for those with points; everybody else is in the list, nobody is left out */
+const below = t => t.filter((r, i) => i > 2 || !r.pts);
 function podium(g, people){
   const who = id => people.find(p => p.id === id) || {name:'', av:''}, top = g.table.filter(r => r.pts > 0).slice(0, 3);
   if(!top.length) return '';
@@ -2914,11 +2923,12 @@ function draw(){
   drawLook();
   const g = V.game, isRace = !choosing && !!g && g.type === 'race';
   document.body.classList.toggle('racing', isRace && g.step === 'race');
-  if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=768590f3', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
+  if(isRace){ lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=7bba9467', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
   race = null;
-  const k = choosing ? 'pick' + choosing : !g ? 'lobby' : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.step === 'end' ? 'end' : g.title + g.i + g.step;
+  const k = choosing ? 'pick' + choosing : !g ? 'lobby' : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
   if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? {quiz:pickScreen, hangman:pickScreen, memory:pickScreen, dice:dicePick, train:trainPick, sort:sortPick}[choosing] : !g ? lobby : isTurn(g) ? turnScreen : isSolo(g) ? g.step === 'end' ? soloFin : lanes : g.step === 'end' ? end : question)(g); }
+  if(choosing === 'dice') diceSum();
   if(!choosing) (!g ? crowd : isTurn(g) ? turnNow : g.step === 'end' ? () => {} : isSolo(g) ? lanesNow : dock)(g);
 }
 const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race'],
@@ -2951,7 +2961,7 @@ function dock(g){
 }
 function end(g){
   $('app').innerHTML = '<div class="fin"><section class="card a"><h1>' + (g.table.some(r => r.pts) ? 'And the <span class="ylw">winners</span> are' : 'The quiz is over') + '</h1>' + podium(g, V.people) + '</section><section class="card b">' +
-    (g.table.length > 3 ? '<h2>Everybody else</h2><div class="rows">' + g.table.slice(3).map(r => rowHTML(g, r, V.people)).join('') + '</div>' : '') +
+    (below(g.table).length ? '<h2>' + (g.table[0].pts ? 'Everybody else' : 'Everybody') + '</h2><div class="rows">' + below(g.table).map(r => rowHTML(g, r, V.people)).join('') + '</div>' : '') +
     (g.hard.length ? '<h2>Hardest questions</h2>' + g.hard.map(h => '<div class="hard"><b>' + esc((h.emoji ? h.emoji + ' ' : '') + h.text) + '</b><span>✓ ' + esc(h.right) + '</span> <small>&nbsp;' + h.ok + ' of ' + h.of + ' knew it</small></div>').join('') : g.table.some(r => r.ok) ? '<h2>Every answer was correct!</h2>' : '') + '</section></div>' +
     '<div class="dock"><button class="btn big" data-a="lobby">Back to the room</button><span style="flex:1"></span>' + (last ? '<button class="btn big" data-a="again">Same quiz again</button>' : '') + '<button class="btn main big" data-a="choose">Choose a new quiz</button></div>';
 }
@@ -2964,6 +2974,7 @@ async function choose(what = 'quiz'){
   choosing = what; draw();
 }
 function pickScreen(){
+  if(choosing === 'hangman' && tset.hangman.own) picked.clear();   // own words are in use, so no topic looks chosen
   $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">' + TNAME[choosing] + '</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
     '<section class="card r">' + (choosing !== 'quiz' ? '<div id="opt"></div>' : '<span class="lbl">How many questions?</span><div class="chips" id="cn"></div><span class="lbl">Time for each question</span><div class="chips" id="tm"></div>' +
     '<span class="lbl">Rules</span><button class="tog" data-g="fast" style="margin-top:0"><span class="sw"></span><span><b>Faster is better</b><small>A quick right answer gives up to 1000 points, a slow one 500.</small></span></button><button class="tog" data-g="say"><span class="sw"></span><span><b>Say it first</b><small>Students answer out loud before you show the choices.</small></span></button>') +
@@ -2977,7 +2988,7 @@ function options(){
   $('cn').innerHTML = [5, 10, 12, 20, 0].map(v => '<button class="chip' + (set.count === v ? ' on' : '') + '" data-cn="' + v + '">' + (v || 'All') + '</button>').join('');
   $('tm').innerHTML = [10, 15, 20, 30, 45, 0].map(v => '<button class="chip' + (set.time === v ? ' on' : '') + '" data-tm="' + v + '">' + (v ? v + ' s' : 'No limit') + '</button>').join('');
   document.querySelectorAll('[data-g]').forEach(b => { b.classList.toggle('on', set[b.dataset.g]); b.setAttribute('aria-pressed', set[b.dataset.g]); });
-  const ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), play = set.count ? Math.min(set.count, all) : all;
+  const ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), play = Math.min(set.count || 100, all, 100);   // a quiz has 100 questions at most
   $('sum').innerHTML = !ts.length ? 'Tap a topic to choose it.' : '<b>' + (ts.length === 1 ? esc(ts[0].name) : plural(ts.length, 'topic') + ' mixed') + '</b><br>' + plural(play, 'question') + '. <button class="link" data-a="clear">Clear</button>';
   $('go').disabled = !ts.length;
 }
@@ -3177,8 +3188,8 @@ addEventListener('resize', sizeLook);
 function soloFin(g){
   const t = soloTable(g).table, some = t.some(r => r.pts);
   $('app').innerHTML = '<div class="fin"><section class="card a"><h1>' + (some ? 'And the <span class="ylw">winners</span> are' : 'The game is over') + '</h1>' + podium({table:t}, V.people) + '</section><section class="card b">' +
-    (t.length > 3 ? '<h2>Everybody else</h2><div class="rows">' + t.slice(3).map(r => rowHTML(g, r, V.people)).join('') + '</div>' : '') +
-    (g.hard.length ? '<h2' + (t.length > 3 ? ' style="margin-top:26px"' : '') + '>Say these together</h2>' + g.hard.map(h => '<div class="hard"><b>' + esc(h.text) + '</b>' + (h.of > 1 ? '<small>' + h.ok + ' of ' + h.of + ' got it right first time</small>' : '') + '</div>').join('') : some ? '<h2>Everything was right the first time!</h2>' : '') + '</section></div>' +
+    (below(t).length ? '<h2>' + (some ? 'Everybody else' : 'Everybody') + '</h2><div class="rows">' + below(t).map(r => rowHTML(g, r, V.people)).join('') + '</div>' : '') +
+    (g.hard.length ? '<h2' + (below(t).length ? ' style="margin-top:26px"' : '') + '>Say these together</h2>' + g.hard.map(h => '<div class="hard"><b>' + esc(h.text) + '</b>' + (h.of > 1 ? '<small>' + h.ok + ' of ' + h.of + ' got it right first time</small>' : '') + '</div>').join('') : some ? '<h2>Everything was right the first time!</h2>' : '') + '</section></div>' +
     '<div class="dock"><button class="btn big" data-a="lobby">Back to the room</button><span style="flex:1"></span><button class="btn big" data-a="' + g.type + '">Change the topic</button><button class="btn main big" data-a="again">Play again</button></div>';
 }
 
@@ -3486,7 +3497,9 @@ const usedW = new Set();   // words and pairs of this evening come back last
 const fresh = (l, key) => { l = shuffle(l); return l.filter(x => !usedW.has(key(x))).concat(l.filter(x => usedW.has(key(x)))); };
 /* evenly from every topic */
 function even(lists){ const out = []; lists = lists.map(l => l.slice()); while(lists.some(l => l.length)) lists.forEach(l => { if(l.length) out.push(l.shift()); }); return out; }
-const wordPool = ids => even(shuffle(topics().filter(t => ids.includes(t.id))).map(t => fresh((t.words || []).map(w => ({w, clue:t.clue || t.name})), x => x.w)));
+/* a word that can be read in the clue or in the name of the topic is no riddle */
+const plainW = x => ' ' + x.toLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim() + ' ';
+const wordPool = ids => even(shuffle(topics().filter(t => ids.includes(t.id))).map(t => { const said = plainW((t.clue || '') + ' ' + t.name); return fresh((t.words || []).filter(w => !said.includes(plainW(w))).map(w => ({w, clue:t.clue || t.name})), x => x.w); }));
 /* no card may fit two others */
 function pairPool(ids){
   const seen = new Set(), k = x => x.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -3516,10 +3529,14 @@ function writeWords(){
 }
 function dicePick(){ shell('Story <span class="ylw">Dice</span>'); $('go').dataset.a = 'startturn'; diceDraw(); }
 function diceDraw(){
-  const s = tset.dice, L = lib.dice.levels[s.level - 1], n = V.people.length;
+  const s = tset.dice, L = lib.dice.levels[s.level - 1];
   $('sl').innerHTML = '<h2 class="t">Level</h2><div class="lvls">' + lib.dice.levels.map((l, i) => '<button class="lvl' + (s.level === i + 1 ? ' on' : '') + '" aria-pressed="' + (s.level === i + 1) + '" data-y="dice:level:' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + esc(l.name) + '</span><small>' + esc(l.small) + '</small></button>').join('') + '</div>' +
     '<h2 class="t">How the story can start</h2><div class="hlp left">' + L.starts.map(x => '<span>' + esc(x) + '</span>').join('') + '</div><h2 class="t">Helpful words on their screens</h2><div class="hlp left">' + L.help.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' + (L.twist ? '<h2 class="t">One secret rule every time</h2><div class="hlp left">' + L.twist.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '');
   $('sr').innerHTML = '<span class="lbl">Dice for each student</span>' + tchip('dice', 'rounds', [[1, '1'], [2, '2'], [3, '3'], [6, '6']]) + '<span class="lbl">Time for each part</span>' + tchip('dice', 'time', secs([0, 30, 60]));
+  diceSum();
+}
+function diceSum(){
+  const s = tset.dice, L = lib.dice.levels[s.level - 1], n = V.people.length;
   $('sum').innerHTML = '<b>Level ' + s.level + ', ' + esc(L.name) + '</b><br>' + (n ? plural(n, 'student') + ' here, so the story has ' + plural(n * s.rounds, 'part') + '.' : 'Every student rolls their own die.');
 }
 const oneOf = (l, not) => { const k = l.filter(x => x !== not); return (k.length ? k : l)[Math.floor(Math.random() * (k.length || l.length))]; };
@@ -3596,7 +3613,7 @@ function hangFin(g){
 }
 function gameFin(g, title, unit, more, sub){
   const t = g.table.map(r => Object.assign({}, r, {txt:plural(r.pts, unit)}));
-  $('app').innerHTML = '<div class="fin"><section class="card a"><div style="text-align:center"><h1>' + title + '</h1>' + (sub && t.some(r => r.pts) ? '<p style="color:var(--muted);margin-top:10px;font-size:18px">' + sub + '</p>' : '') + '</div>' + podium({table:t}, V.people) + '</section><section class="card b">' + (t.length > 3 && t[0].pts ? '<h2>Everybody else</h2><div class="rows">' + t.slice(3).map(r => rowHTML({}, r, V.people)).join('') + '</div>' : '') + more + '</section></div>' + finDock(g, 'Change the topic');
+  $('app').innerHTML = '<div class="fin"><section class="card a"><div style="text-align:center"><h1>' + title + '</h1>' + (sub && t.some(r => r.pts) ? '<p style="color:var(--muted);margin-top:10px;font-size:18px">' + sub + '</p>' : '') + '</div>' + podium({table:t}, V.people) + '</section><section class="card b">' + (t.length && t[0].pts && below(t).length ? '<h2>Everybody else</h2><div class="rows">' + below(t).map(r => rowHTML({}, r, V.people)).join('') + '</div>' : '') + more + '</section></div>' + finDock(g, 'Change the topic');
 }
 const finDock = (g, t) => '<div class="dock"><button class="btn big" data-a="lobby">Back to the room</button><span style="flex:1"></span><button class="btn big" data-a="' + g.type + '">' + t + '</button><button class="btn main big" data-a="again">Play again</button></div>';
 /* Memory */
@@ -3609,11 +3626,11 @@ function memBig(g){
 function memFin(g){ gameFin(g, g.table.some(r => r.pts) ? 'And the <span class="ylw">winners</span> are' : 'The game is over', 'pair', '<h2>Say these together</h2><div class="plist">' + g.pairs.map(p => '<div>' + p.map(t => '<span>' + cardHTML(t) + '</span>').join('') + '</div>').join('') + '</div>'); }
 /* Story Dice */
 function diceBig(g){
-  const f = g.cur, first = !g.story.length, last = g.story.length === g.parts - 1; bigTurn(g, f && f.rolled ? ', add to the story' : ', roll your die'); $('num').textContent = 'Part ' + Math.min(g.story.length + 1, g.parts) + ' of ' + g.parts;
+  const f = g.cur, first = !g.story.length, last = g.fin; bigTurn(g, f && f.rolled ? ', add to the story' : ', roll your die'); $('num').textContent = 'Part ' + g.part + ' of ' + g.parts;
   put('dsay', '<h2>' + (first ? esc(g.begin) : last ? 'Finish the story!' : 'And then …') + '</h2><p>' + esc(g.rule) + '</p>');
   if(f){ const k = g.story.length + g.turn + f.set + f.rolled + (f.e || ''); Die.show($('dbox'), f, k, !H.on); H.on = true; if(put('dcap', '<small>' + esc(f.set) + '</small><b>' + (f.rolled ? esc(f.w) : '?') + '</b>')){ $('dcap').classList.remove('soon'); void $('dcap').offsetWidth; $('dcap').classList.toggle('soon', f.rolled && !!H.said); } H.said = true; }
   if(put('rows', storyHTML(g.story) || '<p style="color:var(--muted);padding:0 6px">' + esc(g.begin) + '</p>')) $('rows').scrollTop = 1e6;
-  put('tacts', endBtn + (g.turn ? tbtn('t-told', g.story.length >= g.parts - 1 ? 'Finish the story' : 'Next student', f && f.rolled) : ''));
+  put('tacts', endBtn + (g.turn ? tbtn('t-told', g.fin ? 'Finish the story' : 'Next student', f && f.rolled) : ''));
 }
 function diceFin(g){
   $('app').innerHTML = '<section class="card tend"><h1>The <span class="ylw">end!</span></h1><p>' + esc(g.close) + '</p><div class="tale">' + storyHTML(g.story) + '</div></section>' + finDock(g, 'Change the level');

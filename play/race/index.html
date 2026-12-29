@@ -2295,6 +2295,13 @@ document.addEventListener('keydown',e=>{
      host   gives out marbles, runs the race and sends what happens
      player designs a marble and watches: builds the same track and draws the places it receives
    The page around it (host.html or student.html) talks to it through window.Race. */
+/* phones from before 2022 cannot draw a box with round corners by themselves */
+if(!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){
+  let [a, b, c, d] = Array.isArray(r) ? r.length === 1 ? [r[0], r[0], r[0], r[0]] : r.length === 2 ? [r[0], r[1], r[0], r[1]] : r.length === 3 ? [r[0], r[1], r[2], r[1]] : r : [r || 0, r || 0, r || 0, r || 0];
+  const k = Math.min(1, w / Math.max(a + b, c + d, 1e-6), h / Math.max(a + d, b + c, 1e-6)); a *= k; b *= k; c *= k; d *= k;
+  this.moveTo(x + a, y); this.lineTo(x + w - b, y); this.arcTo(x + w, y, x + w, y + b, b); this.lineTo(x + w, y + h - c); this.arcTo(x + w, y + h, x + w - c, y + h, c);
+  this.lineTo(x + d, y + h); this.arcTo(x, y + h, x, y + h - d, d); this.lineTo(x, y + a); this.arcTo(x, y, x + a, y, a); this.closePath();
+};
 window.Race = (() => {
   let role = '', out = () => {}, raw = () => {}, S = null, screen = '', runKey = '';
   const byId = id => document.getElementById(id), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -2506,7 +2513,7 @@ window.Race = (() => {
   });
 
   /* ================= the player: designing ================= */
-  let look = null, tab = 'style', emoCat = 0, saveT = 0, editing = false;
+  let look = null, tab = 'style', emoCat = 0, saveT = 0, savedAt = 0, editing = false;
   const sameLook = (a, b) => a && b && ['color', 'color2', 'style', 'emoji'].every(k => a[k] === b[k]);
   function studio(){
     editing = true; look = look || Object.assign({}, mineLook()); view = 'online'; stopRace();
@@ -2529,7 +2536,7 @@ window.Race = (() => {
     paint();
   }
   function changed(){ paint(); clearTimeout(saveT); saveT = setTimeout(() => save(false), 600); }
-  function save(ready){ clearTimeout(saveT); if(look) out({t:'look', look, ready}); }
+  function save(ready){ clearTimeout(saveT); if(look){ savedAt = performance.now(); out({t:'look', look, ready}); } }
   function have(){ const n = G().count[S.me] || 0, el = byId('o-have'); if(el) el.innerHTML = n ? `You have <b>${plural(n, 'marble')}</b>` : screen === 'wait' ? '' : 'Design your marble!'; }
   function waiting(){
     editing = false; stopRace(); view = 'online'; const n = G().count[S.me] || 0;
@@ -2666,17 +2673,18 @@ window.Race = (() => {
   /* ================= the state of the room ================= */
   function state(v){
     S = v; const g = v.game; if(!g || g.type !== 'race') return;
-    const key = g.step + g.n;
+    const key = g.step + g.n + (g.run ? '.' + g.run.seed : '');
     if(role === 'host'){
       if(g.step === 'make'){ if(screen !== 'make'){ screen = 'make'; makeScreen(); } else makeUpdate(); }
       else if(g.step === 'race'){ if(over && over.n === g.n){ out(over); return; } if(runKey !== key || screen !== 'race'){ runKey = key; screen = 'race'; hostRace(); } }
-      else if(screen !== 'end'){ screen = 'end'; oldResults(); }
+      else if(screen !== 'end' || over && over.n === g.n && over.res.rows[0].id !== g.res.rows[0].id){ screen = 'end'; over = null; oldResults(); }   // or another host page ran this race
       return;
     }
     if(g.step === 'race'){ if(runKey !== key || screen !== 'race'){ runKey = key; screen = 'race'; watch(); } return; }
     if(g.step === 'end'){ if(screen === 'studio') return; if(screen !== 'end'){ screen = 'end'; playerEnd(); } return; }
     if(screen === 'studio'){ have(); return; }
-    if(screen === 'wait'){ if(!sameLook(look || mineLook(), mineLook())) return; have(); return; }
+    if(screen === 'wait'){ if(!sameLook(look || mineLook(), mineLook())){ if(performance.now() - savedAt > 1500) save(true); return; }   // it did not arrive: once more
+      have(); return; }
     if(g.ready.includes(v.me) || screen === 'end'){ screen = 'wait'; look = null; waiting(); } else { screen = 'studio'; studio(); }
   }
   return {
