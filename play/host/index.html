@@ -217,6 +217,118 @@ iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:ca
 @media (max-width:1150px){.board{padding:20px 12px 12px}.board .row{gap:8px;padding:7px 11px 7px 8px}.board .gain{display:none}}
 @media (max-width:900px){#app{height:auto;min-height:calc(100dvh - 66px)}#bar,#app{padding-left:14px;padding-right:14px}.brand .word{display:none}
  .lobby,.pick,.stage.with,.fin{grid-template-columns:minmax(0,1fr)}.topics{max-height:50vh}.q .options{grid-auto-rows:minmax(74px,auto)}.hud{grid-template-columns:1fr auto}.hud h1{display:none}.how svg{width:190px}.dock{flex-wrap:wrap}.fin .a{overflow:visible}}
+/* Sentence Train and Word Sort */
+.go-b{gap:10px}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);animation:pop .35s ease-out}
+.done h2{font-size:clamp(23px,4vh,44px)}
+.done p{color:var(--muted);font-weight:700;font-size:clamp(15px,2.1vh,20px);line-height:1.4}
+.done p b{color:var(--navy)}
+.said{font-family:var(--head);font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,3.4vh,40px);line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
+.said mark{color:inherit;background:var(--satin-gold);border-radius:.22em;padding:.02em .2em .08em}
+.two{font-weight:800;font-size:clamp(16px,2.3vh,23px);line-height:1.35;display:flex;flex-direction:column;gap:5px}
+.two mark{color:inherit;background:#FFF1BF;border-radius:.25em;padding:0 .2em}
+@media (max-height:480px){.done h2{font-size:20px}.done .btn.big{min-height:44px;font-size:16px}#ready p{display:none}#yard>.done:has(#nextp){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-content:safe center}#nextp{grid-column:2;grid-row:1/span 4;align-self:center}#yard>.done:has(#nextp)>:not(#nextp){grid-column:1}#yard>.done{gap:9px;padding:6px 16px}.said{font-size:21px;line-height:1.25}.two{font-size:15px;gap:2px}.kinds span{font-size:14px;padding:3px 9px}#yard{padding-top:14px}.solo{gap:8px}}
+.kinds{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.kinds span{border:1px solid var(--line);background:var(--pale);border-radius:13px;padding:5px 12px 6px;font-weight:800;font-size:16px;line-height:1.2}
+.kinds small{display:block;font-weight:700;font-size:12.5px;color:var(--muted)}
+
+/* the student's own table: never scrolls, everything is made to fit */
+.solo{height:100dvh;min-height:0!important;overflow:hidden;gap:12px;user-select:none;-webkit-user-select:none}
+.solo .top{margin:0;flex:none}
+.solo .top .place{background:var(--satin-white)}.solo .top .place.gold{background:var(--satin-gold);border-color:transparent}
+.solo .top .pill{font-variant-numeric:tabular-nums}
+#yard{flex:1;min-height:0;position:relative;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;padding:18px 12px 44px}
+#yard>.done{position:absolute;inset:6px 0 0;padding:10px 16px;overflow:auto;justify-content:safe center;background:linear-gradient(180deg,#fff,#fefcff)}
+#hint{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.3;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px}
+#hint.no{color:var(--navy)}
+.gone{visibility:hidden}
+.drag{position:fixed!important;z-index:40;margin:0;pointer-events:none;transform:rotate(-2deg) scale(1.06);filter:drop-shadow(0 16px 14px rgba(20,22,58,.3))}
+.fly{transition:left .26s cubic-bezier(.3,.8,.3,1),top .26s cubic-bezier(.3,.8,.3,1),transform .26s}
+
+.train #yard{gap:calc(var(--ys)*.8) calc(var(--ys)*.55)}
+#line{flex:none;position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#f1eafd,#e0d3f9);padding:8px 12px 10px;box-shadow:var(--soften)}
+#line::before{content:"";position:absolute;inset:8px 0 10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'%3E%3Crect y='90' width='34' height='4' fill='%238d90ad'/%3E%3Crect y='94' width='12' height='6' fill='%237b5a8f'/%3E%3C/svg%3E") 0 0/28px var(--rh)}
+#train{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:calc(var(--ts)*.32)}
+#train>*{height:var(--rh);display:flex;align-items:flex-end;padding-bottom:calc(var(--rh)*.1)}
+#loco svg{height:calc(var(--rh)*.84);width:auto;display:block;overflow:visible}
+.car{position:relative;padding:0 0 .42em;font-weight:800;line-height:1.1;font-size:var(--fs);color:var(--fg);cursor:grab;white-space:nowrap;touch-action:none;display:block}
+.car .box{display:block;min-width:2.05em;text-align:center;background:var(--bg1);border-radius:.42em .42em .2em .2em;padding:.5em .62em .56em;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.16em 0 rgba(20,22,58,.16),0 .3em .6em -.35em rgba(20,22,58,.5)}
+.car i,.bed i{position:absolute;bottom:0;width:.66em;height:.66em;border-radius:50%;background:radial-gradient(circle,#FFD23F 0 20%,#14163A 22% 100%)}
+.car i:nth-of-type(1),.bed i:nth-of-type(1){left:.42em}.car i:nth-of-type(2),.bed i:nth-of-type(2){right:.42em}
+.car:focus-visible{box-shadow:none}.car:focus-visible .box{text-decoration:underline;text-underline-offset:.2em}
+#yard .car{--fs:var(--ys)}#train .car{--fs:var(--ts)}
+.bed{position:relative;width:2.5em;height:1.02em;font-size:var(--ts)}
+.bed b{position:absolute;left:0;right:0;bottom:.42em;height:.36em;border-radius:.12em;background:linear-gradient(180deg,#a9a3cf,#7f79ad)}
+.over .bed b{background:var(--satin-gold)}.over .box{filter:brightness(1.12)}
+.car.just{animation:hop .3s}
+@keyframes hop{0%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
+.lw{transform-box:fill-box;transform-origin:center}
+.leaving i,.leaving .lw{animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(9px)}45%{transform:translateX(-6px)}70%{transform:translateX(4px)}}
+
+.sort #yard{gap:var(--g)}
+.wtile{padding:.42em .8em .5em;border-radius:.7em;background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),0 .12em 0 var(--edge),0 10px 16px -12px rgba(20,22,58,.4);font-weight:800;font-size:var(--fs);line-height:1.15;white-space:nowrap;touch-action:none;cursor:grab}
+.wtile .em{margin-right:.35em}
+.wtile.sel{background:var(--satin-purple);color:#fff;box-shadow:var(--glow-purple);transform:translateY(-3px)}
+#buckets{flex:none;display:grid;gap:clamp(8px,1.2vw,16px)}
+.bucket{position:relative;color:var(--fg);min-width:0;height:var(--bh);transition:transform .15s}
+.bucket .shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bucket.over{transform:translateY(-4px) scale(1.03)}
+.bucket .in{position:absolute;inset:22% 13% 6%;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden}
+.bucket .nm{font-weight:800;line-height:1.12;font-size:clamp(13px,1.9vh,22px);max-width:100%;overflow-wrap:anywhere}
+.bucket .cnt{font-weight:800;font-size:13px;padding:1px 10px 2px;border-radius:99px;background:rgba(255,255,255,.88);color:var(--navy)}
+.bucket .got{display:none;flex-wrap:wrap;justify-content:center;gap:4px;font-size:13px;overflow:hidden}
+.bucket .got span{background:rgba(255,255,255,.88);color:var(--navy);border-radius:7px;padding:1px 7px 2px;font-weight:700;box-shadow:0 0 0 1px rgba(20,22,58,.08)}
+.bucket .got .ok{background:var(--satin-gold)}
+@media (min-width:700px) and (min-height:620px){.bucket .got{display:flex}.bucket .cnt{display:none}}
+.bucket.yes{animation:hop .3s}.bucket.spit{animation:shake .45s}
+#sheet{position:fixed;inset:0;z-index:45;background:rgba(20,22,58,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+#sheet .box{background:#fff;border-radius:26px;padding:24px 20px 20px;width:min(460px,100%);max-height:86dvh;overflow:auto;text-align:center;box-shadow:0 40px 80px -24px rgba(20,22,58,.55)}
+#sheet h2{font-size:20px;margin-bottom:6px}#sheet p{color:var(--muted);margin-bottom:16px;line-height:1.4}
+#sheet .wtile{font-size:18px;touch-action:auto;cursor:pointer}#sheet .wtile.ok{background:var(--satin-gold);box-shadow:var(--shine-gold);cursor:default}
+#sheet .list{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:20px}
+#sheet .rule{display:grid;gap:8px;margin:14px 0 20px}#sheet .rule span{background:var(--pale);border-radius:12px;padding:9px 14px;font-weight:700;line-height:1.35}
+.fini{margin:auto;width:100%;text-align:center;padding:30px 18px 24px}
+.fini h1{font-size:clamp(24px,5vw,34px);margin-bottom:8px}.fini>p{color:var(--muted);font-size:17px;margin-bottom:20px}
+.fini .rows{text-align:left}
+
+/* the big screen: everybody on their own track */
+.lanes{flex:1;min-height:0;padding:20px 24px 16px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),minmax(0,1fr));grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px 34px}
+.lane{display:grid;grid-template-columns:2.1em clamp(110px,13vw,230px) minmax(0,1fr) 4.4em;align-items:center;gap:12px;min-height:0;font-weight:800;font-size:clamp(14px,min(calc(38vh/var(--r)),1.7vw),25px)}
+.lane .pl{font-family:var(--head);font-size:.78em;text-align:center;border-radius:9px;padding:.2em 0 .28em;color:var(--muted)}
+.lane.lead .pl{background:var(--satin-gold);color:var(--navy);box-shadow:var(--shine-gold)}
+.lane .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .n{font-family:var(--head);font-size:.78em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lane.fin .n{color:var(--purple)}
+.track{position:relative;height:min(100%,2.5em);margin-right:.4em}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:12%;height:4px;border-radius:9px;background:var(--track)}
+.track::after{content:"";position:absolute;right:-5px;bottom:12%;width:11px;height:62%;border-radius:3px;background:repeating-conic-gradient(#14163A 0 25%,#fff 0 50%) 0 0/11px 11px;box-shadow:0 0 0 1px var(--line)}
+.track b{position:absolute;left:0;bottom:12%;height:4px;border-radius:9px;background:linear-gradient(90deg,#8f62de,#5517B4);transition:width 1s cubic-bezier(.3,.8,.3,1)}
+.track s{position:absolute;bottom:12%;text-decoration:none;transition:left 1s cubic-bezier(.3,.8,.3,1);transform:translateX(-100%);display:flex;align-items:flex-end;height:88%}
+.track s svg{height:100%;width:auto;display:block;overflow:visible}
+.track s .av{font-size:min(1.05em,2.6vh)}
+.lane.lead .track s .av{background:var(--satin-gold)}
+.lane.off{opacity:.45}
+/* a big class: two columns, and above 20 only the pictures run, so there is room to see who leads */
+.many .lane{grid-template-columns:2em 6.6em minmax(0,1fr) 3.4em;gap:8px;font-size:clamp(12px,min(calc(40vh/var(--r)),1.35vw),22px)}
+.crowd{padding-top:14px;padding-bottom:10px}
+.crowd .track s svg{display:none}.crowd .track s{height:auto;bottom:0}.crowd .track s .av{font-size:min(1em,calc(26vh/var(--r)))}
+.cols{display:flex;gap:9px;flex-wrap:wrap}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 2px}
+.lvl{background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),var(--soften);border-radius:18px;padding:11px 6px 12px;text-align:center;line-height:1.25}
+.lvl b{display:block;font-family:var(--head);font-size:21px}.lvl span{display:block;font-weight:800;font-size:14px}.lvl small{color:var(--muted);font-size:12.5px;display:block}
+.lvl.on{background:var(--satin-gold);box-shadow:var(--glow-gold)}.lvl.on small{color:var(--navy)}
+.lvl:disabled,.chip:disabled{opacity:.38}
+.set h2.t{font-family:'Manrope',sans-serif;font-weight:800;font-size:16px;letter-spacing:0;margin:20px 0 10px}
+.set .mid2{flex:1;overflow:auto;padding:2px 6px 14px 2px;min-height:120px}
+.set .tnote{color:var(--muted);font-size:15px;margin-top:12px;line-height:1.4}
+.set .chip.on{background:var(--satin-purple)}
+#ask textarea,#ask input{width:100%;font:inherit;font-weight:700;border:1px solid #D9D1E6;border-radius:14px;padding:12px 15px;margin-top:12px;color:inherit}
+#ask textarea{min-height:190px;resize:vertical;line-height:1.45;outline:none}#ask textarea:focus{border-color:#8f62de;box-shadow:0 0 0 4px rgba(85,23,180,.1)}
+#ask .err{margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -2534,7 +2646,7 @@ const lsSet = (k, v) => { try{ v === null ? localStorage.removeItem(k) : localSt
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
-const points = (g, n) => g.fast ? num(n) + ' points' : n + ' correct';
+const points = (g, n, r) => r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
 function Line(code, hello, onState, onBye, onData){
@@ -2600,12 +2712,12 @@ function fit(box, items, max, min){
 function podium(g, people){
   const who = id => people.find(p => p.id === id) || {name:'', av:''}, top = g.table.filter(r => r.pts > 0).slice(0, 3);
   if(!top.length) return '';
-  const cell = k => { const r = top[k]; return r ? '<div class="pod p' + Math.min(3, r.place) + '">' + avatar(who(r.id).av) + '<div class="pn">' + esc(who(r.id).name) + '</div><div class="pts">' + points(g, r.pts) + '</div><div class="block">' + r.place + '</div></div>' : ''; };
+  const cell = k => { const r = top[k]; return r ? '<div class="pod p' + Math.min(3, r.place) + '">' + avatar(who(r.id).av) + '<div class="pn">' + esc(who(r.id).name) + '</div><div class="pts">' + points(g, r.pts, r) + '</div><div class="block">' + r.place + '</div></div>' : ''; };
   return '<div class="podium">' + cell(1) + cell(0) + cell(2) + '</div>';
 }
 function rowHTML(g, r, people, me){
   const p = people.find(x => x.id === r.id) || {name:'', av:''};
-  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (g.fast ? num(r.pts) : r.pts) + '</span></div>';
+  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
 }
 /* the screen of a phone stays on during the game */
 let wake = null;
@@ -2620,6 +2732,12 @@ function raceFrame(src, role, send, raw){
   $('app').replaceChildren(f);
   return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
 }
+
+/* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
+const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const soloRow = (g, r) => Object.assign({}, r, {txt:r.end !== null ? took(r.end) : g.type === 'train' ? r.pts + ' / ' + g.count : plural(r.pts, 'word')});
+const soloTable = g => Object.assign({}, g, {table:g.table.map(r => soloRow(g, r))});
+const LOCO = '<svg viewBox="0 0 150 104" aria-hidden="true"><defs><linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8450dc"/><stop offset="1" stop-color="#4b12a3"/></linearGradient><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe588"/><stop offset="1" stop-color="#efb91f"/></linearGradient></defs><path d="M27 38V14h-6V6h26v8h-6v24z" fill="#14163A"/><rect x="60" y="22" width="16" height="18" rx="7" fill="url(#lg)"/><rect x="12" y="36" width="92" height="42" rx="19" fill="url(#lp)"/><rect x="90" y="14" width="50" height="64" rx="7" fill="url(#lp)"/><path d="M83 8h62q4 0 4 5t-4 5H83q-4 0-4-5t4-5z" fill="url(#lg)"/><rect x="100" y="27" width="29" height="21" rx="5" fill="#efe7fd"/><rect x="10" y="74" width="134" height="9" rx="3" fill="#14163A"/><path d="M10 76L0 94h20z" fill="url(#lg)"/><circle cx="15" cy="54" r="7" fill="#FFF1BF"/><rect x="44" y="37" width="6" height="40" fill="#FFD23F"/><rect x="70" y="37" width="6" height="40" fill="#FFD23F"/><g class="lw"><circle cx="36" cy="89" r="14" fill="#14163A"/><circle cx="36" cy="89" r="7.70" fill="#CDB8F8"/><path d="M24.8 89H47.2M36 77.8V100.2" stroke="#14163A" stroke-width="2.5"/></g><g class="lw"><circle cx="70" cy="89" r="14" fill="#14163A"/><circle cx="70" cy="89" r="7.70" fill="#CDB8F8"/><path d="M58.8 89H81.2M70 77.8V100.2" stroke="#14163A" stroke-width="2.5"/></g><g class="lw"><circle cx="116" cy="86" r="17" fill="#14163A"/><circle cx="116" cy="86" r="9.35" fill="#CDB8F8"/><path d="M102.4 86H129.6M116 72.4V99.6" stroke="#14163A" stroke-width="2.5"/></g></svg>';
 
 const LEVELS = ['A0', 'A1', 'A2', 'B1'];
 let pass = lsGet('scHost.pass', ''), room = lsGet('scHost.room', ''), line = null, V = null, screen = '', race = null, lib = null, choosing = false, last = null;
@@ -2677,7 +2795,7 @@ const send = m => line && line.send(m);
 function barButtons(){
   const g = V && V.game;
   $('barR').innerHTML = !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
-    (g && g.type === 'race' ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? '<button class="btn sm" data-a="finish">End quiz</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
+    (g && g.type === 'race' ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) ? '' : '<button class="btn sm" data-a="finish">End quiz</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
 }
 
 /* ---------- what the host sees ---------- */
@@ -2686,12 +2804,13 @@ function draw(){
   document.body.classList.toggle('racing', isRace && g.step === 'race');
   if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=768590f3', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
   race = null;
-  const k = choosing ? 'pick' : !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
+  const k = choosing ? 'pick' + choosing : !g ? 'lobby' : isSolo(g) ? g.type + g.id + g.step : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   barButtons();
-  if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? pickScreen : !g ? lobby : g.step === 'end' ? end : question)(g); }
-  if(!choosing) (!g ? crowd : g.step === 'end' ? () => {} : dock)(g);
+  if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? {quiz:pickScreen, train:trainPick, sort:sortPick}[choosing] : !g ? lobby : isSolo(g) ? g.step === 'end' ? soloFin : lanes : g.step === 'end' ? end : question)(g); }
+  if(!choosing) (!g ? crowd : g.step === 'end' ? () => {} : isSolo(g) ? lanesNow : dock)(g);
 }
-const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race']];
+const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race'],
+  ['train', '🚂', 'Sentence Train', 'Everybody builds their own sentences'], ['sort', '🧺', 'Word Sort', 'Everybody puts words into the right buckets']];
 function lobby(){
   const url = joinURL(), q = qrcode(0, 'M'); q.addData(url + '#' + V.code); q.make();
   $('app').innerHTML = '<div class="lobby"><section class="card how">' + q.createSvgTag({cellSize:4, margin:0, scalable:true}) + '<small>Scan it, or go to</small><div class="addr">' + esc(url.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</div><small style="margin-top:12px">Room code</small><div class="code">' + V.code + '</div><button class="btn sm" data-a="copy">Copy the link</button></section>' +
@@ -2727,9 +2846,9 @@ function end(g){
 /* ---------- choosing a quiz: one topic, or several mixed together ---------- */
 const topics = () => { const o = new Map(own.map(t => [t.id, t])); return lib.topics.map(t => o.has(t.id) ? o.get(t.id) : t).concat(own.filter(t => !lib.topics.some(b => b.id === t.id))); };
 const cats = () => lib.categories.concat(own.map(t => ({id:t.cat, name:t.catName || 'My topics', emoji:'⭐'})).filter((c, i, a) => !lib.categories.some(x => x.id === c.id) && a.findIndex(x => x.id === c.id) === i));
-async function choose(){
-  if(!lib){ const r = await api('/library'); if(r.error) return askBox('The topics did not load', ERR[r.error] || 'Please try again.', 'Try again', choose); lib = r; }
-  choosing = true; draw();
+async function choose(what = 'quiz'){
+  if(!lib){ const r = await api('/library'); if(r.error) return askBox('The topics did not load', ERR[r.error] || 'Please try again.', 'Try again', () => choose(what)); lib = r; }
+  choosing = what; draw();
 }
 function pickScreen(){
   $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">Choose a topic, or mix several</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
@@ -2783,6 +2902,148 @@ $('file').onchange = async e => {
   askBox(plural(good.length, 'topic') + ' added', kept ? 'They stay on this computer, in this browser.' : 'This browser has no room to save them, so they are here only until you close the page.', 'OK', () => {});
 };
 
+/* ---------- Sentence Train and Word Sort: choosing, the big screen, the winners ---------- */
+const trainSet = Object.assign({topic:'mix', level:2, kind:'mix', count:8, mins:0}, lsGet('scHost.train', {}));
+const sortSet = Object.assign({level:2, picked:[], rounds:1, pics:true, mins:0}, lsGet('scHost.sort', {}));
+let ownLines = lsGet('scHost.lines', []), ownCats = lsGet('scHost.cats', []);
+const isSolo = g => !!g && (g.type === 'train' || g.type === 'sort');
+const mins = (v, k) => [0, 3, 5, 10, 15].map(n => '<button class="chip' + (v === n ? ' on' : '') + '" data-x="' + k + ':mins:' + n + '">' + (n ? n + ' min' : 'No limit') + '</button>').join('');
+const chips = (list, v, k, key) => list.map(([id, t]) => '<button class="chip' + (v === id ? ' on' : '') + '" aria-pressed="' + (v === id) + '" data-x="' + k + ':' + key + ':' + id + '">' + esc(t) + '</button>').join('');
+
+/* own sentences: words are split at spaces, a second right order comes after | */
+const ownPool = () => ownLines.map(l => ({right:l.split('|').map(x => x.trim().split(/\s+/)), end:'', free:false, comma:[], mark:[], kinds:[]}));
+const topicNow = () => lib.trains.find(t => t.id === trainSet.topic);
+function trainPool(level = trainSet.level){
+  if(trainSet.topic === 'own') return ownPool();
+  const l = topicNow().levels[level - 1]; if(trainSet.topic !== 'mix' || trainSet.kind === 'mix') return l;
+  return l.filter(x => /\?$/.test(x.right[0][x.right[0].length - 1]) === (trainSet.kind === 'ask'));
+}
+const LV = ['Starter', 'Easy', 'Middle', 'Hard', 'Expert'];
+function shell(title){
+  $('app').innerHTML = '<div class="pick set"><section class="card l"><h1 style="font-size:24px">' + title + '</h1><div class="mid2" id="sl"></div></section><section class="card r"><div id="sr"></div><div class="sum" id="sum"></div><div class="go"><button class="btn big" data-a="back">Back</button><button class="btn main big" data-a="startsolo" id="go">Start</button></div></section></div>';
+}
+function trainPick(){ shell('Sentence <span class="ylw">Train</span>'); trainDraw(); }
+function trainDraw(){
+  if(!lib.trains.some(t => t.id === trainSet.topic) && !(trainSet.topic === 'own' && ownLines.length)) trainSet.topic = 'mix';
+  const mine = trainSet.topic === 'own', t = topicNow(), y = $('sl').scrollTop;
+  const wagons = l => { const n = trainPool(l).map(x => x.right[0].length); const a = Math.min(...n), b = Math.max(...n); return (a === b ? a : a + ' to ' + b) + ' wagons'; };
+  $('sl').innerHTML = '<h2 class="t">Topic</h2><div class="chips">' + lib.trains.map(x => [x.id, x.icon + ' ' + x.name]).concat(ownLines.length ? [['own', '⭐ My own (' + ownLines.length + ')']] : []).map(([id, n]) => '<button class="chip' + (trainSet.topic === id ? ' on' : '') + '" aria-pressed="' + (trainSet.topic === id) + '" data-x="train:topic:' + id + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<p class="tnote">' + esc(mine ? 'The sentences you wrote yourself.' : trainSet.topic === 'mix' ? 'All kinds of sentences and questions.' : 'For example: ' + t.note + '.') + '</p>' +
+    '<h2 class="t">Level</h2><div class="lvls">' + LV.map((n, i) => '<button class="lvl' + (!mine && trainSet.level === i + 1 ? ' on' : '') + '" aria-pressed="' + (!mine && trainSet.level === i + 1) + '" data-x="train:level:' + (i + 1) + '"' + (mine ? ' disabled' : '') + '><b>' + (i + 1) + '</b><span>' + n + '</span>' + (mine ? '' : '<small>' + wagons(i + 1) + '</small>') + '</button>').join('') + '</div>' +
+    (trainSet.topic === 'mix' ? '<h2 class="t">On the trains</h2><div class="chips">' + chips([['mix', 'Mixed'], ['say', 'Sentences'], ['ask', 'Questions']], trainSet.kind, 'train', 'kind') + '</div>' : '') +
+    '<div style="margin-top:22px"><button class="btn sm" data-a="lines">Your own sentences</button></div>';
+  $('sl').scrollTop = y;
+  $('sr').innerHTML = '<span class="lbl">Trains for each student</span><div class="chips">' + chips([[5, '5'], [8, '8'], [12, '12']], trainSet.count, 'train', 'count') + '</div><span class="lbl">Time for the game</span><div class="chips">' + mins(trainSet.mins, 'train') + '</div>';
+  const n = Math.min(trainSet.count, trainPool().length);
+  $('sum').innerHTML = '<b>' + esc(mine ? 'My own sentences' : t.name) + (mine ? '' : ', level ' + trainSet.level) + '</b><br>Everybody gets ' + plural(n, 'train') + ' of their own. The first to send them all wins.';
+}
+const clash = (a, b) => a.id !== b.id && (lib.clash.some(p => p.includes(a.id) && p.includes(b.id)) || ((a.own || b.own || (a.id === 'wild' && b.id === 'farm') || (a.id === 'farm' && b.id === 'wild')) && a.words.some(x => b.words.some(y => x.t.toLowerCase() === y.t.toLowerCase()))));
+const allCats = () => lib.words.concat(ownCats.map(c => ({id:c.id, name:c.name, icon:'⭐', own:true, words:c.words.map(t => ({t}))})));
+function sortPick(){ shell('Word <span class="ylw">Sort</span>'); sortDraw(); }
+function sortDraw(){
+  const all = allCats(), y = $('sl').scrollTop; sortSet.picked = sortSet.picked.filter(id => all.some(c => c.id === id));
+  const on = sortSet.picked.map(id => all.find(c => c.id === id)), n = on.length;
+  $('sl').innerHTML = '<h2 class="t">Level</h2><div class="lvls">' + lib.sortLevels.map((l, i) => '<button class="lvl' + (sortSet.level === i + 1 ? ' on' : '') + '" aria-pressed="' + (sortSet.level === i + 1) + '" data-x="sort:level:' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + l.words + ' words</span><small>' + (n > 1 ? n : l.buckets) + ' buckets</small></button>').join('') + '</div>' +
+    '<h2 class="t">Categories</h2><div class="chips">' + all.map(c => { const sel = sortSet.picked.includes(c.id), bad = !sel && on.find(o => clash(o, c)), full = !sel && n >= 6; return '<button class="chip' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" data-cat="' + esc(c.id) + '"' + (bad || full ? ' disabled title="' + (bad ? 'Too close to ' + esc(bad.name) : 'Six is the most') + '"' : '') + '>' + esc(c.icon + ' ' + c.name) + '</button>'; }).join('') + '</div>' +
+    '<div class="cols" style="margin-top:22px"><button class="btn sm" data-a="cat">Your own category</button>' + (on.some(c => c.own) ? '<button class="btn sm" data-a="delcat">Delete my chosen category</button>' : '') + '</div>';
+  $('sl').scrollTop = y;
+  $('sr').innerHTML = '<span class="lbl">Rounds</span><div class="chips">' + chips([[1, '1'], [2, '2'], [3, '3']], sortSet.rounds, 'sort', 'rounds') + '</div><span class="lbl">Time for the game</span><div class="chips">' + mins(sortSet.mins, 'sort') + '</div><button class="tog" data-x="sort:pics:flip" aria-pressed="' + sortSet.pics + '" style="margin-top:20px"><span class="sw"></span><span><b>Show pictures</b><small>A small picture next to the words that have one.</small></span></button>';
+  $('sr').querySelector('.tog').classList.toggle('on', sortSet.pics);
+  $('sum').innerHTML = (n === 0 ? '<b>Surprise mix</b><br>Different buckets every round. Tap categories to choose your own.' : n === 1 ? '<b>' + esc(on[0].name) + '</b><br>Choose at least one more.' : '<b>' + on.map(c => esc(c.name)).join(', ') + '</b><br>Everybody gets their own words.') + (n ? ' <button class="link" data-a="clearcats">Clear</button>' : '');
+  $('go').disabled = n === 1;
+}
+function surprise(n, not){
+  for(let k = 0; k < 400; k++){ const out = []; for(const c of shuffle(lib.words)){ if((k > 200 || !not.includes(c.id)) && !out.some(o => clash(o, c))) out.push(c); if(out.length === n) return out; } }
+  return lib.words.slice(0, 2);
+}
+function startSolo(type){
+  choosing = false; let m;
+  if(type === 'train'){
+    lsSet('scHost.train', trainSet); const own = trainSet.topic === 'own', t = topicNow();
+    m = {title:own ? 'Sentence Train' : 'Sentence Train: ' + t.name, emoji:'🚂', pool:trainPool(), count:trainSet.count, mins:trainSet.mins, rule:own ? [] : t.rule, arrow:['adj', 'place'].includes(trainSet.topic)};
+  } else {
+    lsSet('scHost.sort', sortSet); const L = lib.sortLevels[sortSet.level - 1], on = sortSet.picked.map(id => allCats().find(c => c.id === id)), used = [], rounds = [];
+    for(let i = 0; i < sortSet.rounds; i++){ const c = on.length > 1 ? shuffle(on) : surprise(L.buckets, used); c.forEach(x => used.push(x.id)); rounds.push(c.map(x => ({name:x.name, icon:x.icon, words:x.words}))); }
+    m = {title:'Word Sort', emoji:'🧺', rounds, words:L.words, mins:sortSet.mins, pics:sortSet.pics};
+  }
+  if(!send(Object.assign({t:'start', game:type}, m))) draw();
+}
+/* a small window for writing something of your own */
+function writeBox(title, inner, save){
+  $('ask').innerHTML = '<form class="box" role="dialog" aria-modal="true" style="width:min(560px,100%)"><h2>' + title + '</h2>' + inner + '<div class="err" role="alert" hidden></div><div class="acts"><button type="button" class="btn" data-no>Cancel</button><button class="btn main">Save</button></div></form>';
+  $('ask').hidden = false; $('ask').querySelector('input,textarea').focus(); const f = $('ask').querySelector('form');
+  $('ask').onclick = e => { if(e.target.closest('[data-no]')) $('ask').hidden = true; };
+  f.onsubmit = e => { e.preventDefault(); const err = save(); if(err){ f.querySelector('.err').textContent = err; f.querySelector('.err').hidden = false; } else { $('ask').hidden = true; choosing === 'train' ? trainDraw() : sortDraw(); } };
+}
+function writeLines(){
+  writeBox('Your own sentences', '<p>One sentence on every line, 3 to 14 words each. If a sentence has a second right order, write it after a | on the same line.</p><textarea id="wl" aria-label="Sentences" placeholder="My cat sleeps on the sofa.&#10;Where did you buy that hat?"></textarea>', () => {
+    const l = $('wl').value.split('\n').map(x => x.replace(/[<>]/g, '').trim().replace(/\s+/g, ' ')).filter(Boolean).slice(0, 100), n = x => x.trim().split(' ').length, same = x => x.trim().split(' ').sort().join(' ');
+    const bad = l.find(x => x.split('|').some(y => n(y) < 3 || n(y) > 14)); if(bad) return 'This line needs 3 to 14 words: ' + bad.slice(0, 60);
+    const odd = l.find(x => x.split('|').some(y => same(y) !== same(x.split('|')[0]))); if(odd) return 'Both orders need exactly the same words, capitals and full stops: ' + odd.slice(0, 60);
+    ownLines = l; lsSet('scHost.lines', l); trainSet.topic = l.length ? 'own' : 'mix';
+  }); $('wl').value = ownLines.join('\n');
+}
+function writeCat(){
+  writeBox('Your own category', '<input id="cn1" maxlength="22" autocomplete="off" placeholder="Name, for example: Music" aria-label="Category name"><textarea id="cw" style="min-height:120px" aria-label="Words" placeholder="song, singer, concert, melody, choir, band"></textarea><p style="margin-top:10px">At least 4 words, with a comma between them.</p>', () => {
+    const name = $('cn1').value.replace(/[<>]/g, '').trim(), seen = new Set(), words = $('cw').value.split(/[,;\n]/).map(w => w.replace(/[<>]/g, '').trim().replace(/\s+/g, ' ').slice(0, 24)).filter(w => w && !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase())).slice(0, 60);
+    if(!name) return 'Give the category a name.'; if(words.length < 4) return 'Write at least 4 different words.';
+    const c = {id:'own' + Date.now().toString(36), name, words}; ownCats.push(c); lsSet('scHost.cats', ownCats);
+    const all = allCats(), me = all.find(x => x.id === c.id); if(sortSet.picked.length < 6 && !sortSet.picked.some(id => clash(all.find(x => x.id === id), me))) sortSet.picked.push(c.id);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || $('ask').contains(b)) return; const d = b.dataset;
+  if(d.x){ const [k, key, v] = d.x.split(':'), o = k === 'train' ? trainSet : sortSet; o[key] = v === 'flip' ? !o[key] : /^\d+$/.test(v) ? +v : v; k === 'train' ? trainDraw() : sortDraw(); }
+  else if(d.cat){ const p = sortSet.picked; sortSet.picked = p.includes(d.cat) ? p.filter(x => x !== d.cat) : p.concat(d.cat); sortDraw(); }
+  else if(d.a === 'clearcats'){ sortSet.picked = []; sortDraw(); }
+  else if(d.a === 'delcat') askBox('Delete ' + ownCats.filter(c => sortSet.picked.includes(c.id)).map(c => c.name).join(', ') + '?', 'The words you wrote in it are deleted from this computer.', 'Delete', () => { ownCats = ownCats.filter(c => !sortSet.picked.includes(c.id)); lsSet('scHost.cats', ownCats); sortDraw(); });
+  else if(d.a === 'lines') writeLines(); else if(d.a === 'cat') writeCat();
+  else if(d.a === 'startsolo') startSolo(choosing);
+});
+
+/* ---------- the big screen: one track for every student, the first at the flag wins ---------- */
+const BASKET = '<svg viewBox="0 0 60 56" aria-hidden="true"><defs><linearGradient id="bq" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe588"/><stop offset="1" stop-color="#efb91f"/></linearGradient></defs><path d="M8 14C12-4 48-4 52 14" fill="none" stroke="#14163A" stroke-opacity=".5" stroke-width="2.5"/><path d="M4 14 10 50Q11 55 16 55H44Q49 55 50 50L56 14Z" fill="url(#bq)"/><ellipse cx="30" cy="14" rx="26" ry="5.5" fill="#14163A" opacity=".7"/></svg>';
+let endsAt = null, beat = null;
+function lanes(g){
+  $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill" id="fin"></span></span><h1>' + esc(g.emoji + ' ' + g.title) + '</h1><span class="r"><span class="pill" id="left" hidden></span></span></div><section class="card lanes" id="lanes"></section><div class="dock"><span class="who" id="lead" role="status"></span><button class="btn big" id="stopb" data-a="finish">End and see the winners</button></div>';
+  clearInterval(beat); beat = setInterval(countDown, 500);
+}
+function countDown(){ const l = $('left'); if(!l) return clearInterval(beat); l.hidden = endsAt === null; if(endsAt !== null) l.textContent = took(Math.max(0, endsAt - performance.now())); }
+function lanesNow(g){
+  endsAt = g.left === null ? null : performance.now() + g.left; countDown();
+  const box = $('lanes'), n = V.people.length, cols = n > 10 ? 2 : 1, rows = Math.max(4, Math.ceil(n / cols));
+  box.style.setProperty('--c', cols); box.style.setProperty('--r', rows);
+  box.classList.toggle('many', n > 10); box.classList.toggle('crowd', n > 20);
+  if(!n){ box.innerHTML = '<div class="none">Names appear here when students join.</div>'; }
+  else V.people.forEach(p => {
+    const r = g.table.find(x => x.id === p.id); if(!r) return;
+    let el = box.querySelector('[data-lane="' + p.id + '"]');
+    if(!el){ const no = box.querySelector('.none'); if(no) no.remove(); el = document.createElement('div'); el.className = 'lane'; el.dataset.lane = p.id; el.innerHTML = '<span class="pl"></span><span class="nm"></span><div class="track"><b></b><s>' + avatar(p.av) + (g.type === 'train' ? LOCO.replace('<svg', '<svg style="transform:scaleX(-1)"') : BASKET) + '</s></div><span class="n"></span>'; box.append(el); }
+    const lead = r.place === 1 && r.far > 0; el.classList.toggle('lead', lead); el.classList.toggle('fin', r.end !== null); el.classList.toggle('off', !p.on && r.end === null);
+    el.querySelector('.pl').textContent = r.far ? r.place : '·'; el.querySelector('.nm').textContent = p.name; el.querySelector('s .av>span').textContent = p.av;
+    el.querySelector('.n').textContent = r.end !== null ? took(r.end) : g.type === 'train' ? r.pts + ' / ' + g.count : Math.round(r.far * 100) + '%';
+    /* the front of the train reaches the flag exactly at the end */
+    const x = 'calc(var(--w) + (100% - var(--w)) * ' + r.far + ')'; el.querySelector('.track s').style.left = x; el.querySelector('.track b').style.width = x;
+  });
+  box.querySelectorAll('.lane').forEach(el => { if(!V.people.some(p => p.id === el.dataset.lane)) el.remove(); });
+  const wide = Math.max(0, ...[...box.querySelectorAll('.track s')].map(s => s.offsetWidth)); box.style.setProperty('--w', wide + 'px');
+  const fin = g.table.filter(r => r.end !== null), on = V.people.filter(p => p.on), left = on.filter(p => !fin.some(r => r.id === p.id)), top = g.table[0], who = top && V.people.find(p => p.id === top.id);
+  $('fin').textContent = fin.length + ' of ' + n + ' finished';
+  $('lead').innerHTML = top && top.far && who ? '<b>' + esc(who.name) + (top.end !== null ? ' finished first!' : ' is leading') + '</b>' : '<b>Who will be first?</b>';
+  $('stopb').classList.toggle('main', n > 0 && !left.length);
+}
+addEventListener('resize', () => { if($('lanes') && V && isSolo(V.game)) lanesNow(V.game); });
+function soloFin(g){
+  const t = soloTable(g).table, some = t.some(r => r.pts);
+  $('app').innerHTML = '<div class="fin"><section class="card a"><h1>' + (some ? 'And the <span class="ylw">winners</span> are' : 'The game is over') + '</h1>' + podium({table:t}, V.people) + '</section><section class="card b">' +
+    (t.length > 3 ? '<h2>Everybody else</h2><div class="rows">' + t.slice(3).map(r => rowHTML(g, r, V.people)).join('') + '</div>' : '') +
+    (g.hard.length ? '<h2' + (t.length > 3 ? ' style="margin-top:26px"' : '') + '>Say these together</h2>' + g.hard.map(h => '<div class="hard"><b>' + esc(h.text) + '</b>' + (h.of > 1 ? '<small>' + h.ok + ' of ' + h.of + ' got it right first time</small>' : '') + '</div>').join('') : some ? '<h2>Everything was right the first time!</h2>' : '') + '</section></div>' +
+    '<div class="dock"><button class="btn big" data-a="lobby">Back to the room</button><span style="flex:1"></span><button class="btn big" data-a="' + g.type + '">Change the topic</button><button class="btn main big" data-a="again">Play again</button></div>';
+}
+
+/* the same game again, also after this page was opened anew */
+async function again(type){ if(!lib){ const r = await api('/library'); if(r.error) return choose(type); lib = r; } startSolo(type); }
+
 /* ---------- clicks and keys ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || $('ask').contains(b)) return;
@@ -2792,21 +3053,23 @@ document.addEventListener('click', e => {
   if(d.lv){ level = d.lv; options(); list(); $('tl').scrollTop = 0; return; }
   if(d.cn !== undefined){ set.count = +d.cn; options(); return; }
   if(d.tm !== undefined){ set.time = +d.tm; options(); return; }
+  if(d.x || d.cat) return;
   if(d.g){ set[d.g] = !set[d.g]; options(); return; }
   if(d.tp !== undefined){ const y = $('tl').scrollTop; picked.has(d.tp) ? picked.delete(d.tp) : picked.add(d.tp); list(); options(); $('tl').scrollTop = y; return; }
   switch(d.a){
     case 'copy': navigator.clipboard.writeText(joinURL() + '#' + V.code).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy the link'; }, 1500); }).catch(() => {}); break;
     case 'lock': send({t:'lock', on:!V.locked}); break;
     case 'choose': choose(); break;
+    case 'train': case 'sort': choose(d.a); break;
     case 'back': choosing = false; draw(); break;
     case 'clear': picked.clear(); list(); options(); break;
     case 'import': $('file').click(); break;
     case 'start': start([...picked]); break;
-    case 'again': start(last); break;
+    case 'again': V.game && isSolo(V.game) ? again(V.game.type) : start(last); break;
     case 'race': send(Object.assign({t:'start', game:'race'}, lsGet('scHost.race', {}))); break;
     case 'lobby': case 'leave': send({t:'lobby'}); break;
     case 'options': case 'show': case 'next': send({t:d.a, i}); break;
-    case 'finish': askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
+    case 'finish': isSolo(V.game) ? askBox('End this game?', 'The winners so far will be shown.', 'End game', () => send({t:'finish'})) : askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
     case 'close': askBox('Close the room?', 'Everybody leaves, and all names and points are deleted.', 'Close room', () => send({t:'close'})); break;
   }
 });

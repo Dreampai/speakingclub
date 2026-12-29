@@ -172,6 +172,118 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 
 iframe.race{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 @media (max-width:400px){.top{gap:7px}.top .pill{font-size:14.5px;padding:6px 12px}.top .me{padding:4px 12px 4px 5px}}
 @media (max-width:520px){.options:not(.two){grid-template-columns:1fr}.q .options:not(.two){grid-auto-rows:minmax(56px,1fr)}}
+/* Sentence Train and Word Sort */
+.go-b{gap:10px}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);animation:pop .35s ease-out}
+.done h2{font-size:clamp(23px,4vh,44px)}
+.done p{color:var(--muted);font-weight:700;font-size:clamp(15px,2.1vh,20px);line-height:1.4}
+.done p b{color:var(--navy)}
+.said{font-family:var(--head);font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,3.4vh,40px);line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
+.said mark{color:inherit;background:var(--satin-gold);border-radius:.22em;padding:.02em .2em .08em}
+.two{font-weight:800;font-size:clamp(16px,2.3vh,23px);line-height:1.35;display:flex;flex-direction:column;gap:5px}
+.two mark{color:inherit;background:#FFF1BF;border-radius:.25em;padding:0 .2em}
+@media (max-height:480px){.done h2{font-size:20px}.done .btn.big{min-height:44px;font-size:16px}#ready p{display:none}#yard>.done:has(#nextp){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-content:safe center}#nextp{grid-column:2;grid-row:1/span 4;align-self:center}#yard>.done:has(#nextp)>:not(#nextp){grid-column:1}#yard>.done{gap:9px;padding:6px 16px}.said{font-size:21px;line-height:1.25}.two{font-size:15px;gap:2px}.kinds span{font-size:14px;padding:3px 9px}#yard{padding-top:14px}.solo{gap:8px}}
+.kinds{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.kinds span{border:1px solid var(--line);background:var(--pale);border-radius:13px;padding:5px 12px 6px;font-weight:800;font-size:16px;line-height:1.2}
+.kinds small{display:block;font-weight:700;font-size:12.5px;color:var(--muted)}
+
+/* the student's own table: never scrolls, everything is made to fit */
+.solo{height:100dvh;min-height:0!important;overflow:hidden;gap:12px;user-select:none;-webkit-user-select:none}
+.solo .top{margin:0;flex:none}
+.solo .top .place{background:var(--satin-white)}.solo .top .place.gold{background:var(--satin-gold);border-color:transparent}
+.solo .top .pill{font-variant-numeric:tabular-nums}
+#yard{flex:1;min-height:0;position:relative;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;padding:18px 12px 44px}
+#yard>.done{position:absolute;inset:6px 0 0;padding:10px 16px;overflow:auto;justify-content:safe center;background:linear-gradient(180deg,#fff,#fefcff)}
+#hint{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.3;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px}
+#hint.no{color:var(--navy)}
+.gone{visibility:hidden}
+.drag{position:fixed!important;z-index:40;margin:0;pointer-events:none;transform:rotate(-2deg) scale(1.06);filter:drop-shadow(0 16px 14px rgba(20,22,58,.3))}
+.fly{transition:left .26s cubic-bezier(.3,.8,.3,1),top .26s cubic-bezier(.3,.8,.3,1),transform .26s}
+
+.train #yard{gap:calc(var(--ys)*.8) calc(var(--ys)*.55)}
+#line{flex:none;position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#f1eafd,#e0d3f9);padding:8px 12px 10px;box-shadow:var(--soften)}
+#line::before{content:"";position:absolute;inset:8px 0 10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'%3E%3Crect y='90' width='34' height='4' fill='%238d90ad'/%3E%3Crect y='94' width='12' height='6' fill='%237b5a8f'/%3E%3C/svg%3E") 0 0/28px var(--rh)}
+#train{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:calc(var(--ts)*.32)}
+#train>*{height:var(--rh);display:flex;align-items:flex-end;padding-bottom:calc(var(--rh)*.1)}
+#loco svg{height:calc(var(--rh)*.84);width:auto;display:block;overflow:visible}
+.car{position:relative;padding:0 0 .42em;font-weight:800;line-height:1.1;font-size:var(--fs);color:var(--fg);cursor:grab;white-space:nowrap;touch-action:none;display:block}
+.car .box{display:block;min-width:2.05em;text-align:center;background:var(--bg1);border-radius:.42em .42em .2em .2em;padding:.5em .62em .56em;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.16em 0 rgba(20,22,58,.16),0 .3em .6em -.35em rgba(20,22,58,.5)}
+.car i,.bed i{position:absolute;bottom:0;width:.66em;height:.66em;border-radius:50%;background:radial-gradient(circle,#FFD23F 0 20%,#14163A 22% 100%)}
+.car i:nth-of-type(1),.bed i:nth-of-type(1){left:.42em}.car i:nth-of-type(2),.bed i:nth-of-type(2){right:.42em}
+.car:focus-visible{box-shadow:none}.car:focus-visible .box{text-decoration:underline;text-underline-offset:.2em}
+#yard .car{--fs:var(--ys)}#train .car{--fs:var(--ts)}
+.bed{position:relative;width:2.5em;height:1.02em;font-size:var(--ts)}
+.bed b{position:absolute;left:0;right:0;bottom:.42em;height:.36em;border-radius:.12em;background:linear-gradient(180deg,#a9a3cf,#7f79ad)}
+.over .bed b{background:var(--satin-gold)}.over .box{filter:brightness(1.12)}
+.car.just{animation:hop .3s}
+@keyframes hop{0%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
+.lw{transform-box:fill-box;transform-origin:center}
+.leaving i,.leaving .lw{animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(9px)}45%{transform:translateX(-6px)}70%{transform:translateX(4px)}}
+
+.sort #yard{gap:var(--g)}
+.wtile{padding:.42em .8em .5em;border-radius:.7em;background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),0 .12em 0 var(--edge),0 10px 16px -12px rgba(20,22,58,.4);font-weight:800;font-size:var(--fs);line-height:1.15;white-space:nowrap;touch-action:none;cursor:grab}
+.wtile .em{margin-right:.35em}
+.wtile.sel{background:var(--satin-purple);color:#fff;box-shadow:var(--glow-purple);transform:translateY(-3px)}
+#buckets{flex:none;display:grid;gap:clamp(8px,1.2vw,16px)}
+.bucket{position:relative;color:var(--fg);min-width:0;height:var(--bh);transition:transform .15s}
+.bucket .shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bucket.over{transform:translateY(-4px) scale(1.03)}
+.bucket .in{position:absolute;inset:22% 13% 6%;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden}
+.bucket .nm{font-weight:800;line-height:1.12;font-size:clamp(13px,1.9vh,22px);max-width:100%;overflow-wrap:anywhere}
+.bucket .cnt{font-weight:800;font-size:13px;padding:1px 10px 2px;border-radius:99px;background:rgba(255,255,255,.88);color:var(--navy)}
+.bucket .got{display:none;flex-wrap:wrap;justify-content:center;gap:4px;font-size:13px;overflow:hidden}
+.bucket .got span{background:rgba(255,255,255,.88);color:var(--navy);border-radius:7px;padding:1px 7px 2px;font-weight:700;box-shadow:0 0 0 1px rgba(20,22,58,.08)}
+.bucket .got .ok{background:var(--satin-gold)}
+@media (min-width:700px) and (min-height:620px){.bucket .got{display:flex}.bucket .cnt{display:none}}
+.bucket.yes{animation:hop .3s}.bucket.spit{animation:shake .45s}
+#sheet{position:fixed;inset:0;z-index:45;background:rgba(20,22,58,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+#sheet .box{background:#fff;border-radius:26px;padding:24px 20px 20px;width:min(460px,100%);max-height:86dvh;overflow:auto;text-align:center;box-shadow:0 40px 80px -24px rgba(20,22,58,.55)}
+#sheet h2{font-size:20px;margin-bottom:6px}#sheet p{color:var(--muted);margin-bottom:16px;line-height:1.4}
+#sheet .wtile{font-size:18px;touch-action:auto;cursor:pointer}#sheet .wtile.ok{background:var(--satin-gold);box-shadow:var(--shine-gold);cursor:default}
+#sheet .list{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:20px}
+#sheet .rule{display:grid;gap:8px;margin:14px 0 20px}#sheet .rule span{background:var(--pale);border-radius:12px;padding:9px 14px;font-weight:700;line-height:1.35}
+.fini{margin:auto;width:100%;text-align:center;padding:30px 18px 24px}
+.fini h1{font-size:clamp(24px,5vw,34px);margin-bottom:8px}.fini>p{color:var(--muted);font-size:17px;margin-bottom:20px}
+.fini .rows{text-align:left}
+
+/* the big screen: everybody on their own track */
+.lanes{flex:1;min-height:0;padding:20px 24px 16px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),minmax(0,1fr));grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:2px 34px}
+.lane{display:grid;grid-template-columns:2.1em clamp(110px,13vw,230px) minmax(0,1fr) 4.4em;align-items:center;gap:12px;min-height:0;font-weight:800;font-size:clamp(14px,min(calc(38vh/var(--r)),1.7vw),25px)}
+.lane .pl{font-family:var(--head);font-size:.78em;text-align:center;border-radius:9px;padding:.2em 0 .28em;color:var(--muted)}
+.lane.lead .pl{background:var(--satin-gold);color:var(--navy);box-shadow:var(--shine-gold)}
+.lane .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .n{font-family:var(--head);font-size:.78em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lane.fin .n{color:var(--purple)}
+.track{position:relative;height:min(100%,2.5em);margin-right:.4em}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:12%;height:4px;border-radius:9px;background:var(--track)}
+.track::after{content:"";position:absolute;right:-5px;bottom:12%;width:11px;height:62%;border-radius:3px;background:repeating-conic-gradient(#14163A 0 25%,#fff 0 50%) 0 0/11px 11px;box-shadow:0 0 0 1px var(--line)}
+.track b{position:absolute;left:0;bottom:12%;height:4px;border-radius:9px;background:linear-gradient(90deg,#8f62de,#5517B4);transition:width 1s cubic-bezier(.3,.8,.3,1)}
+.track s{position:absolute;bottom:12%;text-decoration:none;transition:left 1s cubic-bezier(.3,.8,.3,1);transform:translateX(-100%);display:flex;align-items:flex-end;height:88%}
+.track s svg{height:100%;width:auto;display:block;overflow:visible}
+.track s .av{font-size:min(1.05em,2.6vh)}
+.lane.lead .track s .av{background:var(--satin-gold)}
+.lane.off{opacity:.45}
+/* a big class: two columns, and above 20 only the pictures run, so there is room to see who leads */
+.many .lane{grid-template-columns:2em 6.6em minmax(0,1fr) 3.4em;gap:8px;font-size:clamp(12px,min(calc(40vh/var(--r)),1.35vw),22px)}
+.crowd{padding-top:14px;padding-bottom:10px}
+.crowd .track s svg{display:none}.crowd .track s{height:auto;bottom:0}.crowd .track s .av{font-size:min(1em,calc(26vh/var(--r)))}
+.cols{display:flex;gap:9px;flex-wrap:wrap}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 2px}
+.lvl{background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),var(--soften);border-radius:18px;padding:11px 6px 12px;text-align:center;line-height:1.25}
+.lvl b{display:block;font-family:var(--head);font-size:21px}.lvl span{display:block;font-weight:800;font-size:14px}.lvl small{color:var(--muted);font-size:12.5px;display:block}
+.lvl.on{background:var(--satin-gold);box-shadow:var(--glow-gold)}.lvl.on small{color:var(--navy)}
+.lvl:disabled,.chip:disabled{opacity:.38}
+.set h2.t{font-family:'Manrope',sans-serif;font-weight:800;font-size:16px;letter-spacing:0;margin:20px 0 10px}
+.set .mid2{flex:1;overflow:auto;padding:2px 6px 14px 2px;min-height:120px}
+.set .tnote{color:var(--muted);font-size:15px;margin-top:12px;line-height:1.4}
+.set .chip.on{background:var(--satin-purple)}
+#ask textarea,#ask input{width:100%;font:inherit;font-weight:700;border:1px solid #D9D1E6;border-radius:14px;padding:12px 15px;margin-top:12px;color:inherit}
+#ask textarea{min-height:190px;resize:vertical;line-height:1.45;outline:none}#ask textarea:focus{border-color:#8f62de;box-shadow:0 0 0 4px rgba(85,23,180,.1)}
+#ask .err{margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -189,7 +301,7 @@ const lsSet = (k, v) => { try{ v === null ? localStorage.removeItem(k) : localSt
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
-const points = (g, n) => g.fast ? num(n) + ' points' : n + ' correct';
+const points = (g, n, r) => r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
 function Line(code, hello, onState, onBye, onData){
@@ -255,12 +367,12 @@ function fit(box, items, max, min){
 function podium(g, people){
   const who = id => people.find(p => p.id === id) || {name:'', av:''}, top = g.table.filter(r => r.pts > 0).slice(0, 3);
   if(!top.length) return '';
-  const cell = k => { const r = top[k]; return r ? '<div class="pod p' + Math.min(3, r.place) + '">' + avatar(who(r.id).av) + '<div class="pn">' + esc(who(r.id).name) + '</div><div class="pts">' + points(g, r.pts) + '</div><div class="block">' + r.place + '</div></div>' : ''; };
+  const cell = k => { const r = top[k]; return r ? '<div class="pod p' + Math.min(3, r.place) + '">' + avatar(who(r.id).av) + '<div class="pn">' + esc(who(r.id).name) + '</div><div class="pts">' + points(g, r.pts, r) + '</div><div class="block">' + r.place + '</div></div>' : ''; };
   return '<div class="podium">' + cell(1) + cell(0) + cell(2) + '</div>';
 }
 function rowHTML(g, r, people, me){
   const p = people.find(x => x.id === r.id) || {name:'', av:''};
-  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (g.fast ? num(r.pts) : r.pts) + '</span></div>';
+  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
 }
 /* the screen of a phone stays on during the game */
 let wake = null;
@@ -275,6 +387,12 @@ function raceFrame(src, role, send, raw){
   $('app').replaceChildren(f);
   return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
 }
+
+/* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
+const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const soloRow = (g, r) => Object.assign({}, r, {txt:r.end !== null ? took(r.end) : g.type === 'train' ? r.pts + ' / ' + g.count : plural(r.pts, 'word')});
+const soloTable = g => Object.assign({}, g, {table:g.table.map(r => soloRow(g, r))});
+const LOCO = '<svg viewBox="0 0 150 104" aria-hidden="true"><defs><linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8450dc"/><stop offset="1" stop-color="#4b12a3"/></linearGradient><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe588"/><stop offset="1" stop-color="#efb91f"/></linearGradient></defs><path d="M27 38V14h-6V6h26v8h-6v24z" fill="#14163A"/><rect x="60" y="22" width="16" height="18" rx="7" fill="url(#lg)"/><rect x="12" y="36" width="92" height="42" rx="19" fill="url(#lp)"/><rect x="90" y="14" width="50" height="64" rx="7" fill="url(#lp)"/><path d="M83 8h62q4 0 4 5t-4 5H83q-4 0-4-5t4-5z" fill="url(#lg)"/><rect x="100" y="27" width="29" height="21" rx="5" fill="#efe7fd"/><rect x="10" y="74" width="134" height="9" rx="3" fill="#14163A"/><path d="M10 76L0 94h20z" fill="url(#lg)"/><circle cx="15" cy="54" r="7" fill="#FFF1BF"/><rect x="44" y="37" width="6" height="40" fill="#FFD23F"/><rect x="70" y="37" width="6" height="40" fill="#FFD23F"/><g class="lw"><circle cx="36" cy="89" r="14" fill="#14163A"/><circle cx="36" cy="89" r="7.70" fill="#CDB8F8"/><path d="M24.8 89H47.2M36 77.8V100.2" stroke="#14163A" stroke-width="2.5"/></g><g class="lw"><circle cx="70" cy="89" r="14" fill="#14163A"/><circle cx="70" cy="89" r="7.70" fill="#CDB8F8"/><path d="M58.8 89H81.2M70 77.8V100.2" stroke="#14163A" stroke-width="2.5"/></g><g class="lw"><circle cx="116" cy="86" r="17" fill="#14163A"/><circle cx="116" cy="86" r="9.35" fill="#CDB8F8"/><path d="M102.4 86H129.6M116 72.4V99.6" stroke="#14163A" stroke-width="2.5"/></g></svg>';
 
 const LOGO = $('logo').innerHTML;
 const AVS = ['🦊','🐼','🐯','🐸','🐵','🦁','🐨','🐙','🦄','🐧','🦖','🐢','🦋','🐝','🦉','🐬','🐰','🐻','🦈','🐲','🐱','🐶','🦜','🐮'];
@@ -300,6 +418,7 @@ const errBox = err => '<div class="err" id="jerr" role="alert"' + (err ? '' : ' 
 const complain = (t, el) => { $('jerr').textContent = t; $('jerr').hidden = false; el.focus(); };
 let asked = 0;
 function codeScreen(err, c){
+  if(U) stopSolo();
   screen = 'code'; asked++; cancelAnimationFrame(tick);
   $('app').innerHTML = LOGO + '<form class="card join one" id="cf" novalidate><h1>Enter the <span class="ylw">code</span></h1>' + errBox(err) +
     '<div class="f"><input id="code" aria-label="Room code" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="5" placeholder="Room code" value="' + (c || '') + '"></div>' +
@@ -350,6 +469,7 @@ function enter(c){
   }, b => race && race.frame(b));
 }
 function message(why){
+  if(U) stopSolo();
   screen = 'bye'; cancelAnimationFrame(tick); if(why !== 'elsewhere'){ code = ''; history.replaceState(null, '', location.pathname); }
   $('app').innerHTML = LOGO + '<div class="card wait"><h1>' + (why === 'closed' ? 'See you next time!' : 'You have left the room') + '</h1><p>' + WHY[why] + '</p><div style="margin-top:22px"><button class="btn" id="again">' + (why === 'elsewhere' ? 'Play here' : 'Join a game') + '</button></div></div>';
   $('again').onclick = () => why === 'elsewhere' ? enter(code) : joinScreen();
@@ -364,8 +484,10 @@ function answer(c){
 function state(v){
   V = v; const g = v.game, k = !g ? 'lobby' : g.step === 'end' ? 'end' : g.title + g.i + g.step;
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && g.type === 'race'){ if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=768590f3', 'player', m => line && line.send(m)); } race.state(v); return; }
+  if(g && g.type === 'race'){ if(U) stopSolo(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=768590f3', 'player', m => line && line.send(m)); } race.state(v); return; }
   race = null;
+  if(g && (g.type === 'train' || g.type === 'sort')) return solo(v, mine);
+  if(U) stopSolo();
   if(!g || g.step === 'end') sent = -1;
   if(!g){
     screen = k;
@@ -417,6 +539,247 @@ function end(g, v){
     (g.review.length ? '<h2>Have another look</h2>' + g.review.map(r => '<div class="rev"><b>' + esc((r.emoji ? r.emoji + ' ' : '') + r.text) + '</b><span class="ok">✓ ' + esc(r.right) + '</span>' + (r.mine ? ' <span>&nbsp; You said: ' + esc(r.mine) + '</span>' : '') + '</div>').join('') : g.played ? '<p class="foot">Every answer correct. Amazing!</p>' : '') +
     '<p class="foot">Stay here. The next game will open by itself.</p></section>';
 }
+/* ---------- Sentence Train and Word Sort on the student's own device ----------
+   The room says which words there are and what was right. What is being moved right now lives only here.
+   U = {id: this game, rev: the last check seen, cur: the puzzle, at: train: which wagon at each stop, sort: which bucket for each word} */
+const PAINT = [['#8450dc', '#4b12a3', '#fff'], ['#ffe588', '#efb91f', '#14163A'], ['#3a3e78', '#14163A', '#fff'], ['#e8defd', '#bda3f3', '#14163A'], ['#b18af0', '#8353d6', '#fff'], ['#ffffff', '#e9e1f6', '#14163A']];
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const marked = l => l.map(([t, m]) => m ? '<mark>' + esc(t) + '</mark>' : esc(t)).join(' ');
+let U = null, sendAt = 0;
+const isTrain = () => U.type === 'train';
+
+function solo(v, mine){
+  const g = v.game, row = g.table.find(r => r.id === v.me); if(!row) return;
+  if(g.step === 'end'){ if(screen !== 'solo-end' + g.id){ screen = 'solo-end' + g.id; stopSolo(); soloEnd(g, v, row); scrollTo(0, 0); } return; }
+  if(!U || U.id !== g.id || !$('yard') && !$('fini')){ stopSolo(); U = {id:g.id, type:g.type, rev:-1, n:g.n, drags:new Map(), end:g.left === null ? null : performance.now() + g.left}; screen = 'solo'; document.documentElement.classList.remove('mouse'); scrollTo(0, 0); }
+  if(g.left !== null) U.end = performance.now() + g.left;
+  const was = U.rev, before = U.n, cur = U.cur;
+  U.g = g;
+  if(g.rev !== was){
+    U.rev = g.rev; U.n = g.n; U.busy = false;
+    if(was >= 0 && g.n > before) solved(g, v, mine);              // the puzzle is right
+    else if(was >= 0 && cur && g.cur) isTrain() ? trainBack(g) : sortBack(g);   // something was wrong, or help
+    else g.cur ? puzzle(g, mine) : waiting(g, v);
+  } else if(U.busy){ U.busy = false; const b = $('check'); if(b) b.disabled = false; }
+  if($('fini')) waiting(g, v);
+  topRow(g, row);
+}
+function stopSolo(){ if(U){ clearInterval(U.clock); clearTimeout(sendAt); U.drags.forEach(d => d.g && d.g.remove()); } document.querySelectorAll('.ghost').forEach(x => x.remove()); shut(); U = null; $('app').classList.remove('solo', 'train', 'sort'); }
+const shut = () => { if($('sheet')) $('sheet').remove(); };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function clock(){ const c = $('clock'); if(!U || !c) return; c.hidden = U.end === null; if(U.end !== null) c.textContent = mmss(U.end - performance.now()); }
+function topRow(g, row){
+  if(!$('place')) return;
+  $('place').textContent = row.far || g.table.some(r => r.far) ? nth(row.place) : 'Go!'; $('place').classList.toggle('gold', row.place === 1 && row.far > 0);
+  const n = Math.min(g.count, U.shown === undefined ? g.n + 1 : U.shown); $('num').textContent = (isTrain() ? 'Train ' : 'Round ') + n + ' / ' + g.count; $('num').hidden = !isTrain() && g.count === 1;
+  clock();
+}
+function frame(mine, inner){
+  $('app').className = 'solo ' + U.type; clearInterval(U.clock); U.clock = setInterval(clock, 500);
+  $('app').innerHTML = '<div class="top"><span class="pill me">' + avatar(mine.av) + '<b>' + esc(mine.name) + '</b></span><span class="sp"></span><span class="pill place" id="place"></span><span class="pill" id="num"></span><span class="pill" id="clock" hidden></span></div>' + inner;
+}
+function puzzle(g, mine){
+  U.cur = g.cur; U.shown = g.n + 1; U.at = (isTrain() ? g.cur.set : g.cur.at).slice(); U.gone = false; U.sel = null;
+  isTrain() ? trainScreen(g, mine) : sortScreen(g, mine);
+}
+/* everything right: a moment to read it, then on. The next puzzle is already waiting */
+function solved(g, v, mine){
+  const p = g.prev, last = !g.cur; U.gone = true; U.shown = g.n; U.drags.forEach(d => d.g && d.g.remove()); U.drags.clear(); shut();
+  if(!$('yard')) return last ? waiting(g, v) : puzzle(g, mine);
+  const what = isTrain() ? '<div class="said">' + marked(p.said) + '</div>' + (p.others.length ? '<div class="two"><p>You can also say:</p>' + p.others.map(o => '<div>' + marked(o) + '</div>').join('') + '</div>' : '') +
+      (p.kinds.length ? '<div class="kinds">' + p.kinds.map(k => '<span>' + esc(k[0]) + '<small>' + esc(k[1]) + '</small></span>').join('') + '</div>' : '') + (!p.others.length && !p.kinds.length ? '<p>' + (p.first ? 'Right first time!' : 'Now it is right!') + '</p>' : '')
+    : '<h2>' + (p.hard.length ? 'All <span class="ylw">sorted!</span>' : 'Perfect <span class="ylw">sort!</span>') + '</h2><p><b>' + p.first + ' of ' + p.of + '</b> right first time</p>' + (p.hard.length ? '<p>Say these again: <b>' + p.hard.map(esc).join(', ') + '</b></p>' : '');
+  $('yard').innerHTML = '<div class="done">' + what + '<button class="btn main big" id="nextp">' + (last ? 'See the places' : isTrain() ? 'Next train' : 'Next round') + '</button></div>';
+  fitDone();
+  $('nextp').onclick = () => { const w = V.people.find(p => p.id === V.me); U.g.cur ? puzzle(U.g, w) : waiting(U.g, V); topRow(U.g, U.g.table.find(r => r.id === V.me)); };
+  if(isTrain()) trainLeaves(); else { U.at.forEach((b, i) => { U.cur.ok[i] = true; }); drawBuckets(); }
+}
+/* finished: the places change while the others are still working */
+function waiting(g, v){
+  const row = g.table.find(r => r.id === v.me); clearInterval(U.clock); U.cur = null; $('app').className = '';
+  const n = g.table.filter(r => r.end === null).length;
+  $('app').innerHTML = LOGO + '<section class="card fini" id="fini"><h1>You are <span class="ylw">' + nth(row.place) + '!</span></h1><p>' + (isTrain() ? 'All your trains have left' : 'All your words are sorted') + ' in ' + mmss(row.end) + '. ' + (n ? 'Waiting for ' + n + ' more.' : '') + '</p><div class="rows">' + near(g.table, v.me).map(r => rowHTML(g, soloRow(g, r), v.people, v.me)).join('') + '</div></section>';
+}
+/* the first places, and always yourself */
+function near(t, id){ const l = t.slice(0, 8), me = t.find(r => r.id === id); if(me && !l.includes(me)) l[7] = me; return l; }
+function soloEnd(g, v, row){
+  const what = g.type === 'train' ? plural(row.pts, 'train') + ' left the station' : plural(row.pts, 'word') + ' sorted', rest = near(g.table, v.me).filter(r => g.table.indexOf(r) > 2);
+  $('app').innerHTML = LOGO + '<section class="card end"><h1>' + (row.place <= 3 && row.pts ? '<span class="ylw">' + nth(row.place) + ' place!</span>' : 'You are ' + nth(row.place)) + '</h1><p class="mine">' + what + (row.end !== null ? ' in ' + mmss(row.end) : '') + ', ' + row.first + ' right first time</p>' + podium(soloTable(g), v.people) +
+    (rest.length ? '<div class="rows" style="margin-top:14px">' + rest.map(r => rowHTML(g, soloRow(g, r), v.people, v.me)).join('') + '</div>' : '') +
+    (g.review && g.review.length ? '<h2>Say these again</h2>' + (g.type === 'train' ? g.review.map(t => '<div class="rev"><b>' + esc(t) + '</b></div>').join('') : '<div class="chips">' + g.review.map(t => '<span class="pill">' + esc(t) + '</span>').join('') + '</div>') : row.pts ? '<p class="foot">Everything right the first time. Amazing!</p>' : '') +
+    '<p class="foot">Stay here. The next game will open by itself.</p></section>';
+}
+
+/* ---------- dragging with a finger or mouse, or just tapping ---------- */
+const tile = i => $('yard').querySelector('[data-w="' + i + '"]');
+let dragged = false;
+function hint(t, no){ const h = $('hint'); if(h){ h.innerHTML = t; h.classList.toggle('no', !!no); if(no) soloFit(); } }
+$('app').addEventListener('pointerdown', e => {
+  dragged = false; if(!U || U.gone || U.busy || !U.cur || e.button) return;
+  const el = e.target.closest('[data-w]'); if(!el || [...U.drags.values()].some(d => d.i === +el.dataset.w)) return;
+  const r = el.getBoundingClientRect(); U.drags.set(e.pointerId, {i:+el.dataset.w, on:!!el.closest('#train'), x:e.clientX, y:e.clientY, dx:e.clientX - r.left - r.width / 2, dy:e.clientY - r.top - r.height / 2});
+});
+addEventListener('pointermove', e => {
+  const d = U && U.drags.get(e.pointerId); if(!d) return;
+  if(!d.g){
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+    pick(null); if(d.on){ d.from = U.at.indexOf(d.i); unload(d.i); d.dx = d.dy = 0; }
+    const t = tile(d.i), g = d.g = t.cloneNode(true); d.w = t.offsetWidth; d.h = t.offsetHeight; g.removeAttribute('data-w'); g.style.setProperty('--fs', getComputedStyle(t).fontSize); g.className = (isTrain() ? 'car' : 'wtile') + ' drag ghost'; document.body.append(g); t.classList.add('gone');
+  }
+  d.g.style.left = e.clientX - d.dx - d.w / 2 + 'px'; d.g.style.top = e.clientY - d.dy - d.h / 2 + 'px'; d.s = spot(e.clientX, e.clientY); paintOver();
+});
+function paintOver(){ const on = new Set([...U.drags.values()].map(d => d.s)); document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('over', on.has(+x.dataset.s))); }
+/* the nearest stop or bucket under the finger */
+function spot(x, y){
+  const top = $(isTrain() ? 'line' : 'buckets').getBoundingClientRect().top; if(y < top - 12) return null;
+  let b = null, best = 1e9;
+  document.querySelectorAll('[data-s]').forEach(el => { const q = el.getBoundingClientRect(), d = Math.max(q.left - x, x - q.right, 0) + 3 * Math.max(q.top - y, y - q.bottom, 0); if(d < best){ best = d; b = +el.dataset.s; } });
+  return b;
+}
+function drop(e, cancel){
+  const d = U && U.drags.get(e.pointerId); if(!d) return; U.drags.delete(e.pointerId); if(!d.g) return; paintOver(); dragged = true;
+  const s = cancel ? null : spot(e.clientX, e.clientY);
+  if(s !== null){
+    d.g.remove(); if(!isTrain()) return into(d.i, s);
+    const j = U.at[s]; load(d.i, s); if(j !== null && d.from >= 0 && d.from !== s && U.at[d.from] === null) load(j, d.from); return;
+  }
+  const t = tile(d.i), q = t.getBoundingClientRect(), g = d.g, me = U.cur; g.classList.add('fly'); g.style.left = q.left + 'px'; g.style.top = q.top + 'px';
+  setTimeout(() => { g.remove(); if(U && U.cur === me && free(d.i)) t.classList.remove('gone'); }, 270);
+}
+addEventListener('pointerup', e => drop(e, false)); addEventListener('pointercancel', e => drop(e, true));
+const free = i => isTrain() ? !U.at.includes(i) : U.at[i] === null;
+$('app').addEventListener('click', e => {
+  if(dragged && e.detail){ dragged = false; return; } if(!U || U.gone || U.busy || !U.cur) return;
+  const w = e.target.closest('[data-w]'), b = e.target.closest('.bucket');
+  if(isTrain()){ if(!w) return; const i = +w.dataset.w; if(U.at.includes(i)) unload(i); else { const s = U.at.indexOf(null); if(s >= 0) load(i, s); } }
+  else if(w) pick(U.sel === +w.dataset.w ? null : +w.dataset.w);
+  else if(b) U.sel !== null ? into(U.sel, +b.dataset.s) : bucketSheet(+b.dataset.s);
+});
+function pick(i){ if(isTrain()) return; U.sel = i; document.querySelectorAll('#yard .sel').forEach(x => x.classList.remove('sel')); if(i !== null){ tile(i).classList.add('sel'); hint('Now tap a bucket'); } }
+/* everything has a place: check it. It can still be changed */
+function ready(){
+  const all = !U.at.includes(null), a = $('ready'); if(!all){ if(a) a.remove(); return; } if(a) return;
+  $('yard').insertAdjacentHTML('beforeend', '<div class="done" id="ready"><h2>Ready to ' + (isTrain() ? 'go?' : 'check?') + '</h2><p>' + (isTrain() ? 'Read it out loud first. You can still move the wagons.' : 'You can still change it: tap a bucket to see its words.') + '</p><button class="btn main big" id="check">Check</button></div>');
+  $('check').onclick = () => ask('check');
+}
+function ask(t){
+  if(U.busy || U.gone || U.drags.size) return; clearTimeout(sendAt);
+  if(line && line.send(isTrain() ? {t, rev:U.rev, o:U.at} : {t, rev:U.rev, at:U.at})){ U.busy = true; if($('check')) $('check').disabled = true; }
+}
+function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 460); }
+/* a wrong word flies from where it was back to its place on the table */
+function flyBack(i, from, wait, arc){
+  const t = tile(i), me = U.cur, land = () => { if(U && U.cur === me && free(i)) t.classList.remove('gone'); }; if(calm() || !from) return land();
+  const q = t.getBoundingClientRect(), g = t.cloneNode(true); g.removeAttribute('data-w'); g.style.setProperty('--fs', getComputedStyle(t).fontSize); g.className = (isTrain() ? 'car' : 'wtile') + ' drag ghost'; g.style.left = q.left + 'px'; g.style.top = q.top + 'px'; document.body.append(g);
+  const x = from.left + from.width / 2 - q.left - q.width / 2, y = from.top + from.height / 2 - q.top - q.height / 2, at = (a, b, z, r) => 'translate(' + a + 'px,' + b + 'px) rotate(' + r + 'deg) scale(' + z + ')';
+  g.animate(arc ? [{transform:at(x, y, .4, 0), opacity:0}, {transform:at(x * .5, Math.min(y, 0) * .5 - 60, 1.1, arc), opacity:1, offset:.55}, {transform:at(0, 0, 1, 0)}] : [{transform:at(x, y, 1, 0)}, {transform:at(x + 40, y, 1, 0), offset:.3}, {transform:at(0, 0, 1, 0)}], {duration:760, delay:wait, fill:'both', easing:'ease-in-out'}).onfinish = () => { g.remove(); land(); };
+}
+/* the biggest letters with which everything still fits */
+function fitYard(name, max, min){
+  const y = $('yard'), c = [...y.querySelectorAll('[data-w]')]; if(!c.length) return; const low = Math.max(38, $('hint').offsetHeight + 14); y.style.paddingBottom = low + 6 + 'px';
+  for(let s = max; s >= min; s--){ y.style.setProperty('--' + name, s + 'px'); y.style.setProperty('--g', Math.round(s * .5) + 'px'); if(Math.min(...c.map(x => x.offsetTop)) >= 12 && Math.max(...c.map(x => x.offsetTop + x.offsetHeight)) <= y.clientHeight - low && Math.max(...c.map(x => x.offsetLeft + x.offsetWidth)) <= y.clientWidth - 8) break; }
+}
+/* a long sentence with its other orders gets smaller letters, so the button is always in view */
+function fitDone(){
+  const d = $('yard').querySelector('.done'), l = d ? [...d.querySelectorAll('.said,.two')] : [], big = l.map(x => parseFloat(getComputedStyle(x).fontSize));
+  for(let k = 1; k > .55 && d.scrollHeight > d.clientHeight + 1; k -= .04) l.forEach((x, i) => { x.style.fontSize = big[i] * k + 'px'; });
+}
+let turn = 0;
+addEventListener('resize', () => { cancelAnimationFrame(turn); turn = requestAnimationFrame(soloFit); });
+if(document.fonts) document.fonts.ready.then(() => soloFit());
+function soloFit(){ if(U && U.gone && $('nextp')){ $('yard').querySelectorAll('.said,.two').forEach(x => { x.style.fontSize = ''; }); fitDone(); } if(!U || !U.cur || U.gone || !$('yard')) return; if(isTrain()){ fitLine(); fitYard('ys', innerWidth < 600 ? 28 : 40, 12); U.high = $('yard').clientHeight; } else { bucketSize(); fitYard('fs', innerWidth < 600 ? 26 : 38, 11); } }
+
+/* ---------- Sentence Train ---------- */
+const label = (i, s) => { const c = U.cur, w = c.words[i]; return (c.free && s === 0 ? w[0].toUpperCase() + w.slice(1) + (c.comma.includes(w) ? ',' : '') : w) + (s === c.words.length - 1 ? c.end : ''); };
+const carHTML = (i, t, cls) => { const p = PAINT[(i + U.n) % 5]; return '<button class="car ' + (cls || '') + '" data-w="' + i + '" style="--bg1:linear-gradient(180deg,' + p[0] + ',' + p[1] + ');--fg:' + p[2] + '"><span class="box">' + esc(t) + '</span><i></i><i></i></button>'; };
+function trainScreen(g, mine){
+  const c = U.cur;
+  frame(mine, '<section class="card" id="yard">' + c.words.map((w, i) => carHTML(i, w, U.at.includes(i) ? 'gone' : '')).join('') + '<div id="hint"></div></section><section id="line"><div id="train"><div id="loco">' + LOCO + '</div>' + c.words.map((_, s) => '<div data-s="' + s + '"></div>').join('') + '</div></section>');
+  c.words.forEach((_, s) => drawStop(s));
+  tip(g, (c.ask ? 'This train is a question. ' : '') + (c.many ? 'There is more than one right order.' : c.ask ? '' : 'Tap the wagons in the right order, or drag them.'));
+  soloFit(); ready();
+  if(!calm()) $('train').animate([{transform:'translateX(' + innerWidth + 'px)'}, {transform:'none'}], {duration:700, easing:'cubic-bezier(.15,.7,.3,1)'});
+}
+/* the line under the wagons, with the rule of the topic and one help after every wrong try */
+function tip(g, t, no){
+  hint('<span>' + esc(t) + '</span>' + (U.cur.help ? '<button class="link" id="help">Help me</button>' : '') + (g.rule.length ? '<button class="link" id="rule">Rule</button>' : ''), no);
+  if($('help')) $('help').onclick = e => { e.stopPropagation(); ask('help'); };
+  if($('rule')) $('rule').onclick = () => sheet('<h2>The rule</h2><div class="rule">' + g.rule.map((r, i) => '<span>' + (g.arrow ? i + 1 + '. ' : '') + esc(r) + '</span>').join('') + '</div>');
+}
+function sheet(inner){ shut(); document.body.insertAdjacentHTML('beforeend', '<div id="sheet"><div class="box" role="dialog" aria-modal="true">' + inner + '<button class="btn main" data-shut>OK</button></div></div>'); $('sheet').onclick = e => { if(e.target === $('sheet') || e.target.closest('[data-shut]')) shut(); }; }
+const stop = s => $('train').querySelector('[data-s="' + s + '"]');
+function drawStop(s, just){ const i = U.at[s]; stop(s).innerHTML = i === null ? '<div class="bed"><b></b><i></i><i></i></div>' : carHTML(i, label(i, s), just ? 'just' : ''); }
+function load(i, s){
+  const from = U.at.indexOf(i), j = U.at[s]; if(j === i) return;
+  if(from >= 0) U.at[from] = null; U.at[s] = i; tile(i).classList.add('gone');
+  if(j !== null){ if(from >= 0) U.at[from] = j; else tile(j).classList.remove('gone'); }
+  if(from >= 0) drawStop(from); drawStop(s, true); grown(); ready();
+}
+function unload(i){ const s = U.at.indexOf(i); if(s < 0) return; U.at[s] = null; tile(i).classList.remove('gone'); drawStop(s); grown(); ready(); }
+/* the train needed one more row, so the wagons above have less room now */
+function grown(){ const h = $('yard').clientHeight; if(U.high && U.high !== h) fitYard('ys', innerWidth < 600 ? 28 : 40, 12); U.high = h; }
+function trainBack(g){
+  const old = U.at, n = g.cur.set, wrong = g.cur.miss > U.cur.miss, from = old.map((i, s) => i !== null && !n.includes(i) ? [i, stop(s).firstElementChild.getBoundingClientRect()] : null).filter(Boolean);
+  U.cur.miss = g.cur.miss; U.cur.help = g.cur.help; U.at = n.slice(); if($('ready')) $('ready').remove();
+  n.forEach((i, s) => { if(i !== old[s]) drawStop(s, i !== null); if(i !== null) tile(i).classList.add('gone'); });
+  if(wrong) shake($('train')); ready();
+  tip(g, !wrong ? 'One wagon is in its place now.' : from.length === old.length ? 'All of them were wrong. Try again!' : from.length + ' wagons were wrong. Try again!', true);
+  from.forEach(([i, r], k) => flyBack(i, r, k * 70));
+}
+function trainLeaves(){
+  const t = $('train'); if(calm()){ t.style.visibility = 'hidden'; return; }
+  t.classList.add('leaving'); t.animate([{transform:'none'}, {transform:'translateX(12px)', offset:.12, easing:'ease-in'}, {transform:'translateX(-115%)'}], {duration:1900, easing:'ease-in', fill:'forwards'});
+}
+/* the train takes as many rows as it needs, so the letters stay big enough on a phone */
+function fitLine(){
+  const c = U.cur, l = $('line'), room = l.clientWidth - 26, most = ($('app').clientHeight - 90) * (innerHeight < 480 ? .52 : .46), m = document.createElement('canvas').getContext('2d'); m.font = '800 100px Manrope, sans-serif';
+  const text = c.words.map(w => Math.max(.85, m.measureText(w + (c.comma.includes(w) ? ',' : '')).width / 100) + 1.6), max = innerWidth < 600 ? 25 : 38;
+  let ts = max, rows = 1;
+  for(; ts > 12; ts--){ const rh = ts * 2.9, wide = room - Math.max(...text) * ts * .35; rows = Math.max(1, Math.ceil((text.reduce((a, b) => a + b, 0) * ts + rh * 1.25 - Math.max(...text) * ts * .35) / wide)); if(rows * rh <= most && Math.max(...text) * ts < room) break; }
+  l.style.setProperty('--ts', ts + 'px'); l.style.setProperty('--rh', Math.round(ts * 2.9) + 'px'); l.style.minHeight = rows * Math.round(ts * 2.9) + 20 + 'px';
+}
+
+/* ---------- Word Sort ---------- */
+const wordHTML = w => (w.p ? '<span class="em">' + esc(w.p) + '</span>' : '') + esc(w.t);
+function sortScreen(g, mine){
+  const c = U.cur;
+  frame(mine, '<section class="card" id="yard">' + c.words.map((w, i) => '<button class="wtile' + (U.at[i] === null ? '' : ' gone') + '" data-w="' + i + '">' + wordHTML(w) + '</button>').join('') + '<div id="hint"></div></section><section id="buckets">' + c.cats.map((x, i) => bucketHTML(x, i)).join('') + '</section>');
+  hint('Tap a word, then a bucket. Or drag it.'); drawBuckets(); soloFit(); ready();
+}
+function bucketHTML(x, i){
+  const p = PAINT[i], body = 'M5 28 21 184Q23 199 40 199H160Q177 199 179 184L195 28Z';
+  return '<button class="bucket" data-s="' + i + '" style="--fg:' + p[2] + '"><svg class="shape" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bk' + i + '" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient><linearGradient id="bs' + i + '"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity=".34"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#14163A" stop-opacity="0"/><stop offset="1" stop-color="#14163A" stop-opacity=".2"/></linearGradient></defs>' +
+    '<path d="M12 28C20-14 180-14 188 28" fill="none" stroke="#14163A" stroke-opacity=".4" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="' + body + '" fill="url(#bk' + i + ')"/><path d="' + body + '" fill="url(#bs' + i + ')"/><ellipse cx="100" cy="28" rx="97" ry="14" fill="url(#bk' + i + ')"/><ellipse cx="100" cy="28" rx="97" ry="14" fill="#fff" opacity=".22"/><ellipse cx="100" cy="29" rx="88" ry="9.5" fill="#14163A" opacity=".62"/></svg>' +
+    '<span class="in"><span class="nm">' + esc((x.icon ? x.icon + ' ' : '') + x.name) + '</span><span class="cnt"></span><span class="got"></span></span></button>';
+}
+function drawBuckets(){
+  document.querySelectorAll('.bucket').forEach((el, b) => { const l = U.cur.words.map((w, i) => i).filter(i => U.at[i] === b);
+    el.querySelector('.cnt').textContent = l.length; el.querySelector('.cnt').hidden = !l.length; el.querySelector('.got').innerHTML = l.map(i => '<span class="' + (U.cur.ok[i] ? 'ok' : '') + '">' + esc(U.cur.words[i].t) + '</span>').join(''); });
+}
+function into(i, b){
+  U.at[i] = b; pick(null); tile(i).classList.add('gone'); drawBuckets(); hint(''); later(); ready();
+  const el = $('buckets').children[b]; el.classList.remove('yes'); void el.offsetWidth; el.classList.add('yes');
+}
+function unloadWord(i){ U.at[i] = null; tile(i).classList.remove('gone'); drawBuckets(); later(); ready(); }
+/* tells the big screen now and then how far we are */
+function later(){ clearTimeout(sendAt); const u = U, wait = Math.max(0, 2000 - (Date.now() - (u.told || 0))); sendAt = setTimeout(() => { if(U !== u || !u.cur || u.gone || u.busy || !line) return; u.told = Date.now(); line.send({t:'at', rev:u.rev, at:u.at}); }, wait); }
+function bucketSheet(b){
+  const l = U.cur.words.map((w, i) => i).filter(i => U.at[i] === b), c = U.cur.cats[b], open = l.some(i => !U.cur.ok[i]);
+  sheet('<h2>' + esc((c.icon ? c.icon + ' ' : '') + c.name) + '</h2><p>' + (open ? 'Tap a word to take it out.' : l.length ? 'These words are right.' : 'Nothing in here yet. Tap a word first, then this bucket.') + '</p><div class="list">' + l.map(i => '<button class="wtile' + (U.cur.ok[i] ? ' ok' : '') + '" ' + (U.cur.ok[i] ? 'disabled' : 'data-out="' + i + '"') + '>' + wordHTML(U.cur.words[i]) + '</button>').join('') + '</div>');
+  $('sheet').addEventListener('click', e => { const w = e.target.closest('[data-out]'); if(w && U && U.cur && !U.busy && !U.gone){ unloadWord(+w.dataset.out); bucketSheet(b); } });
+}
+function sortBack(g){
+  const old = U.at, n = g.cur.at, kids = $('buckets').children, bad = old.map((b, i) => b !== null && n[i] === null ? i : -1).filter(i => i >= 0);
+  U.cur.ok = g.cur.ok.slice(); U.at = n.slice(); if($('ready')) $('ready').remove(); shut(); drawBuckets();
+  bad.forEach((i, k) => { const q = kids[old[i]].getBoundingClientRect(); flyBack(i, {left:q.left + q.width / 2, top:q.top + 10, width:0, height:0}, k * Math.min(100, 800 / bad.length), k % 2 ? 160 : -160); });
+  new Set(bad.map(i => old[i])).forEach(b => { kids[b].classList.remove('spit'); void kids[b].offsetWidth; kids[b].classList.add('spit'); });
+  hint(bad.length === 1 ? '1 word was wrong. Try again!' : bad.length + ' words were wrong. Try again!', true);
+}
+function bucketSize(){
+  const n = U.cur.cats.length, wide = innerWidth >= 700 || innerHeight < 480, cols = wide ? n : n === 4 ? 2 : Math.min(3, n), rows = Math.ceil(n / cols), all = ($('app').clientHeight - 90) * (innerHeight < 480 ? .42 : .44);
+  $('buckets').style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; $('buckets').style.setProperty('--bh', Math.min(260, Math.floor((all - (rows - 1) * 10) / rows)) + 'px');
+}
+
 /* a new link opened while this page is still here */
 addEventListener('hashchange', () => { const c = linkCode(); if(c && c !== code){ if(line){ line.stop(); line = null; } code = c; joinScreen(); } });
 /* a reload in the middle of a game goes straight back in */
