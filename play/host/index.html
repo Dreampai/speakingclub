@@ -271,6 +271,9 @@ iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:ca
 .sort #yard{gap:var(--g)}
 .wtile{padding:.42em .8em .5em;border-radius:.7em;background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),0 .12em 0 var(--edge),0 10px 16px -12px rgba(20,22,58,.4);font-weight:800;font-size:var(--fs);line-height:1.15;white-space:nowrap;touch-action:none;cursor:grab}
 .wtile .em{margin-right:.35em}
+#yard.free .right{display:none}
+#yard.tight{gap:6px 5px;padding:14px 6px 34px}#yard.tight .wtile{padding:.2em .5em .3em}#yard.tight .em{display:none}#yard.tight .wt small{font-size:10.5px;margin-top:0}
+.wtile .wt{display:inline-block;vertical-align:middle;text-align:left}.wtile .wt small{display:block;font-size:max(.72em,11px);font-weight:700;color:var(--purple);margin-top:.1em}.wtile.sel .wt small,.wtile.ok .wt small{color:inherit}
 .wtile.sel{background:var(--satin-purple);color:#fff;box-shadow:var(--glow-purple);transform:translateY(-3px)}
 #buckets{flex:none;display:grid;gap:clamp(8px,1.2vw,16px)}
 .bucket{position:relative;color:var(--fg);min-width:0;height:var(--bh);transition:transform .15s}
@@ -328,6 +331,20 @@ iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:ca
 #ask textarea,#ask input{width:100%;font:inherit;font-weight:700;border:1px solid #D9D1E6;border-radius:14px;padding:12px 15px;margin-top:12px;color:inherit}
 #ask textarea{min-height:190px;resize:vertical;line-height:1.45;outline:none}#ask textarea:focus{border-color:#8f62de;box-shadow:0 0 0 4px rgba(85,23,180,.1)}
 #ask .err{margin-top:12px}
+
+/* a look at one student's screen */
+button.lane{width:100%;text-align:left;color:inherit;background:none;border-radius:14px}
+@media (hover:hover) and (pointer:fine){button.lane:hover .nm{color:var(--purple)}}
+.tipl{margin-left:auto;color:var(--muted);font-weight:700;font-size:15px;white-space:nowrap}
+@media (max-width:760px){.tipl{display:none}}
+#look{position:fixed;inset:0;z-index:44;background:rgba(20,22,58,.45);display:flex;align-items:center;justify-content:center}
+.lk{outline:none;width:calc(390px*var(--k))}
+.lkt{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lkt .btn{padding:0;width:42px;flex:none;font-size:19px}.lkt .pill{flex:1;min-width:0;justify-content:center;padding:6px 12px}.lkt .pill b{overflow:hidden;text-overflow:ellipsis}.lkt .pill small{color:var(--muted)}
+#look.one [data-look="1"],#look.one [data-look="-1"]{display:none}
+.ph{height:calc(780px*var(--k));border-radius:28px;overflow:hidden;background:#F8F4EE;box-shadow:0 0 0 7px #fff,0 40px 80px -20px rgba(20,22,58,.6)}
+.ph iframe{display:block;width:390px;height:780px;border:0;transform:scale(var(--k));transform-origin:0 0;pointer-events:none;transition:opacity .15s}
+#look.load .ph iframe{opacity:0}
 /* Hangman, Memory and Story Dice */
 .turn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 16px;border-radius:18px;background:var(--satin-white);border:1px solid var(--line);box-shadow:var(--soften);font-weight:700;line-height:1.25;text-align:center}
 .turn b{font-weight:800}.turn .av{font-size:19px}.turn small{display:block;color:var(--muted);font-size:13px;text-align:left}
@@ -2768,6 +2785,8 @@ function Line(code, hello, onState, onBye, onData){
     if(Date.now() - heard > 34000 && ws.readyState === 1){ const w = ws; again(); w.close(); return; }
     if(ws.readyState === 1) ws.send('ping');
   }
+  /* somebody goes to another website in this tab: the room should know at once. Coming back opens the line again */
+  addEventListener('pagehide', () => { if(!over && ws) ws.close(); });
   function stop(){ over = true; clearInterval(beat); clearTimeout(wait); note(false); document.removeEventListener('visibilitychange', seen); if(ws){ const w = ws; ws = null; w.close(); } }
   /* back from another app: ask for the present state at once */
   function seen(){ if(document.hidden || over) return; if(ws && ws.readyState === 1){ heard = Date.now() - 30000; ws.send('ping'); ws.send(JSON.stringify(hello())); } else if(!ws || ws.readyState > 1){ tries = 0; open(); } }
@@ -2854,7 +2873,7 @@ function askBox(title, text, yes, fn){
 
 /* ---------- log in, open a room ---------- */
 function login(err){
-  screen = 'login'; barButtons();
+  closeLook(); screen = 'login'; barButtons();
   $('app').innerHTML = '<form class="card mid" id="lf"><h1>Host a <span class="ylw">game</span></h1><p>This page is for the host. Students join at ' + esc(joinURL().replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</p><label class="lbl" for="pw">Host password</label><input type="password" id="pw" autocomplete="current-password">' + (err ? '<div class="err" role="alert">' + esc(ERR[err] || err) + '</div>' : '') + '<button class="btn main big">Log in</button></form>';
   $('pw').focus();
   $('lf').onsubmit = async e => {
@@ -2865,7 +2884,7 @@ function login(err){
   };
 }
 function home(err){
-  screen = 'home'; V = null; race = null; choosing = false; document.body.classList.remove('racing'); barButtons();
+  closeLook(); screen = 'home'; V = null; race = null; choosing = false; document.body.classList.remove('racing'); barButtons();
   $('app').innerHTML = '<div class="card mid"><h1>Ready to <span class="ylw">play?</span></h1><p>Open a room and the students can join it with a code. When you close the room, all names and points are deleted.</p>' + (err ? '<div class="err" role="alert">' + esc(ERR[err] || err) + '</div>' : '') + '<button class="btn main big" id="open">Open a room</button></div>';
   $('open').onclick = async () => {
     $('open').disabled = true; const r = await api('/rooms', {});
@@ -2876,7 +2895,7 @@ function home(err){
 function connect(){
   if(line) line.stop(); stayAwake(); screen = '';
   $('app').innerHTML = '<div class="none">Opening the room…</div>';
-  line = Line(room, () => ({t:'host', pass}), v => { V = v; draw(); }, why => {
+  line = Line(room, () => ({t:'host', pass, watch:look ? look.id : ''}), v => { V = v; draw(); }, why => {
     line = null;
     if(why === 'login'){ pass = ''; lsSet('scHost.pass', null); return login('login'); }
     room = ''; lsSet('scHost.room', null); home(why === 'closed' ? '' : 'The last room was closed. You can open a new one.');
@@ -2892,6 +2911,7 @@ function barButtons(){
 
 /* ---------- what the host sees ---------- */
 function draw(){
+  drawLook();
   const g = V.game, isRace = !choosing && !!g && g.type === 'race';
   document.body.classList.toggle('racing', isRace && g.step === 'race');
   if(isRace){ barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=768590f3', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
@@ -3056,7 +3076,7 @@ function startSolo(type){
   choosing = false; let m;
   if(type === 'train'){
     lsSet('scHost.train', trainSet); const own = trainSet.topic === 'own', t = topicNow();
-    m = {title:own ? 'Sentence Train' : 'Sentence Train: ' + t.name, emoji:'🚂', pool:trainPool(), count:trainSet.count, mins:trainSet.mins, rule:own ? [] : t.rule, arrow:['adj', 'place'].includes(trainSet.topic)};
+    m = {title:own ? 'Sentence Train' : 'Sentence Train: ' + t.name, emoji:'🚂', pool:trainPool(), count:trainSet.count, mins:trainSet.mins, rule:own ? [] : t.rule, arrow:['adj', 'place', 'quest'].includes(trainSet.topic)};
   } else {
     lsSet('scHost.sort', sortSet); const L = lib.sortLevels[sortSet.level - 1], on = sortSet.picked.map(id => allCats().find(c => c.id === id)), used = [], rounds = [];
     for(let i = 0; i < sortSet.rounds; i++){ const c = on.length > 1 ? shuffle(on) : surprise(L.buckets, used); c.forEach(x => used.push(x.id)); rounds.push(c.map(x => ({name:x.name, icon:x.icon, words:x.words}))); }
@@ -3101,7 +3121,7 @@ document.addEventListener('click', e => {
 const BASKET = '<svg viewBox="0 0 60 56" aria-hidden="true"><defs><linearGradient id="bq" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe588"/><stop offset="1" stop-color="#efb91f"/></linearGradient></defs><path d="M8 14C12-4 48-4 52 14" fill="none" stroke="#14163A" stroke-opacity=".5" stroke-width="2.5"/><path d="M4 14 10 50Q11 55 16 55H44Q49 55 50 50L56 14Z" fill="url(#bq)"/><ellipse cx="30" cy="14" rx="26" ry="5.5" fill="#14163A" opacity=".7"/></svg>';
 let endsAt = null, beat = null;
 function lanes(g){
-  $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill" id="fin"></span></span><h1>' + esc(g.emoji + ' ' + g.title) + '</h1><span class="r"><span class="pill" id="left" hidden></span></span></div><section class="card lanes" id="lanes"></section><div class="dock"><span class="who" id="lead" role="status"></span><button class="btn big" id="stopb" data-a="finish">End and see the winners</button></div>';
+  $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill" id="fin"></span></span><h1>' + esc(g.emoji + ' ' + g.title) + '</h1><span class="r"><span class="pill" id="left" hidden></span></span></div><section class="card lanes" id="lanes"></section><div class="dock"><span class="who" id="lead" role="status"></span><span class="tipl">Click a name to see their screen</span><button class="btn big" id="stopb" data-a="finish">End and see the winners</button></div>';
   clearInterval(beat); beat = setInterval(countDown, 500);
 }
 function countDown(){ const l = $('left'); if(!l) return clearInterval(beat); l.hidden = endsAt === null; if(endsAt !== null) l.textContent = took(Math.max(0, endsAt - performance.now())); }
@@ -3114,9 +3134,9 @@ function lanesNow(g){
   else V.people.forEach(p => {
     const r = g.table.find(x => x.id === p.id); if(!r) return;
     let el = box.querySelector('[data-lane="' + p.id + '"]');
-    if(!el){ const no = box.querySelector('.none'); if(no) no.remove(); el = document.createElement('div'); el.className = 'lane'; el.dataset.lane = p.id; el.innerHTML = '<span class="pl"></span><span class="nm"></span><div class="track"><b></b><s>' + avatar(p.av) + (g.type === 'train' ? LOCO.replace('<svg', '<svg style="transform:scaleX(-1)"') : BASKET) + '</s></div><span class="n"></span>'; box.append(el); }
+    if(!el){ const no = box.querySelector('.none'); if(no) no.remove(); el = document.createElement('button'); el.className = 'lane'; el.dataset.lane = p.id; el.innerHTML = '<span class="pl"></span><span class="nm"></span><div class="track"><b></b><s>' + avatar(p.av) + (g.type === 'train' ? LOCO.replace('<svg', '<svg style="transform:scaleX(-1)"') : BASKET) + '</s></div><span class="n"></span>'; box.append(el); }
     const lead = r.place === 1 && r.far > 0; el.classList.toggle('lead', lead); el.classList.toggle('fin', r.end !== null); el.classList.toggle('off', !p.on && r.end === null);
-    el.querySelector('.pl').textContent = r.far ? r.place : '·'; el.querySelector('.nm').textContent = p.name; el.querySelector('s .av>span').textContent = p.av;
+    el.querySelector('.pl').textContent = r.far ? r.place : '·'; el.querySelector('.nm').textContent = p.name; el.title = 'See the screen of ' + p.name; el.querySelector('s .av>span').textContent = p.av;
     el.querySelector('.n').textContent = r.end !== null ? took(r.end) : g.type === 'train' ? r.pts + ' / ' + g.count : Math.round(r.far * 100) + '%';
     /* the front of the train reaches the flag exactly at the end */
     const x = 'calc(var(--w) + (100% - var(--w)) * ' + r.far + ')'; el.querySelector('.track s').style.left = x; el.querySelector('.track b').style.width = x;
@@ -3129,6 +3149,31 @@ function lanesNow(g){
   $('stopb').classList.toggle('main', n > 0 && !left.length);
 }
 addEventListener('resize', () => { if($('lanes') && V && isSolo(V.game)) lanesNow(V.game); });
+/* ---------- a look at one student's screen: the student page itself, fed by the room, only to watch ---------- */
+let look = null;
+const lookable = g => !choosing && isSolo(g) && g.step === 'play';
+function openLook(id){
+  if(!lookable(V.game)) return;
+  if(!look){
+    const el = document.createElement('div'); el.id = 'look'; look = {id, el, api:null};
+    el.innerHTML = '<div class="lk" role="dialog" aria-modal="true" aria-label="Screen of a student" tabindex="-1"><div class="lkt"><button class="btn sm" data-look="-1" aria-label="The student before">‹</button><span class="pill" id="lkn"></span><button class="btn sm" data-look="1" aria-label="The next student">›</button><button class="btn sm" data-look="x" aria-label="Close">✕</button></div><div class="ph"><iframe title="Screen of a student" tabindex="-1"></iframe></div></div>';
+    const f = el.querySelector('iframe'), my = look; f.onload = () => { my.api = f.contentWindow.Look; if(look === my) drawLook(); }; f.src = '../?look';
+    el.addEventListener('click', e => { if(e.target === el) closeLook(); });
+    document.body.append(el); sizeLook(); el.firstElementChild.focus({preventScroll:true});
+  }
+  look.id = id; send({t:'watch', id}); drawLook();
+}
+function closeLook(){ if(!look) return; look.el.remove(); look = null; send({t:'watch', id:''}); }
+function nextLook(n){ const l = V.people, i = l.findIndex(p => p.id === look.id); if(l.length > 1) openLook(l[(i + n + l.length) % l.length].id); }
+function drawLook(){
+  if(!look) return;
+  const p = V && V.people.find(x => x.id === look.id); if(!p || !lookable(V.game)) return closeLook();
+  $('lkn').innerHTML = avatar(p.av) + '<b>' + esc(p.name) + '</b>' + (p.on ? '' : '<small>is away</small>'); look.el.classList.toggle('one', V.people.length < 2);
+  const s = V.look, right = !!s && s.id === p.id; look.el.classList.toggle('load', !right && look.shown !== p.id);
+  if(right && look.api){ look.shown = p.id; look.api({code:V.code, me:p.id, people:V.people, game:s.game}); }
+}
+function sizeLook(){ if(!look) return; const k = Math.min(1.2, (innerHeight - 96) / 780, (innerWidth - 40) / 390); look.el.style.setProperty('--k', k); }
+addEventListener('resize', sizeLook);
 function soloFin(g){
   const t = soloTable(g).table, some = t.some(r => r.pts);
   $('app').innerHTML = '<div class="fin"><section class="card a"><h1>' + (some ? 'And the <span class="ylw">winners</span> are' : 'The game is over') + '</h1>' + podium({table:t}, V.people) + '</section><section class="card b">' +
@@ -3583,6 +3628,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || $('ask').contains(b)) return;
   const d = b.dataset, i = +d.i;
   if(b.id === 'fs'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); return; }
+  if(d.lane) return openLook(d.lane);
+  if(d.look){ d.look === 'x' ? closeLook() : nextLook(+d.look); return; }
   if(d.kid){ const p = V.people.find(x => x.id === d.kid); if(p) askBox('Remove ' + p.name + '?', 'This player will leave the room and cannot come back to it.', 'Remove', () => send({t:'remove', id:p.id})); return; }
   if(d.lv){ level = d.lv; options(); list(); $('tl').scrollTop = 0; return; }
   if(d.cn !== undefined){ set.count = +d.cn; options(); return; }
@@ -3609,6 +3656,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if(!$('ask').hidden){ if(e.key === 'Escape') $('ask').hidden = true; return; }
+  if(look){ const n = {Escape:0, ArrowLeft:-1, ArrowRight:1}[e.key]; if(n !== undefined){ e.preventDefault(); n ? nextLook(n) : closeLook(); } return; }
   if(e.repeat || e.target.closest('input,button') || !V || !V.game || choosing) return;
   if([' ', 'Enter', 'ArrowRight'].includes(e.key)){ const b = document.querySelector('.dock [data-i]'); if(b){ e.preventDefault(); b.click(); } }
 });
