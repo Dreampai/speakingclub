@@ -345,6 +345,11 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .ph{height:calc(780px*var(--k));border-radius:28px;overflow:hidden;background:#F8F4EE;box-shadow:0 0 0 7px #fff,0 40px 80px -20px rgba(20,22,58,.6)}
 .ph iframe{display:block;width:390px;height:780px;border:0;transform:scale(var(--k));transform-origin:0 0;pointer-events:none;transition:opacity .15s}
 #look.load .ph iframe{opacity:0}
+/* Monster Brawl */
+.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.32em;background:radial-gradient(circle at 35% 30%,#fff0b3,#fbcf45 45%,#d99e12);box-shadow:inset 0 0 0 .08em rgba(150,100,0,.35)}
+.earn{flex:1;min-height:0;overflow:auto;padding:24px;display:grid;gap:10px;align-content:start;font-size:clamp(17px,1.6vw,25px);grid-template-columns:minmax(0,1fr)}
+.earn.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));font-size:clamp(15px,1.2vw,19px)}
+.earn small{color:var(--muted);font-weight:700}
 /* Hangman, Memory and Story Dice */
 .turn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 16px;border-radius:18px;background:var(--satin-white);border:1px solid var(--line);box-shadow:var(--soften);font-weight:700;line-height:1.25;text-align:center}
 .turn b{font-weight:800}.turn .av{font-size:19px}.turn small{display:block;color:var(--muted);font-size:13px;text-align:left}
@@ -2762,7 +2767,8 @@ const ssSet = (k, v) => { try{ v === null ? sessionStorage.removeItem(k) : sessi
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
-const points = (g, n, r) => r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
+const coins = n => '<i class="coin"></i>' + num(n);
+const points = (g, n, r) => g.coins ? num(n) + ' coins' : r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
 function Line(code, hello, onState, onBye, onData){
@@ -2837,21 +2843,24 @@ function podium(g, people){
 }
 function rowHTML(g, r, people, me){
   const p = people.find(x => x.id === r.id) || {name:'', av:''};
-  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
+  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (g.coins ? coins(r.pts) : r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
 }
 /* the screen of a phone stays on during the game */
 let wake = null;
 async function stayAwake(){ try{ if(!wake || wake.released) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && wake) stayAwake(); });
 
-/* Marble Race lives in a page of its own (race.js) and is shown inside this one */
-function raceFrame(src, role, send, raw){
+/* Marble Race and Monster Brawl live in pages of their own (race.js, brawl/) and are shown inside this one */
+function raceFrame(src, role, send, raw, title = 'Marble Race'){
   const f = document.createElement('iframe'); let api = null, last = null;
-  f.className = 'race'; f.title = 'Marble Race'; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
+  f.className = 'race'; f.title = title; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
   f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
   $('app').replaceChildren(f);
-  return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
 }
+
+/* Monster Brawl: after the questions everything happens in 3D, in its own page */
+const inBrawl = g => !!g && g.type === 'brawl' && ['shop', 'fight', 'end'].includes(g.step);
 
 /* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
 const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -2915,23 +2924,24 @@ const send = m => line && line.send(m);
 function barButtons(){
   const g = V && V.game;
   $('barR').innerHTML = !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
-    (g && g.type === 'race' ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) ? '' : '<button class="btn sm" data-a="finish">End quiz</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
+    (g && (g.type === 'race' || inBrawl(g)) ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) || g.type === 'brawl' && g.step === 'own' ? '' : '<button class="btn sm" data-a="finish">' + (g.type === 'brawl' ? 'Go to the shop' : 'End quiz') + '</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
 }
 
 /* ---------- what the host sees ---------- */
 function draw(){
   drawLook();
-  const g = V.game, isRace = !choosing && !!g && g.type === 'race';
-  document.body.classList.toggle('racing', isRace && g.step === 'race');
-  if(isRace){ lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('../race/?v=7bba9467', 'host', send, b => line ? line.raw(b) : false); } race.state(V); return; }
-  race = null;
-  const k = choosing ? 'pick' + choosing : !g ? 'lobby' : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
+  let g = V.game; const B = inBrawl(g), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
+  document.body.classList.toggle('racing', isRace && (g.step === 'race' || g.step === 'fight'));
+  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=aa54b333' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
+  race = null; if(g && g.quiz) g = g.quiz; const own = !!g && g.type === 'brawl';
+  const k = choosing ? 'pick' + choosing : !g ? 'lobby' : own ? 'own' + g.id : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
-  if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? {quiz:pickScreen, hangman:pickScreen, memory:pickScreen, dice:dicePick, train:trainPick, sort:sortPick}[choosing] : !g ? lobby : isTurn(g) ? turnScreen : isSolo(g) ? g.step === 'end' ? soloFin : lanes : g.step === 'end' ? end : question)(g); }
+  if(k !== screen){ screen = k; cancelAnimationFrame(tick); $('app').scrollTop = 0; (choosing ? {quiz:pickScreen, hangman:pickScreen, memory:pickScreen, brawl:pickScreen, dice:dicePick, train:trainPick, sort:sortPick}[choosing] : !g ? lobby : own ? ownBoard : isTurn(g) ? turnScreen : isSolo(g) ? g.step === 'end' ? soloFin : lanes : g.step === 'end' ? end : question)(g); }
   if(choosing === 'dice') diceSum();
-  if(!choosing) (!g ? crowd : isTurn(g) ? turnNow : g.step === 'end' ? () => {} : isSolo(g) ? lanesNow : dock)(g);
+  if(!choosing) (!g ? crowd : own ? ownRows : isTurn(g) ? turnNow : g.step === 'end' ? () => {} : isSolo(g) ? lanesNow : dock)(g);
 }
-const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race'],
+const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['brawl', '🦖', 'Monster Brawl', 'Answer, buy body parts, build a creature, fight'],
+  ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race'],
   ['train', '🚂', 'Sentence Train', 'Everybody builds their own sentences'], ['sort', '🧺', 'Word Sort', 'Everybody puts words into the right buckets'],
   ['hangman', '🔤', 'Hangman', 'One letter each, before the mandala is full'], ['memory', '🃏', 'Memory', 'Take turns and find the pairs'], ['dice', '🎲', 'Story Dice', 'Everybody rolls a die and adds to the story']];
 function lobby(){
@@ -2949,8 +2959,8 @@ function question(g){
   $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill">' + (g.i + 1) + ' / ' + g.n + '</span></span><h1>' + esc((g.emoji ? g.emoji + ' ' : '') + (g.q.from || g.title)) + '</h1><span class="r"><span class="pill" id="secs" hidden></span></span></div>' +
     '<div class="stage' + (show ? ' with' : '') + '"><section class="card q" id="qc"><div class="scene"><div class="em">' + esc(g.q.emoji || '💬') + '</div><div class="q-text">' + esc(g.q.text) + '</div></div><div class="timer" id="timer"><i></i></div>' +
     (n ? '<div class="options' + (n === 2 ? ' two' : '') + '" id="ops">' + g.q.options.map((o, i) => '<div class="opt' + (show ? i === g.right ? ' right' : ' dim' : '') + '"><span class="tx">' + esc(o) + '</span>' + (show ? '<span class="votes" title="How many chose this">' + g.votes[i] + '</span>' : '') + '</div>').join('') + '</div>' : '<div class="say">Say your answer out loud!</div>') + '</section>' +
-    (show ? '<aside class="card board"><h2>Who is leading</h2><div class="rows">' + (g.table.length ? g.table.slice(0, 8).map(r => rowHTML(g, r, V.people)).join('') : '<p style="color:var(--muted);padding:0 6px">No players yet.</p>') + '</div></aside>' : '') + '</div>' +
-    '<div class="dock"><div class="who" id="who"></div><button class="btn big ' + (g.step === 'ask' ? '' : 'main') + '" data-a="' + (g.step === 'read' ? 'options' : g.step === 'ask' ? 'show' : 'next') + '" data-i="' + g.i + '">' + (g.step === 'read' ? 'Show the choices' : g.step === 'ask' ? 'Show the answer' : g.i + 1 < g.n ? 'Next question' : 'See the winners') + '</button></div>';
+    (show ? '<aside class="card board"><h2>' + (g.coins ? 'Most coins' : 'Who is leading') + '</h2><div class="rows">' + (g.table.length ? g.table.slice(0, 8).map(r => rowHTML(g, r, V.people)).join('') : '<p style="color:var(--muted);padding:0 6px">No players yet.</p>') + '</div></aside>' : '') + '</div>' +
+    '<div class="dock"><div class="who" id="who"></div><button class="btn big ' + (g.step === 'ask' ? '' : 'main') + '" data-a="' + (g.step === 'read' ? 'options' : g.step === 'ask' ? 'show' : 'next') + '" data-i="' + g.i + '">' + (g.step === 'read' ? 'Show the choices' : g.step === 'ask' ? 'Show the answer' : g.i + 1 < g.n ? 'Next question' : g.coins ? 'Open the shop' : 'See the winners') + '</button></div>';
   runTimer(g); size();
 }
 function size(){ const o = $('ops'); if(o) fit(o, () => [...o.querySelectorAll('.opt')], Math.max(19, Math.min(44, innerHeight * .042)), 13); }
@@ -2978,12 +2988,13 @@ function pickScreen(){
   $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">' + TNAME[choosing] + '</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
     '<section class="card r">' + (choosing !== 'quiz' ? '<div id="opt"></div>' : '<span class="lbl">How many questions?</span><div class="chips" id="cn"></div><span class="lbl">Time for each question</span><div class="chips" id="tm"></div>' +
     '<span class="lbl">Rules</span><button class="tog" data-g="fast" style="margin-top:0"><span class="sw"></span><span><b>Faster is better</b><small>A quick right answer gives up to 1000 points, a slow one 500.</small></span></button><button class="tog" data-g="say"><span class="sw"></span><span><b>Say it first</b><small>Students answer out loud before you show the choices.</small></span></button>') +
-    '<div class="sum" id="sum"></div><div class="go"><button class="btn big" data-a="back">Back</button><button class="btn main big" data-a="' + (choosing === 'quiz' ? 'start' : 'startturn') + '" id="go">Start</button></div></section></div>';
+    '<div class="sum" id="sum"></div><div class="go"><button class="btn big" data-a="back">Back</button><button class="btn main big" data-a="' + (choosing === 'quiz' ? 'start' : choosing === 'brawl' ? 'startbrawl' : 'startturn') + '" id="go">Start</button></div></section></div>';
   $('find').value = query; $('find').oninput = e => { query = e.target.value; list(); };
   options(); list();
 }
 function options(){
   $('lv').innerHTML = [['all', 'All']].concat(LEVELS.map(l => [l, l])).map(([v, l]) => '<button class="chip' + (level === v ? ' on' : '') + '" data-lv="' + v + '">' + l + '</button>').join('');
+  if(choosing === 'brawl') return brawlOptions();
   if(choosing !== 'quiz') return turnOptions();
   $('cn').innerHTML = [5, 10, 12, 20, 0].map(v => '<button class="chip' + (set.count === v ? ' on' : '') + '" data-cn="' + v + '">' + (v || 'All') + '</button>').join('');
   $('tm').innerHTML = [10, 15, 20, 30, 45, 0].map(v => '<button class="chip' + (set.time === v ? ' on' : '') + '" data-tm="' + v + '">' + (v ? v + ' s' : 'No limit') + '</button>').join('');
@@ -2998,8 +3009,8 @@ function list(){
 }
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* shared out evenly between the topics, like the mixed quiz in Pick a Topic */
-function build(ids){
-  const ts = topics().filter(t => ids.includes(t.id)), src = shuffle(ts).map(t => shuffle(t.questions).map(q => Object.assign({}, q, {from:ts.length > 1 ? t.name : ''}))), out = [], all = src.reduce((n, s) => n + s.length, 0), want = Math.min(set.count || 100, all, 100);
+function build(ids, count = set.count){
+  const ts = topics().filter(t => ids.includes(t.id)), src = shuffle(ts).map(t => shuffle(t.questions).map(q => Object.assign({}, q, {from:ts.length > 1 ? t.name : ''}))), out = [], all = src.reduce((n, s) => n + s.length, 0), want = Math.min(count || 100, all, 100);
   while(out.length < want) src.forEach(s => { if(s.length && out.length < want) out.push(s.pop()); });
   return shuffle(out).map(q => {
     const right = q.options[q.correct], two = q.options.length === 2;
@@ -3558,7 +3569,7 @@ function startTurn(type){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || $('ask').contains(b)) return; const d = b.dataset, g = V && V.game;
-  if(d.y){ const [k, key, v] = d.y.split(':'); tset[k][key] = v === 'flip' ? !tset[k][key] : +v; k === 'dice' ? diceDraw() : turnOptions(); }
+  if(d.y){ const [k, key, v] = d.y.split(':'); tset[k][key] = v === 'flip' ? !tset[k][key] : isNaN(v) ? v : +v; k === 'dice' ? diceDraw() : k === 'brawl' ? brawlOptions() : turnOptions(); }
   else if(d.a === 'startturn') startTurn(choosing);
   else if(d.a === 'editwords' || d.a === 'ownwords' && !ownWords.length) writeWords();
   else if(d.a === 'ownwords'){ tset.hangman.own = true; picked.clear(); list(); turnOptions(); }
@@ -3637,6 +3648,32 @@ function diceFin(g){
 }
 addEventListener('resize', () => { if(!V || !isTurn(V.game) || choosing) return; if($('hw')) hangSize(); if($('mb')) memSize($('mb')); });
 
+/* ---------- Monster Brawl: choosing, own questions on the big screen. The arena is in the page brawl/ (see brawl/stage.js) ---------- */
+tset.brawl = Object.assign({mode:'all', count:10, time:20, mins:5}, lsGet('scHost.brawl', {}));
+TNAME.brawl = 'Monster Brawl: choose a topic, or mix several';
+const brawlOn = () => V.game && V.game.type === 'brawl';
+function brawlOptions(){
+  const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), n = Math.min(s.mode === 'own' ? 100 : s.count, all);
+  $('opt').innerHTML = '<span class="lbl">Questions</span>' + tchip('brawl', 'mode', [['all', 'Same for everybody'], ['own', 'Own speed']]) +
+    (s.mode === 'own' ? '<span class="lbl">Time to earn coins</span>' + tchip('brawl', 'mins', [2, 3, 5, 8, 10].map(x => [x, x + ' min'])) : '<span class="lbl">How many questions?</span>' + tchip('brawl', 'count', [5, 10, 12, 20].map(x => [x, x])) + '<span class="lbl">Time for each question</span>' + tchip('brawl', 'time', secs([10, 15, 20, 30, 45, 0])));
+  $('sum').innerHTML = (!ts.length ? 'Tap a topic to choose it.' : '<b>' + (ts.length === 1 ? esc(ts[0].name) : plural(ts.length, 'topic') + ' mixed') + '</b><br>' + (s.mode === 'own' ? plural(n, 'question') + ', again and again for ' + plural(s.mins, 'minute') : plural(n, 'question')) + '. <button class="link" data-a="clear">Clear</button>') +
+    '<br>' + (brawlOn() ? 'Everybody keeps their creature and coins.' : 'Right answers give coins for body parts.');
+  $('go').disabled = !n;
+}
+function startBrawl(){
+  const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && t.questions.length); if(!ts.length) return; lsSet('scHost.brawl', s);
+  const on = brawlOn(); choosing = false;
+  if(!send({t:on ? 'more' : 'start', game:'brawl', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, mode:s.mode, mins:s.mins, time:s.time, questions:build(ts.map(t => t.id), s.mode === 'own' ? 100 : s.count)})) draw();
+}
+function ownBoard(g){
+  $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill">' + esc((g.emoji ? g.emoji + ' ' : '') + g.title) + '</span></span><h1>Earn your coins!</h1><span class="r"><span class="pill" id="left"></span></span></div><section class="card earn" id="earn"></section><div class="dock"><span class="who"></span><button class="btn big" data-a="finish">Stop and open the shop</button></div>';
+  clearInterval(beat); beat = setInterval(countDown, 500);
+}
+function ownRows(g){
+  endsAt = performance.now() + g.left; countDown(); const l = g.table; $('earn').classList.toggle('many', l.length > 8);
+  $('earn').innerHTML = l.length ? l.map(r => { const p = V.people.find(x => x.id === r.id); return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (p.on ? '' : ' off') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.streak > 2 ? '<span class="gain">' + r.streak + ' in a row</span>' : '') + '<small>' + r.ok + ' of ' + r.of + '</small><span class="pt">' + coins(r.pts) + '</span></div>'; }).join('') : '<div class="none">Names appear here when students join.</div>';
+}
+
 /* the same game again, also after this page was opened anew */
 async function again(type){ if(!lib){ const r = await api('/library'); if(r.error) return choose(type); lib = r; } isTurn({type}) ? startTurn(type) : startSolo(type); }
 
@@ -3658,16 +3695,17 @@ document.addEventListener('click', e => {
     case 'copy': navigator.clipboard.writeText(joinURL() + '#' + V.code).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy the link'; }, 1500); }).catch(() => {}); break;
     case 'lock': send({t:'lock', on:!V.locked}); break;
     case 'choose': choose(); break;
-    case 'train': case 'sort': case 'hangman': case 'memory': case 'dice': choose(d.a); break;
+    case 'train': case 'sort': case 'hangman': case 'memory': case 'dice': case 'brawl': choose(d.a); break;
     case 'back': choosing = false; draw(); break;
     case 'clear': picked.clear(); list(); options(); break;
     case 'import': $('file').click(); break;
     case 'start': start([...picked]); break;
+    case 'startbrawl': startBrawl(); break;
     case 'again': V.game && (isSolo(V.game) || isTurn(V.game)) ? again(V.game.type) : start(last); break;
     case 'race': send(Object.assign({t:'start', game:'race'}, lsGet('scHost.race', {}))); break;
     case 'lobby': case 'leave': send({t:'lobby'}); break;
     case 'options': case 'show': case 'next': send({t:d.a, i}); break;
-    case 'finish': isSolo(V.game) || isTurn(V.game) ? askBox('End this game?', V.game.type === 'dice' ? 'The story so far will be shown.' : 'The result so far will be shown.', 'End game', () => send({t:'finish'})) : askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
+    case 'finish': V.game.type === 'brawl' ? askBox('Stop the questions?', 'The shop opens now. Everybody keeps the coins they have.', 'Open the shop', () => send({t:'finish'})) : isSolo(V.game) || isTurn(V.game) ? askBox('End this game?', V.game.type === 'dice' ? 'The story so far will be shown.' : 'The result so far will be shown.', 'End game', () => send({t:'finish'})) : askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
     case 'close': askBox('Close the room?', 'Everybody leaves, and all names and points are deleted.', 'Close room', () => send({t:'close'})); break;
   }
 });

@@ -300,6 +300,11 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .ph{height:calc(780px*var(--k));border-radius:28px;overflow:hidden;background:#F8F4EE;box-shadow:0 0 0 7px #fff,0 40px 80px -20px rgba(20,22,58,.6)}
 .ph iframe{display:block;width:390px;height:780px;border:0;transform:scale(var(--k));transform-origin:0 0;pointer-events:none;transition:opacity .15s}
 #look.load .ph iframe{opacity:0}
+/* Monster Brawl */
+.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.32em;background:radial-gradient(circle at 35% 30%,#fff0b3,#fbcf45 45%,#d99e12);box-shadow:inset 0 0 0 .08em rgba(150,100,0,.35)}
+.earn{flex:1;min-height:0;overflow:auto;padding:24px;display:grid;gap:10px;align-content:start;font-size:clamp(17px,1.6vw,25px);grid-template-columns:minmax(0,1fr)}
+.earn.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));font-size:clamp(15px,1.2vw,19px)}
+.earn small{color:var(--muted);font-weight:700}
 /* Hangman, Memory and Story Dice */
 .turn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 16px;border-radius:18px;background:var(--satin-white);border:1px solid var(--line);box-shadow:var(--soften);font-weight:700;line-height:1.25;text-align:center}
 .turn b{font-weight:800}.turn .av{font-size:19px}.turn small{display:block;color:var(--muted);font-size:13px;text-align:left}
@@ -417,7 +422,8 @@ const ssSet = (k, v) => { try{ v === null ? sessionStorage.removeItem(k) : sessi
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERVER = local ? 'http://localhost:8787' : 'https://speaking-club-rooms.speaking-club-rooms.workers.dev';
 const avatar = av => '<span class="av"><span>' + esc(av) + '</span></span>';
-const points = (g, n, r) => r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
+const coins = n => '<i class="coin"></i>' + num(n);
+const points = (g, n, r) => g.coins ? num(n) + ' coins' : r && r.txt ? r.txt : g.fast ? num(n) + ' points' : n + ' correct';
 
 /* ---------- the line to the room: comes back by itself when the internet drops ---------- */
 function Line(code, hello, onState, onBye, onData){
@@ -492,21 +498,24 @@ function podium(g, people){
 }
 function rowHTML(g, r, people, me){
   const p = people.find(x => x.id === r.id) || {name:'', av:''};
-  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
+  return '<div class="row' + (r.place === 1 && r.pts ? ' first' : '') + (r.id === me ? ' me' : '') + '"><span class="pl">' + r.place + '</span>' + avatar(p.av) + '<span class="nm">' + esc(p.name) + '</span>' + (r.gain ? '<span class="gain">+' + num(r.gain) + '</span>' : '') + '<span class="pt">' + (g.coins ? coins(r.pts) : r.txt || (g.fast ? num(r.pts) : r.pts)) + '</span></div>';
 }
 /* the screen of a phone stays on during the game */
 let wake = null;
 async function stayAwake(){ try{ if(!wake || wake.released) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && wake) stayAwake(); });
 
-/* Marble Race lives in a page of its own (race.js) and is shown inside this one */
-function raceFrame(src, role, send, raw){
+/* Marble Race and Monster Brawl live in pages of their own (race.js, brawl/) and are shown inside this one */
+function raceFrame(src, role, send, raw, title = 'Marble Race'){
   const f = document.createElement('iframe'); let api = null, last = null;
-  f.className = 'race'; f.title = 'Marble Race'; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
+  f.className = 'race'; f.title = title; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
   f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
   $('app').replaceChildren(f);
-  return {state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
 }
+
+/* Monster Brawl: after the questions everything happens in 3D, in its own page */
+const inBrawl = g => !!g && g.type === 'brawl' && ['shop', 'fight', 'end'].includes(g.step);
 
 /* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
 const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -541,7 +550,7 @@ const complain = (t, el) => { $('jerr').textContent = t; $('jerr').hidden = fals
 let asked = 0;
 function codeScreen(err, c){
   if(U) stopSolo(); leaveTurns();
-  screen = 'code'; asked++; cancelAnimationFrame(tick);
+  stopOwn(); screen = 'code'; asked++; cancelAnimationFrame(tick);
   $('app').innerHTML = LOGO + '<form class="card join one" id="cf" novalidate><h1>Enter the <span class="ylw">code</span></h1>' + errBox(err) +
     '<div class="f"><input id="code" aria-label="Room code" inputmode="numeric" enterkeyhint="go" autocomplete="off" maxlength="5" placeholder="Room code" value="' + (c || '') + '"></div>' +
     '<button class="btn main big">Next</button><p class="tip">Your host will show you the code.</p></form>';
@@ -570,7 +579,7 @@ function joinScreen(){ const c = code || linkCode(); codeScreen('', c); if(c) ch
 $('app').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.av){ me.av = b.dataset.av; document.querySelectorAll('[data-av]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
-  else if(b.dataset.o !== undefined) answer(+b.dataset.o);
+  else if(b.dataset.o !== undefined) O ? ownAnswer(+b.dataset.o) : answer(+b.dataset.o);
   else if(b.id === 'change'){ line.stop(); line = null; nameScreen(code); }
   else if(b.id === 'other'){ code = ''; history.replaceState(null, '', location.pathname); codeScreen(); }
 });
@@ -593,7 +602,7 @@ function enter(c){
 }
 function message(why){
   if(U) stopSolo(); leaveTurns();
-  screen = 'bye'; cancelAnimationFrame(tick); if(why !== 'elsewhere'){ code = ''; history.replaceState(null, '', location.pathname); }
+  stopOwn(); screen = 'bye'; cancelAnimationFrame(tick); if(why !== 'elsewhere'){ code = ''; history.replaceState(null, '', location.pathname); }
   $('app').innerHTML = LOGO + '<div class="card wait"><h1>' + (why === 'closed' ? 'See you next time!' : 'You have left the room') + '</h1><p>' + WHY[why] + '</p><div style="margin-top:22px"><button class="btn" id="again">' + (why === 'elsewhere' ? 'Play here' : 'Join a game') + '</button></div></div>';
   $('again').onclick = () => why === 'elsewhere' ? enter(code) : joinScreen();
 }
@@ -603,22 +612,24 @@ let V = null, sent = '', sentC = -1, race = null;
 const thisQ = g => g.id + ':' + g.i;
 /* after a break in the line: what was tapped last may never have arrived, so it can be tapped again. The room counts everything only once */
 function mayBeLost(){
-  sent = ''; if(T) T.sent = -1; if(U) U.busy = false;
+  sent = ''; if(O && O.sent && !O.show){ O.sent = false; document.querySelectorAll('.opt').forEach(b => { b.disabled = false; b.classList.remove('picked', 'dim'); }); } if(T) T.sent = -1; if(U) U.busy = false;
   document.querySelectorAll('#check,[data-d]').forEach(b => { b.disabled = false; });
 }
 function answer(c){
-  const g = V.game; if(!g || g.step !== 'ask' || g.mine || sent === thisQ(g)) return;
+  const g = V.game && V.game.quiz || V.game; if(!g || g.step !== 'ask' || g.mine || sent === thisQ(g)) return;
   if(line.send({t:'answer', i:g.i, c})){ sent = thisQ(g); sentC = c; g.mine = {c}; patch(g); }
 }
 function state(v){
-  V = v; const g = v.game, k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
+  V = v; let g = v.game; const own = g && g.type === 'brawl' && g.step === 'own'; if(!own) stopOwn(); if(g && g.quiz) g = g.quiz;   // the questions of Monster Brawl look like a quiz
+  const k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && g.type === 'race'){ if(U) stopSolo(); leaveTurns(); if(!race || !race.here()){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame('race/?v=7bba9467', 'player', m => line && line.send(m)); } race.state(v); return; }
+  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=aa54b333' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
   race = null;
   if(isTurn(g)){ if(U) stopSolo(); return turns(v, mine); }
   leaveTurns();
   if(g && (g.type === 'train' || g.type === 'sort')) return solo(v, mine);
   if(U) stopSolo();
+  if(own) return ownNow(g, mine);
   if(g && g.step === 'ask' && !g.mine && sent === thisQ(g)) g.mine = {c:sentC};   // somebody else was quicker, ours is still on its way
   if(!g){
     screen = k;
@@ -1336,6 +1347,35 @@ function diceNow(g, v){
 }
 function diceEnd(g){
   $('app').innerHTML = LOGO + '<section class="card end"><h1>The <span class="ylw">end!</span></h1><p class="mine">' + esc(g.close) + '</p><div class="tale">' + storyHTML(g.story) + '</div><p class="foot">Stay here. The next game will open by itself.</p></section>';
+}
+
+/* ---------- Monster Brawl on the student's device ----------
+   The shared questions use the quiz screens; own questions are here. The shop and the fight are in the page brawl/ (see brawl/stage.js). */
+let O = null;   // own questions: {id: this round, k: the question on the screen, until: when the next one may come}
+function stopOwn(){ if(O){ clearInterval(O.clock); clearTimeout(O.wait); O = null; } }
+function ownNow(g, mine){
+  if(!O || O.id !== g.id){ stopOwn(); O = {id:g.id, k:-1}; screen = 'own'; O.clock = setInterval(() => { const c = $('clock'); if(c && O) c.textContent = took(Math.max(0, O.end - performance.now())); }, 300); }
+  O.end = performance.now() + g.left; O.g = g; O.mine = mine; O.sent = false;
+  if($('coins')) $('coins').innerHTML = coins(g.mine.got);
+  if(g.k === O.k) return;
+  clearTimeout(O.wait);
+  if(O.k >= 0 && g.last && g.k === O.k + 1 && document.querySelector('.opt')) ownSeen(g); else if(g.wait > 0 && O.k < 0) O.wait = setTimeout(ownAsk, g.wait); else ownAsk();
+}
+function ownSeen(g){   // right or wrong, for a moment
+  const l = g.last; O.k = g.k; O.show = true;
+  document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; b.classList.remove('picked'); b.classList.toggle('right', i === l.right); b.classList.toggle('wrong', i === l.c && l.c !== l.right); b.classList.toggle('dim', i !== l.right && i !== l.c); });
+  $('note').innerHTML = l.c === l.right ? '<span class="ylw pop">+' + l.coins + '</span> ' + (g.mine.streak > 2 ? g.mine.streak + ' right in a row!' : 'Correct!') : 'This is the right answer. You will see this question again.';
+  O.wait = setTimeout(ownAsk, g.wait);
+}
+function ownAsk(){
+  const g = O.g, mine = O.mine; O.k = g.k; O.show = false; document.documentElement.classList.remove('mouse');
+  $('app').innerHTML = '<div class="top"><span class="pill me">' + avatar(mine.av) + '<b>' + esc(mine.name) + '</b></span><span class="sp"></span><span class="pill" id="coins">' + coins(g.mine.got) + '</span><span class="pill" id="clock">' + took(Math.max(0, O.end - performance.now())) + '</span></div>' +
+    '<section class="card q"><div class="scene"><div class="em">' + esc(g.q.emoji || '💬') + '</div><div class="q-text">' + esc(g.q.text) + '</div></div><div class="options' + (g.q.options.length === 2 ? ' two' : '') + '">' + g.q.options.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="tx">' + esc(o) + '</span></button>').join('') + '</div></section><div class="note" id="note" role="status"></div>';
+  scrollTo(0, 0);
+}
+function ownAnswer(c){
+  if(!O || O.show || O.sent) return; if(!line.send({t:'answer', k:O.k, c})) return; O.sent = true;
+  document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; b.classList.toggle('picked', i === c); b.classList.toggle('dim', i !== c); });
 }
 
 /* a new link opened while this page is still here */
