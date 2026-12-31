@@ -156,7 +156,7 @@ html,body{height:100%;overflow:hidden}
 /* student */
 .kid{--gap:12px}
 .kid .hd{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0}.kid .hd .sp{flex:1}
-.kid .hd .c{font-size:18px}
+.kid .hd .c{font-size:18px}.kid .hd>.pill{flex:0 1 auto;min-width:0;overflow:hidden}.kid .hd>.pill b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kid #coins,.kid #ready{flex:none}.kid .hd{position:relative;z-index:3;pointer-events:none}.kid #ready{padding:0 22px;pointer-events:auto}.kid #ready.done{background:#d9f2e0;color:#115c2d}
 .stage1{position:fixed;left:0;right:0;top:0;height:33dvh}
 .stats{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:15px 12px 2px}
 .stats div{position:relative;border-radius:15px;padding:7px 4px 8px;text-align:center;background:#f6f3fb;line-height:1.1}
@@ -172,8 +172,8 @@ html,body{height:100%;overflow:hidden}
 .items{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:6px 12px 14px;align-content:start;grid-auto-rows:max-content}
 .it{position:relative;border-radius:18px;background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),var(--soften);padding:8px 6px 9px;text-align:center;font-weight:800;font-size:13px;line-height:1.2;overflow:hidden}
 .it::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--r1),var(--r2))}
-.it img{display:block;width:100%;height:66px;object-fit:contain;margin:4px 0 5px}
-.items h2{grid-column:1/-1;font-size:14px;margin:4px 2px -2px}.it small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}.it.mine small{color:var(--navy)}.it .no{display:flex;height:66px;margin:4px 0 5px;align-items:center;justify-content:center;font-size:30px;color:var(--muted)}
+.it img{display:block;width:100%;height:66px;object-fit:contain;margin:14px 0 5px}.it>.rar{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:0 0 9px 9px;padding:1px 9px 2px;white-space:nowrap}
+.items h2{grid-column:1/-1;font-size:14px;margin:4px 2px -2px}.it small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}.it.mine small{color:var(--navy)}.it .no{display:flex;height:66px;margin:14px 0 5px;align-items:center;justify-content:center;font-size:30px;color:var(--muted)}
 .it .c{display:block;font-size:12.5px;margin-top:5px}.it.far:not(.mine) img{opacity:.45}.it.far:not(.mine) .c{color:var(--muted)}
 .it.sel{box-shadow:inset 0 0 0 2.5px #8f62de,var(--soften)}
 .it.mine{background:var(--satin-gold)}
@@ -190,7 +190,7 @@ html,body{height:100%;overflow:hidden}
 .skills .ic{font-size:44px;line-height:1}.skills .nm{font-size:17px;line-height:1.15}.skills .fill{position:absolute;inset:0;background:rgba(235,231,245,.93);transform-origin:0 0;pointer-events:none}.skills .cd{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:46px}.skills button:disabled .ic,.skills button:disabled .nm{opacity:.3}
 .skills button:not(:disabled):active{transform:scale(.96)}.skills .want{background:var(--satin-purple);color:#fff}
 .tell{font-weight:800;min-height:1.4em;margin-top:10px!important;color:var(--navy)!important}.inplay .watch h1,.inplay .watch>p{display:none}
-@media (max-width:359px){.kid .stats{gap:5px;padding:10px 8px 0}.kid .stats div{padding:5px 2px 5px}.kid .stats .k{font-size:11px}.kid .stats .k span{display:none}.kid .stats b{font-size:17px;margin-top:2px}.kid .stats em{font-size:13px;height:15px;line-height:15px}.kid .stats .b{height:5px;margin-top:2px}.kid .stage1{height:27dvh}.kid .shop{top:27dvh}.kid .buy{min-height:64px;padding:7px 10px;gap:7px}.kid .buy .t{font-size:12.5px}.kid .buy .btn{padding:0 11px;font-size:14px}.kid .tabs{padding:6px 6px 2px}}
+@media (max-width:359px){.kid .stats{gap:5px;padding:10px 8px 0}.kid .stats div{padding:5px 2px 5px}.kid .stats .k{font-size:11px}.kid .stats .k span{display:none}.kid .stats b{font-size:17px;margin-top:2px}.kid .stats em{font-size:13px;height:15px;line-height:15px}.kid .stats .b{height:5px;margin-top:2px}.kid .stage1{height:27dvh}.kid .shop{top:27dvh}.kid .buy{min-height:64px;padding:7px 10px;gap:7px}.kid .buy .t{font-size:12.5px}.kid .buy .btn{padding:0 11px;font-size:14px}.kid .tabs{padding:6px 6px 2px}.kid #ready{padding:0 14px;font-size:15px}.it>.rar{font-size:11px;padding:1px 6px 2px}}
 @media (min-width:760px),(orientation:landscape) and (max-height:560px){
  .stage1{right:52%;height:100%}.shop{left:48%;top:0;border-radius:26px 0 0 26px}.kid .hd{right:52%;position:fixed;left:0;top:0}.abs{bottom:16px}.watch{left:50%;right:24px;bottom:auto;top:50%;transform:translateY(-50%)}}
 @media (min-width:760px) and (min-height:600px){.it{font-size:15px}.it img{height:96px}.it .c{font-size:14.5px}.tabs button{font-size:15.5px}.it .no{height:96px}.it small{font-size:14px}.items h2{font-size:17px}.stats{gap:10px;padding:20px 16px 6px}.stats div{padding:11px 6px 12px}.stats .k{font-size:15.5px}.stats b{font-size:31px}.stats em{font-size:19px;height:23px;line-height:23px}.stats .b{height:10px;margin:6px 12px 0}}
@@ -247,6 +247,7 @@ function BrawlSim(run, D){
   function strike(by, f, mult, x = {}){
     if(f.stun <= 0 && rnd() < f.s.dodge){ S.ev.push({k:'miss', f, by}); return; }   // fast creatures jump out of the way
     const crit = rnd() < .13, low = by.hp < by.max * .3 ? 1.2 : 1;   // nearly beaten creatures fight harder
+    if(f.foe !== by) f.think = 0; f.by = by; f.byT = S.t;   // bitten by somebody else: look again at once
     damage(f, by, by.s.atk * mult * (.85 + rnd() * .3) * (crit ? 1.8 : 1) * low * (by.rage > 0 ? by.rageBy : 1), crit ? 'crit' : 'hit');
     if(x.stun) f.stun = Math.max(f.stun, x.stun);
     if(x.slow){ f.slow = 4; f.slowBy = x.slow; }
@@ -274,10 +275,14 @@ function BrawlSim(run, D){
     if(A.thorns){ f.thorns = A.secs; f.thornsBy = A.thorns; }
     return true;
   }
-  function think(f){   // the nearest one, but not where everybody already is
-    let best = null, bs = 1e9; const all = live();
-    for(const q of all){ if(q === f) continue; const crowd = all.filter(o => o.foe === q && o !== f).length, s = dist(f, q) + crowd * 1.6 + (q === f.foe ? -1 : 0) + rnd() * 1.5; if(s < bs){ bs = s; best = q; } }
-    f.foe = best; f.think = 1.2 + rnd(); if(rnd() < .35) f.round = -f.round;
+  /* how much room is between the bodies of two creatures */
+  const gap = (p, q) => { let m = 1e9; const l = spots(q); for(const a of spots(p)) for(const b of l) m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1]) - a[2] - b[2]); return Math.max(0, m); };
+  /* everybody attacks whoever is closest, body to body; of two that are about equally far, the one with fewer around it. Somebody who bites counts as a little closer, and so does the
+     enemy it already has, or it would turn to and fro between two that are equally far */
+  function think(f){
+    let best = null, bs = 1e9;
+    for(const q of S.f){ if(q === f || !q.alive) continue; if(dist(f, q) - 3.5 > bs) continue; const g = gap(f, q), s = g + (g > 1 ? Math.min(3, S.f.filter(o => o !== f && o.alive && o.foe === q).length) * .9 : 0) - (q === f.foe ? .5 : 0) - (q === f.by && S.t - f.byT < 1.5 ? .4 : 0) + (f.foe ? 0 : rnd() * .3); if(s < bs){ bs = s; best = q; } }
+    f.foe = best; f.think = .25 + rnd() * .15; if(rnd() < .07) f.round = -f.round;
   }
   S.step = () => {
     S.ev = []; if(S.over) return; S.t += DT;
@@ -405,28 +410,30 @@ const Creatures = (() => {
           for(const w of [-1.15, -.58, .58, 1.15]){ const f = new T.Group(), m = o.mesh.clone(); f.add(m); f.rotation.z = w; o.add(f); } } }
     }
     if(parts.tail) J.tail = add(parts.tail, 0, [0, hy * .22, -hz * .9], body);
-    const C = {root, tilt, J, mat, parts, y, top:y + hp.y + H.box.max.y, long:hz, ph:Math.random() * 6, walk:0, sw:0, hurt:0, act:0, spin:0, dead:0, joy:0, dizzy:0};
+    const C = {root, tilt, J, mat, parts, y, top:y + hp.y + H.box.max.y, long:hz, ph:Math.random() * 6, walk:0, sw:0, hurt:0, act:0, spin:0, dead:0, joy:0, dizzy:0, v:0, tp:Math.random() * 6, wp:0, fl:0, jo:0, dz:0};
     C.flash = (c, k) => { mat.emissive.set(c); mat.emissiveIntensity = k; };
     C.dispose = () => { root.parent && root.parent.remove(root); mat.dispose(); neck.material.dispose(); };
     return C;
   }
   /* dt = seconds since the last picture, v = how fast it walks */
   function move(C, dt, v = 0){
-    const J = C.J; C.ph += dt; C.walk += dt * Math.min(16, v * 3.6); const go = Math.min(1, v / 2), w = C.walk, idle = Math.sin(C.ph * 2.2);
+    const J = C.J, soft = r => 1 - Math.exp(-dt * r); C.ph += dt; C.v += (v - C.v) * soft(7); C.walk += dt * Math.min(16, C.v * 3.6); const go = Math.min(1, C.v / 2), w = C.walk, idle = Math.sin(C.ph * 2.2);
     for(const k of ['sw', 'hurt', 'act']) C[k] = Math.max(0, C[k] - dt * (k === 'act' ? 1.4 : 3.2));
     const hit = Math.sin(Math.min(1, C.sw) * Math.PI), act = Math.sin(Math.min(1, C.act) * Math.PI);
+    /* tail and wings go on from where they are, only faster or slower: never a jump when the speed changes */
+    C.jo += (Math.min(1, C.joy) - C.jo) * soft(6); C.dz += ((C.dizzy ? 1 : 0) - C.dz) * soft(9); C.fl += (Math.max(go, act, C.jo) - C.fl) * soft(6); C.tp += dt * (3 + go * 4 + C.jo * 6); C.wp += dt * (2.6 + C.fl * 8.4);
     J.legs.forEach(l => {
       const f = J.many ? w * 1.4 + l.row * 2.1 + (l.side > 0 ? 0 : 3.14) : w + (J.birds ? (l.side > 0 ? 0 : 3.14) : (l.side > 0) === (l.row === 0) ? 0 : 3.14), s = Math.sin(f) * go;
       if(J.many){ l.rotation.y = s * .28; l.position.y = l.y0 + Math.max(0, Math.cos(f)) * go * .1; } else { l.rotation.x = s * .62; l.position.y = l.y0 + Math.max(0, Math.cos(f)) * go * .07; }
     });
     const b = J.body; b.position.y = C.y + Math.abs(Math.sin(w)) * go * .07 + idle * .015; b.rotation.x = -hit * .1 + act * -.18; b.rotation.z = Math.sin(w) * go * .04; b.position.z = hit * .35;
-    J.head.rotation.x = hit * .45 - act * .5 + idle * .04; J.head.rotation.y = Math.sin(C.ph * .9) * .16 * (1 - go); J.head.rotation.z = C.dizzy ? Math.sin(C.ph * 7) * .22 : 0; J.head.scale.setScalar(1 + act * .18);
-    J.arms.forEach(a => { a.rotation.x = a.rest + Math.sin(C.ph * 2.2 + a.side) * .08 - hit * .9 * (a.side > 0 ? 1 : .6) - act * .5 - C.joy * (.9 + Math.sin(C.ph * 9) * .3); a.rotation.y = -a.side * hit * .35; });
-    J.wings.forEach(a => { a.rotation.z = a.side * (.28 + Math.sin(C.ph * (go || act || C.joy ? 11 : 2.6)) * (go || act || C.joy ? .5 : .12)); });
-    if(J.tail){ J.tail.rotation.y = Math.sin(C.ph * (3 + go * 4 + C.joy * 6)) * .35; }
+    J.head.rotation.x = hit * .45 - act * .5 + idle * .04; J.head.rotation.y = Math.sin(C.ph * .9) * .16 * (1 - go); J.head.rotation.z = Math.sin(C.ph * 7) * .22 * C.dz; J.head.scale.setScalar(1 + act * .18);
+    J.arms.forEach(a => { a.rotation.x = a.rest + Math.sin(C.ph * 2.2 + a.side) * .08 - hit * .9 * (a.side > 0 ? 1 : .6) - act * .5 - C.jo * (.9 + Math.sin(C.ph * 9) * .3); a.rotation.y = -a.side * hit * .35; });
+    J.wings.forEach(a => { a.rotation.z = a.side * (.28 + Math.sin(C.wp) * (.12 + C.fl * .38)); });
+    if(J.tail){ J.tail.rotation.y = Math.sin(C.tp) * .35; }
     if(J.train) J.train.rotation.x = 1.0 + act * .3 + idle * .03;
     C.tilt.rotation.y = C.spin > 0 ? (C.spin = Math.max(0, C.spin - dt * 1.7)) * 12.566 : 0;
-    C.tilt.position.y = C.joy ? Math.abs(Math.sin(C.ph * 5)) * .45 : 0;
+    C.tilt.position.y = Math.abs(Math.sin(C.ph * 5)) * .45 * C.jo;
     if(C.dead){ C.dead = Math.min(3, C.dead + dt); const k = Math.min(1, C.dead / .5); C.tilt.rotation.z = k * 1.5; C.tilt.position.y = k * .45; C.root.scale.setScalar(Math.max(.001, C.dead > 1.5 ? 1 - (C.dead - 1.5) / .6 : 1)); }
     if(C.hurt > 0) C.flash('#ff8a5c', C.hurt * .45); else if(C.glow) C.flash(C.glow, .22); else mat0(C);
   }
@@ -541,7 +548,7 @@ function forward(now){
   if(!fights.length || fights.every(s => s.over)) return; let dt = Math.min(5, (now - clock) / 1000); clock = now;
   if(count > 0){ const b = Math.ceil(count); count -= dt; if($('cd')) $('cd').textContent = count > 0 ? Math.ceil(count) : ''; if(count > 0 || b < 0) return; }
   for(const s of fights) for(const f of s.f) f.man = person(f.id).on;   // a student who is here uses the skills; bots and those who are away do it alone
-  for(const s of fights){ s.acc += dt * speed; let n = 0; while(s.acc > 1 / 30 && n++ < 400 && !s.over){ s.acc -= 1 / 30; s.step(); s.ev.forEach(e => happen(e, s)); if(s.over) left(); } }
+  for(const s of fights){ s.acc += dt * speed; let n = 0; while(s.acc > 1 / 30 && n++ < 400 && !s.over){ s.acc -= 1 / 30; s.f.forEach(f => { f.ox = f.x; f.oz = f.z; }); s.step(); s.ev.forEach(e => happen(e, s)); if(s.over) left(); } }
   if(fights.every(s => s.over) && !ended) ended = now;
 }
 let told = 0;
@@ -565,7 +572,8 @@ function loop(now){
   let cx = 0, cz = 0, far = 0, n = 0; const seen = [];
   list.forEach((c, id) => {
     const f = c.f; let v = 0;
-    if(f){ const k = Math.min(1, dt * 14), px = c.x, pz = c.z, s = c.s; c.x += (f.x + s.at[0] - c.x) * k; c.z += (f.z + s.at[1] - c.z) * k; v = dt ? Math.hypot(c.x - px, c.z - pz) / dt : 0; let w = f.rot - c.rot; w = Math.atan2(Math.sin(w), Math.cos(w)); c.rot += w * k; c.C.dizzy = f.stun > 0; c.C.root.position.y = f.leap ? Math.sin(Math.min(1, f.leap.t) * Math.PI) * 3.2 : 0; if(f.burn > 0 && Math.random() < dt * 9) fx.puff(c.x, 1.3, c.z, 1, f.burnFrom && f.burnFrom.ab.some(a => a.k === 'fire') ? '#ff8a3c' : '#8bbf3f', .6);
+    if(f){ const k = Math.min(1, dt * 14), px = c.x, pz = c.z, s = c.s; const h = f.ox === undefined || s.over ? 1 : Math.min(1, s.acc * 30); c.x += ((h < 1 ? f.ox + (f.x - f.ox) * h : f.x) + s.at[0] - c.x) * k; c.z += ((h < 1 ? f.oz + (f.z - f.oz) * h : f.z) + s.at[1] - c.z) * k;   // the fight has 30 steps a second, the picture more: draw in between
+      v = dt ? Math.hypot(c.x - px, c.z - pz) / dt : 0; let w = f.rot - c.rot; w = Math.atan2(Math.sin(w), Math.cos(w)); c.rot += w * k; c.C.dizzy = f.stun > 0; c.C.root.position.y = f.leap ? Math.sin(Math.min(1, f.leap.t) * Math.PI) * 3.2 : 0; if(f.burn > 0 && Math.random() < dt * 9) fx.puff(c.x, 1.3, c.z, 1, f.burnFrom && f.burnFrom.ab.some(a => a.k === 'fire') ? '#ff8a3c' : '#8bbf3f', .6);
       c.C.glow = f.shield > 0 ? '#5f8fff' : f.rage > 0 ? '#ff5a3c' : f.thorns > 0 ? '#d8b04a' : null;
       if(c.bar){ const p = f.hp / f.max; c.bar.firstChild.style.transform = 'scaleX(' + p + ')'; c.bar.lastChild.style.transform = 'scaleX(' + Math.min(1, f.shield / f.max) + ')'; c.bar.classList.toggle('low', p < .35); } if(s.over && f.alive){ c.C.joy = 1; let q = eye.a + .45 - c.face; q = Math.atan2(Math.sin(q), Math.cos(q)); c.face += q * Math.min(1, dt * 3); c.rot = c.face; } else c.face = c.rot; }
     else { if(view === 'end'){ c.C.glow = null; let q = eye.a + .45 - c.rot; q = Math.atan2(Math.sin(q), Math.cos(q)); c.rot += q * Math.min(1, dt * 3); } const k = Math.min(1, dt * 5); c.x += (c.tx - c.x) * k; c.z += (c.tz - c.z) * k; }
@@ -662,7 +670,7 @@ const trying = () => sel && M().parts[D.part[sel].slot] !== sel && G.step === 's
 function kid(){
   document.body.className = 'kid'; const p = person(S.me), k = G.step + G.n + G.id;
   if(k !== kidKey){ kidKey = k; sel = base = null; if(mineC) mineC.C.joy = 0;
-    $('ui').innerHTML = '<div class="hd"><span class="pill">' + av(p.av) + '<b>' + esc(p.name) + '</b></span><span class="sp"></span>' + (G.step === 'shop' ? '<span class="pill" id="coins"></span>' : '') + '</div>' + (G.step === 'shop' ?
+    $('ui').innerHTML = '<div class="hd"><span class="pill">' + av(p.av) + '<b>' + esc(p.name) + '</b></span><span class="sp"></span>' + (G.step === 'shop' ? '<button class="btn" id="ready" data-a="ready"></button><span class="sp"></span><span class="pill" id="coins"></span>' : '') + '</div>' + (G.step === 'shop' ?
       '<div class="stage1 hit" id="stage"><div class="abs" id="abs"></div></div><section class="card shop"><div class="stats" id="stats"></div><div class="tabs" id="tabs"></div><div class="items" id="items"></div><div class="buy" id="buy"></div></section>' :
       '<section class="card watch" id="watch"></section>'); if(G.step === 'shop') turnable(); }
   if(G.step !== 'shop'){
@@ -693,9 +701,10 @@ function cupText(b){
 function shopNow(){
   const m = M(), pics = Creatures.pictures(), was = $('items').scrollTop, moved = $('items').dataset.tab !== tab;
   $('coins').innerHTML = coin(m.coins);
+  const rd = $('ready'); rd.className = 'btn ' + (m.ready ? 'done' : 'main'); rd.setAttribute('aria-pressed', !!m.ready); rd.textContent = m.ready ? '✓ Ready' : 'Ready';   // always in the same place
   $('tabs').innerHTML = SLOTS.map(([id, n]) => '<button data-tab="' + id + '" class="' + (id === tab ? 'on' : '') + '" aria-pressed="' + (id === tab) + '">' + n + '</button>').join('');
   const start = PARTS.parts.some(p => p[1] === tab && p[3] === 'start'), mine = m.own.filter(id => D.part[id].slot === tab), shop = (m.offer[tab] || []).filter(id => !mine.includes(id));
-  const tile = id => { const p = D.part[id], own = mine.includes(id), on = m.parts[tab] === id; return '<button class="it ' + p.rar + (on ? ' mine' : '') + (sel === id ? ' sel' : '') + (!own && p.price > m.coins ? ' far' : '') + '" data-it="' + id + '">' + (pics[id] ? '<img alt="" src="' + pics[id] + '">' : '') + esc(p.name) + (p.ab ? '<small>' + abText(p.ab) + '</small>' : '') + '<span class="c">' + (on ? 'On' : own ? 'Yours' : '<i class="coin"></i>' + p.price) + '</span></button>'; };
+  const tile = id => { const p = D.part[id], own = mine.includes(id), on = m.parts[tab] === id; return '<button class="it ' + p.rar + (on ? ' mine' : '') + (sel === id ? ' sel' : '') + (!own && p.price > m.coins ? ' far' : '') + '" data-it="' + id + '"><span class="rar ' + p.rar + '">' + rar(p.rar) + '</span>' + (pics[id] ? '<img alt="" src="' + pics[id] + '">' : '') + esc(p.name) + (p.ab ? '<small>' + abText(p.ab) + '</small>' : '') + '<span class="c">' + (on ? 'On' : own ? 'Yours' : '<i class="coin"></i>' + p.price) + '</span></button>'; };
   $('items').innerHTML = (shop.length ? '<h2>In the shop</h2>' + shop.map(tile).join('') : '') + '<h2>Yours</h2>' + (start ? '' : '<button class="it start' + (m.parts[tab] ? '' : ' mine') + '" data-none="' + tab + '"><span class="no">✕</span>Nothing<span class="c">' + (m.parts[tab] ? 'Yours' : 'On') + '</span></button>') + mine.map(tile).join('');
   $('items').dataset.tab = tab; $('items').scrollTop = moved ? 0 : was;
   /* the four numbers: how they are, and what the change does to them. Green and up = better, red and down = worse */
@@ -703,10 +712,10 @@ function shopNow(){
   $('stats').innerHTML = Object.keys(ICON).map(k => { const a = w(now, k), b = w(nxt, k), n = Math.round(nxt[k]), d = n - Math.round(now[k]); return '<div class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '"><span class="k"><span aria-hidden="true">' + ICON[k][0] + '</span> ' + ICON[k][1] + '</span><b>' + n + '</b><em>' + (d ? (d > 0 ? '▲ +' : '▼ −') + Math.abs(d) : '') + '</em><span class="b"><u style="transform:scaleX(' + Math.max(a, b) + ')"></u><i style="transform:scaleX(' + Math.min(a, b) + ')"></i></span></div>'; }).join('');
   const all = [...new Set(SLOTS.map(s => m.parts[s[0]] && D.part[m.parts[s[0]]].ab).filter(Boolean))];
   $('abs').innerHTML = (all.length > 2 ? '<span class="lbl" style="margin:0">Choose two</span>' : '') + all.map(a => '<button class="chip' + (m.ab.includes(a) ? ' on' : '') + '" aria-pressed="' + m.ab.includes(a) + '" data-ab="' + a + '" title="' + esc(AB[a].text) + '">' + abText(a) + ' <small>' + AB[a].cd + ' s</small></button>').join('');
-  const p = sel && D.part[sel], own = p && m.own.includes(sel), c = p && !own ? p.price : 0, ready = '<button class="btn ' + (m.ready ? '' : 'main') + '" data-a="ready">' + (m.ready ? 'Not yet' : 'Ready') + '</button>';
-  $('buy').innerHTML = !p ? '<div class="t"><b>' + (m.ready ? 'You are ready!' : 'Tap a part to try it on') + '</b>' + (m.ready ? 'Wait for the others, or change something.' : 'Then press Ready.') + '</div>' + ready :
-    '<div class="t"><b>' + esc(p.name) + ' <span class="rar ' + p.rar + '">' + rar(p.rar) + '</span></b>' + (p.ab ? abText(p.ab) + ' (cooldown ' + AB[p.ab].cd + ' s): ' + esc(AB[p.ab].text) : ['hp', 'atk', 'def', 'spd'].filter(k => p[k]).map(k => ICON[k][1] + ' +' + p[k]).join(', ')) + '</div>' +
-    (own ? (p.price ? '<button class="btn" data-a="sell">Sell for ' + p.price + '</button>' : '') + ready : '<button class="btn main" data-a="buy"' + (c > m.coins ? ' disabled' : '') + '>' + (c > m.coins ? (c - m.coins) + ' more needed' : 'Buy for ' + c) + '</button>');
+  const p = sel && D.part[sel], own = p && m.own.includes(sel), c = p && !own ? p.price : 0;
+  $('buy').innerHTML = !p ? '<div class="t"><b>' + (m.ready ? 'You are ready!' : 'Tap a part to try it on') + '</b>' + (m.ready ? 'Wait for the others. To change something, press Ready again.' : 'When you like your creature, press Ready at the top.') + '</div>' :
+    '<div class="t"><b>' + esc(p.name) + '</b>' + (p.ab ? abText(p.ab) + ' (cooldown ' + AB[p.ab].cd + ' s): ' + esc(AB[p.ab].text) : 'No skill') + '</div>' +
+    (own ? (p.price ? '<button class="btn" data-a="sell">Sell for ' + p.price + '</button>' : '') : '<button class="btn main" data-a="buy"' + (c > m.coins ? ' disabled' : '') + '>' + (c > m.coins ? (c - m.coins) + ' more needed' : 'Buy for ' + c) + '</button>');
   shape();
 }
 function shape(){   // the creature in front of the student, with the part that is being tried on
@@ -717,7 +726,7 @@ function turnable(){ const s = $('stage'); s.style.touchAction = 'none'; s.onpoi
 function kidFrame(dt){
   if(!mineC) return; if(drag === null && !still()) spin += dt * .35; const C = mineC.C; C.root.rotation.y = spin; Creatures.move(C, dt, 0);
   const land = innerWidth >= 760 || innerWidth > innerHeight && innerHeight <= 560, x = land || G.step !== 'shop' ? 0 : innerWidth * -.06, y = 0, w = land ? innerWidth * .48 : innerWidth, h = land ? innerHeight : G.step === 'shop' ? innerHeight * (innerWidth < 360 ? .27 : .33) : Math.min(innerHeight * .62, $('watch') ? $('watch').getBoundingClientRect().top + 14 : innerHeight), top = land ? 0 : 0;
-  gl.setScissorTest(false); gl.setViewport(x, innerHeight - h - top - y, w, h); cam.aspect = w / h; const d = Math.max(7.4, 7.4 / Math.min(1, cam.aspect * .85)) + (C.top > 2.6 ? 1.6 : 0); cam.position.set(0, 2.9 + d * .12, d); cam.lookAt(0, C.top * .47 + (land ? 0 : -.05), 0); cam.updateProjectionMatrix(); gl.render(scene, cam);
+  gl.setScissorTest(false); gl.setViewport(x, innerHeight - h - top - y, w, h); cam.aspect = w / h; const under = !land && G.step === 'shop', d = (Math.max(7.4, 7.4 / Math.min(1, cam.aspect * .85)) + (C.top > 2.6 ? 1.6 : 0)) * (under ? 1.1 : 1); cam.position.set(0, 2.9 + d * .12, d); cam.lookAt(0, C.top * .47 + (under ? .42 : land ? 0 : -.05), 0); cam.updateProjectionMatrix(); gl.render(scene, cam);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || !G) return; const d = b.dataset, m = G.mine;

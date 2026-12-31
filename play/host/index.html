@@ -2932,7 +2932,7 @@ function draw(){
   drawLook();
   let g = V.game; const B = inBrawl(g), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
   document.body.classList.toggle('racing', isRace && (g.step === 'race' || g.step === 'fight'));
-  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=5a94a9a4' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
+  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=0501b535' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
   race = null; if(g && g.quiz) g = g.quiz; const own = !!g && g.type === 'brawl';
   const k = choosing ? 'pick' + choosing : !g ? 'lobby' : own ? 'own' + g.id : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
