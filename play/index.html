@@ -623,7 +623,7 @@ function state(v){
   V = v; let g = v.game; const own = g && g.type === 'brawl' && g.step === 'own'; if(!own) stopOwn(); if(g && g.quiz) g = g.quiz;   // the questions of Monster Brawl look like a quiz
   const k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=0501b535' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
+  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=45b0c108' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
   race = null;
   if(isTurn(g)){ if(U) stopSolo(); return turns(v, mine); }
   leaveTurns();

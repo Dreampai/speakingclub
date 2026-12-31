@@ -172,7 +172,7 @@ html,body{height:100%;overflow:hidden}
 .items{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:6px 12px 14px;align-content:start;grid-auto-rows:max-content}
 .it{position:relative;border-radius:18px;background:var(--satin-white);box-shadow:inset 0 0 0 1px var(--line),var(--soften);padding:8px 6px 9px;text-align:center;font-weight:800;font-size:13px;line-height:1.2;overflow:hidden}
 .it::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--r1),var(--r2))}
-.it img{display:block;width:100%;height:66px;object-fit:contain;margin:14px 0 5px}.it>.rar{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:0 0 9px 9px;padding:1px 9px 2px;white-space:nowrap}
+.it img{display:block;width:100%;height:66px;object-fit:contain;margin:14px 0 5px}.it .nopic{display:block;height:17px}.it>.rar{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:0 0 9px 9px;padding:1px 9px 2px;white-space:nowrap}
 .items h2{grid-column:1/-1;font-size:14px;margin:4px 2px -2px}.it small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}.it.mine small{color:var(--navy)}.it .no{display:flex;height:66px;margin:14px 0 5px;align-items:center;justify-content:center;font-size:30px;color:var(--muted)}
 .it .c{display:block;font-size:12.5px;margin-top:5px}.it.far:not(.mine) img{opacity:.45}.it.far:not(.mine) .c{color:var(--muted)}
 .it.sel{box-shadow:inset 0 0 0 2.5px #8f62de,var(--soften)}
@@ -242,6 +242,7 @@ function BrawlSim(run, D){
     d = Math.min(d, f.hp); f.hp -= d; if(by && by !== f) by.hurt += d;
     if(how !== 'burn') S.ev.push({k:'hit', f, by, d:Math.round(d), how});
     if(f.thorns > 0 && by && by !== f && how !== 'burn' && how !== 'thorns') damage(by, f, raw * f.thornsBy, 'thorns');
+    if(f.hp <= .01 && !S.f.some(q => q !== f && q.alive)) f.hp = 1;   // the last one always stands, also when both hit at the same moment: there is a winner to see
     if(f.hp <= .01){ f.hp = 0; f.alive = false; f.secs = S.t; if(by && by !== f) by.ko++; S.ev.push({k:'ko', f, by}); }
   }
   function strike(by, f, mult, x = {}){
@@ -486,7 +487,7 @@ function letters(){ const n = list.size; $('tags').style.setProperty('--tf', Mat
 /* ---------- the arena ---------- */
 let floors = [], fights = [], wait = 0, next = [], key = '', fx = null, eye = {x:0, z:0, d:26, a:0}, ended = 0, speed = 1, count = 0;
 function arena(R, at = [[0, 0]]){
-  if(floors.length === at.length && floors.every((f, i) => f.R === R && f.position.x === at[i][0] && f.position.z === at[i][1])) return; floors.forEach(f => scene.remove(f)); floors = at.map(p => ground(R, p));
+  if(floors.length === at.length && floors.every((f, i) => f.R === R && f.position.x === at[i][0] && f.position.z === at[i][1])) return; floors.forEach(f => { scene.remove(f); f.traverse(m => { if(m.isMesh){ m.geometry.dispose(); m.material.dispose(); } }); }); floors = at.map(p => ground(R, p));
   const far = Math.max(...at.map(p => Math.hypot(...p))) + R + 3, c = sun.shadow.camera; c.left = c.bottom = -far; c.right = c.top = far; c.updateProjectionMatrix();
 }
 function ground(R, at){
@@ -635,10 +636,12 @@ function whole(){
 let cup = false; try{ cup = localStorage.getItem('scHost.cup') === '1'; }catch(e){}
 let bots = null; try{ bots = JSON.parse(localStorage.getItem('scHost.bots')); }catch(e){} if(!Number.isInteger(bots)) bots = null;   // null = fill up to four
 const botsNow = () => Math.max(2 - S.people.length, bots === null ? 4 - S.people.length : bots, 0);
+/* only written when something is different: a button that is replaced while it is being pressed loses the click */
+const fill = (id, html) => { const e = $(id); if(e.was !== html){ e.was = html; e.innerHTML = html; } };
 function modes(){
-  const n = botsNow(); $('bots').innerHTML = '<span>Bots</span><button data-bot="-1" aria-label="One bot fewer"' + (n <= Math.max(0, 2 - S.people.length) ? ' disabled' : '') + '>−</button><b role="status">' + n + '</b><button data-bot="1" aria-label="One bot more"' + (n >= 12 ? ' disabled' : '') + '>+</button>';
-  $('modes').innerHTML = [['0', 'One big brawl'], ['1', 'Tournament']].map(([v, t]) => '<button class="chip' + (cup === (v === '1') ? ' on' : '') + '" aria-pressed="' + (cup === (v === '1')) + '" data-cup="' + v + '">' + t + '</button>').join('');
-  document.querySelector('[data-a=go]').textContent = cup ? 'Start the tournament' : 'Start the brawl';
+  const n = botsNow(); fill('bots', '<span>Bots</span><button data-bot="-1" aria-label="One bot fewer"' + (n <= Math.max(0, 2 - S.people.length) ? ' disabled' : '') + '>−</button><b role="status">' + n + '</b><button data-bot="1" aria-label="One bot more"' + (n >= 12 ? ' disabled' : '') + '>+</button>');
+  fill('modes', [['0', 'One big brawl'], ['1', 'Tournament']].map(([v, t]) => '<button class="chip' + (cup === (v === '1') ? ' on' : '') + '" aria-pressed="' + (cup === (v === '1')) + '" data-cup="' + v + '">' + t + '</button>').join(''));
+  const go = document.querySelector('[data-a=go]'), gt = cup ? 'Start the tournament' : 'Start the brawl'; if(go.textContent !== gt) go.textContent = gt;
 }
 /* the creatures walk in: all of them, or the pairs whose turn it is, each pair on its own ground */
 function begin(now){
@@ -662,14 +665,14 @@ function bracket(b){
 }
 
 /* ---------- a student: the shop ---------- */
-let tab = 'head', sel = null, mineC = null, mineK = '', busy = 0, spin = .5, kidKey = '', drag = null;
+let tab = 'head', sel = null, mineC = null, mineK = '', busy = 0, spin = .5, kidKey = '', mineNow = '', drag = null;
 let base = null;   // what the creature had on before the last change: the numbers are compared with it until the next tap
 const M = () => G.mine;
 const TOP = {hp:1700, atk:165, def:95, spd:80}, LOW = {hp:420, atk:0, def:0, spd:0}, ICON = {hp:['❤️', 'Health'], atk:['⚔️', 'Attack'], def:['🛡️', 'Defence'], spd:['👟', 'Speed']};
 const trying = () => sel && M().parts[D.part[sel].slot] !== sel && G.step === 'shop' ? Object.assign({}, M().parts, {[D.part[sel].slot]:sel}) : M().parts;
 function kid(){
   document.body.className = 'kid'; const p = person(S.me), k = G.step + G.n + G.id;
-  if(k !== kidKey){ kidKey = k; sel = base = null; if(mineC) mineC.C.joy = 0;
+  if(k !== kidKey){ kidKey = k; mineNow = ''; sel = base = null; if(mineC) mineC.C.joy = 0;
     $('ui').innerHTML = '<div class="hd"><span class="pill">' + av(p.av) + '<b>' + esc(p.name) + '</b></span><span class="sp"></span>' + (G.step === 'shop' ? '<button class="btn" id="ready" data-a="ready"></button><span class="sp"></span><span class="pill" id="coins"></span>' : '') + '</div>' + (G.step === 'shop' ?
       '<div class="stage1 hit" id="stage"><div class="abs" id="abs"></div></div><section class="card shop"><div class="stats" id="stats"></div><div class="tabs" id="tabs"></div><div class="items" id="items"></div><div class="buy" id="buy"></div></section>' :
       '<section class="card watch" id="watch"></section>'); if(G.step === 'shop') turnable(); }
@@ -680,6 +683,7 @@ function kid(){
       r ? '<h1>' + (r.place === 1 ? '<span class="ylw">You win!</span>' : r.place <= 3 ? '<span class="ylw">' + nth(r.place) + ' place!</span>' : 'You are ' + nth(r.place)) + '</h1><p>' + (r.prize ? '<b class="prize">+' + coin(r.prize) + '</b><br>' : '') + (r.ko ? plural(r.ko, G.cup ? 'win' : 'knockout') + ', ' : '') + r.hurt + ' damage.<br>Your creature and your coins stay for the next round.</p>' : '<h1>The brawl is over</h1><p>You can join the next one.</p>';
     if(G.step === 'fight' && inIt) $('watch').innerHTML += '<div id="play" hidden></div>'; pad(); return shape();
   }
+  const q = JSON.stringify(G.mine); if(q === mineNow) return; mineNow = q;   // somebody else came or went: nothing new here
   busy = 0; shopNow();
 }
 /* the skill buttons during the fight. The numbers come from the host's screen */
@@ -704,7 +708,7 @@ function shopNow(){
   const rd = $('ready'); rd.className = 'btn ' + (m.ready ? 'done' : 'main'); rd.setAttribute('aria-pressed', !!m.ready); rd.textContent = m.ready ? '✓ Ready' : 'Ready';   // always in the same place
   $('tabs').innerHTML = SLOTS.map(([id, n]) => '<button data-tab="' + id + '" class="' + (id === tab ? 'on' : '') + '" aria-pressed="' + (id === tab) + '">' + n + '</button>').join('');
   const start = PARTS.parts.some(p => p[1] === tab && p[3] === 'start'), mine = m.own.filter(id => D.part[id].slot === tab), shop = (m.offer[tab] || []).filter(id => !mine.includes(id));
-  const tile = id => { const p = D.part[id], own = mine.includes(id), on = m.parts[tab] === id; return '<button class="it ' + p.rar + (on ? ' mine' : '') + (sel === id ? ' sel' : '') + (!own && p.price > m.coins ? ' far' : '') + '" data-it="' + id + '"><span class="rar ' + p.rar + '">' + rar(p.rar) + '</span>' + (pics[id] ? '<img alt="" src="' + pics[id] + '">' : '') + esc(p.name) + (p.ab ? '<small>' + abText(p.ab) + '</small>' : '') + '<span class="c">' + (on ? 'On' : own ? 'Yours' : '<i class="coin"></i>' + p.price) + '</span></button>'; };
+  const tile = id => { const p = D.part[id], own = mine.includes(id), on = m.parts[tab] === id; return '<button class="it ' + p.rar + (on ? ' mine' : '') + (sel === id ? ' sel' : '') + (!own && p.price > m.coins ? ' far' : '') + '" data-it="' + id + '"><span class="rar ' + p.rar + '">' + rar(p.rar) + '</span>' + (pics[id] ? '<img alt="" src="' + pics[id] + '">' : '<span class="nopic"></span>') + esc(p.name) + (p.ab ? '<small>' + abText(p.ab) + '</small>' : '') + '<span class="c">' + (on ? 'On' : own ? 'Yours' : '<i class="coin"></i>' + p.price) + '</span></button>'; };
   $('items').innerHTML = (shop.length ? '<h2>In the shop</h2>' + shop.map(tile).join('') : '') + '<h2>Yours</h2>' + (start ? '' : '<button class="it start' + (m.parts[tab] ? '' : ' mine') + '" data-none="' + tab + '"><span class="no">✕</span>Nothing<span class="c">' + (m.parts[tab] ? 'Yours' : 'On') + '</span></button>') + mine.map(tile).join('');
   $('items').dataset.tab = tab; $('items').scrollTop = moved ? 0 : was;
   /* the four numbers: how they are, and what the change does to them. Green and up = better, red and down = worse */

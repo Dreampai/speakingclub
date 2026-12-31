@@ -2921,10 +2921,14 @@ function connect(){
 }
 const send = m => line && line.send(m);
 
+/* only written when something is different: a button that is replaced while it is being pressed loses the click */
+function keep(e, html){ if(e.was !== html || !e.firstChild && html){ e.innerHTML = html; e.was = html; } }
+/* creatures and coins live only as long as the game: ask before they are gone */
+function leave(){ if(V.game && V.game.type === 'brawl') askBox('Leave Monster Brawl?', 'All creatures and coins are deleted. The students stay in the room.', 'Leave', () => send({t:'lobby'})); else send({t:'lobby'}); }
 function barButtons(){
   const g = V && V.game;
-  $('barR').innerHTML = !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
-    (g && (g.type === 'race' || inBrawl(g)) ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) || g.type === 'brawl' && g.step === 'own' ? '' : '<button class="btn sm" data-a="finish">' + (g.type === 'brawl' ? 'Go to the shop' : 'End quiz') + '</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : '');
+  keep($('barR'), !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
+    (g && (g.type === 'race' || inBrawl(g)) ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) || g.type === 'brawl' && g.step === 'own' ? '' : '<button class="btn sm" data-a="finish">' + (g.type === 'brawl' ? 'Go to the shop' : 'End quiz') + '</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : ''));
 }
 
 /* ---------- what the host sees ---------- */
@@ -2932,7 +2936,7 @@ function draw(){
   drawLook();
   let g = V.game; const B = inBrawl(g), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
   document.body.classList.toggle('racing', isRace && (g.step === 'race' || g.step === 'fight'));
-  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=0501b535' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
+  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=45b0c108' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : m.t === 'lobby' ? leave() : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
   race = null; if(g && g.quiz) g = g.quiz; const own = !!g && g.type === 'brawl';
   const k = choosing ? 'pick' + choosing : !g ? 'lobby' : own ? 'own' + g.id : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
@@ -2952,7 +2956,7 @@ function lobby(){
 function crowd(){
   const n = V.people.length; $('cnt').textContent = n ? plural(n, 'player') + ' here' : 'Waiting for players';
   $('lock').textContent = V.locked ? 'Let new players in' : 'Stop new players';
-  $('crowd').innerHTML = n ? V.people.map(p => '<button class="pill kid' + (p.on ? '' : ' off') + '" data-kid="' + p.id + '" title="Remove ' + esc(p.name) + '">' + avatar(p.av) + esc(p.name) + '<s>✕</s></button>').join('') : '<div class="none">Names appear here when students join.</div>';
+  keep($('crowd'), n ? V.people.map(p => '<button class="pill kid' + (p.on ? '' : ' off') + '" data-kid="' + p.id + '" title="Remove ' + esc(p.name) + '">' + avatar(p.av) + esc(p.name) + '<s>✕</s></button>').join('') : '<div class="none">Names appear here when students join.</div>');
 }
 function question(g){
   const n = (g.q.options || []).length, show = g.step === 'show';
@@ -3703,7 +3707,7 @@ document.addEventListener('click', e => {
     case 'startbrawl': startBrawl(); break;
     case 'again': V.game && (isSolo(V.game) || isTurn(V.game)) ? again(V.game.type) : start(last); break;
     case 'race': send(Object.assign({t:'start', game:'race'}, lsGet('scHost.race', {}))); break;
-    case 'lobby': case 'leave': send({t:'lobby'}); break;
+    case 'lobby': case 'leave': leave(); break;
     case 'options': case 'show': case 'next': send({t:d.a, i}); break;
     case 'finish': V.game.type === 'brawl' ? askBox('Stop the questions?', 'The shop opens now. Everybody keeps the coins they have.', 'Open the shop', () => send({t:'finish'})) : isSolo(V.game) || isTurn(V.game) ? askBox('End this game?', V.game.type === 'dice' ? 'The story so far will be shown.' : 'The result so far will be shown.', 'End game', () => send({t:'finish'})) : askBox('End this quiz?', 'The winners so far will be shown.', 'End quiz', () => send({t:'finish'})); break;
     case 'close': askBox('Close the room?', 'Everybody leaves, and all names and points are deleted.', 'Close room', () => send({t:'close'})); break;
