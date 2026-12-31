@@ -350,6 +350,13 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .earn{flex:1;min-height:0;overflow:auto;padding:24px;display:grid;gap:10px;align-content:start;font-size:clamp(17px,1.6vw,25px);grid-template-columns:minmax(0,1fr)}
 .earn.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));font-size:clamp(15px,1.2vw,19px)}
 .earn small{color:var(--muted);font-weight:700}
+/* Boss Raid on the phone */
+.rd{margin-top:10px;display:grid;gap:10px}.rl{display:flex;align-items:center;gap:8px;font-size:19px}.rb{flex:1;height:15px;border-radius:99px;background:rgba(20,22,58,.14);overflow:hidden}.rb i{display:block;height:100%;background:linear-gradient(90deg,#5517B4,#8f62de);transform-origin:0 0;transition:transform .3s}.rb.low i{background:#e2574c}
+.rs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.rs p{text-align:center;font-size:17px;margin:4px 0}.rs button{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:8px 12px;border-radius:20px;background:var(--satin-gold);color:var(--navy);box-shadow:var(--soften);touch-action:manipulation}.rs button i{font-style:normal;font-size:28px;line-height:1}.rs button b{display:block;font-size:15.5px;line-height:1.15}.rs button small{display:block;font-size:12.5px;font-weight:700;line-height:1.2;margin-top:2px}.rs button:disabled{background:var(--satin-white);color:var(--muted)}.rs button:disabled i{opacity:.45}.rs button:not(:disabled):active{transform:scale(.97)}
+#rstorm{margin-bottom:10px;padding:10px 16px;border-radius:18px;background:var(--satin-navy);color:#fff;font-weight:700;text-align:center}#rstorm b{color:#FFD23F}#rstorm.good{background:var(--satin-gold);color:var(--navy)}#rstorm.good b{color:inherit}#rstorm[hidden]{display:none}
+.hint{font-weight:700;color:var(--muted);margin:10px 0 0;line-height:1.4}
+@media (orientation:landscape) and (max-height:560px){.inraid #app{display:grid;grid-template-columns:minmax(0,1fr) 212px;column-gap:14px;align-items:start;align-content:start}.inraid #app>.top,.inraid #app>#rstorm{grid-column:1/-1}.inraid #app>.card.q{grid-column:1;grid-row:3/6;margin:0}.inraid #app>.note{grid-column:2;grid-row:4;font-size:16px;min-height:0;margin:6px 0 0}.inraid #app>.rd{grid-column:2;grid-row:3;margin:0}.inraid .rs{grid-auto-flow:row}.inraid #rstorm{padding:5px 14px;margin-bottom:6px}}
+@media (orientation:portrait) and (max-height:700px){.inraid .card.q .scene{padding-top:8px;padding-bottom:8px}.inraid .card.q .em{font-size:32px;line-height:1.1}.inraid .card.q .q-text{font-size:18px}.inraid .card.q .options{gap:7px;padding-top:4px;padding-bottom:12px}.inraid .card.q .opt{min-height:42px;padding-top:7px;padding-bottom:7px;font-size:16px}.inraid .note{min-height:0;margin:6px 0 0;font-size:15.5px}.inraid .rd{margin-top:8px;gap:7px}.inraid .rs button{min-height:52px;padding:5px 10px}.inraid .rs button i{font-size:22px}.inraid .rs button b{font-size:14px}.inraid .rs button small{font-size:11.5px}.inraid #rstorm{padding:6px 10px;margin-bottom:6px;font-size:14px}}
 /* Hangman, Memory and Story Dice */
 .turn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 16px;border-radius:18px;background:var(--satin-white);border:1px solid var(--line);box-shadow:var(--soften);font-weight:700;line-height:1.25;text-align:center}
 .turn b{font-weight:800}.turn .av{font-size:19px}.turn small{display:block;color:var(--muted);font-size:13px;text-align:left}
@@ -2776,11 +2783,12 @@ function Line(code, hello, onState, onBye, onData){
   const note = on => { $('net').hidden = !on; };
   function open(){
     clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code); ws.binaryType = 'arraybuffer';
-    const mine = ws; heard = Date.now();
-    ws.onopen = () => { tries = 0; mine.send(JSON.stringify(hello())); };
+    const mine = ws; let got = false; heard = Date.now();
+    setTimeout(() => { if(mine === ws && !got && !over){ again(); mine.close(); } }, 8000 + 3000 * Math.min(tries, 4));   // a line that hangs and never answers: try a new one
+    ws.onopen = () => { mine.send(JSON.stringify(hello())); };
     ws.onmessage = e => {
       if(mine !== ws) return;
-      heard = Date.now(); if(e.data === 'pong') return;
+      heard = Date.now(); if(e.data === 'pong') return; got = true; tries = 0;
       note(false);
       if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
@@ -2860,7 +2868,8 @@ function raceFrame(src, role, send, raw, title = 'Marble Race'){
 }
 
 /* Monster Brawl: after the questions everything happens in 3D, in its own page */
-const inBrawl = g => !!g && g.type === 'brawl' && ['shop', 'fight', 'end'].includes(g.step);
+/* a raid is in 3D only on the big screen: the phones show the questions */
+const inBrawl = (g, host) => !!g && g.type === 'brawl' && (['shop', 'fight', 'end'].includes(g.step) || !!host && g.step === 'raid');
 
 /* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
 const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -2928,15 +2937,15 @@ function leave(){ if(V.game && V.game.type === 'brawl') askBox('Leave Monster Br
 function barButtons(){
   const g = V && V.game;
   keep($('barR'), !V ? '' : (g || choosing ? '<span class="pill" title="Students can still join">Room&nbsp;<b style="font-family:var(--head);color:var(--purple)">' + V.code + '</b></span>' : '') +
-    (g && (g.type === 'race' || inBrawl(g)) ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) || g.type === 'brawl' && g.step === 'own' ? '' : '<button class="btn sm" data-a="finish">' + (g.type === 'brawl' ? 'Go to the shop' : 'End quiz') + '</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : ''));
+    (g && (g.type === 'race' || inBrawl(g, true)) ? '<button class="btn sm" data-a="leave">Back to the room</button>' : g && g.step !== 'end' ? isSolo(g) || isTurn(g) || g.type === 'brawl' && g.step === 'own' ? '' : '<button class="btn sm" data-a="finish">' + (g.type === 'brawl' ? 'Go to the shop' : 'End quiz') + '</button>' : '') + (!g ? '<button class="btn sm" data-a="close">Close room</button>' : ''));
 }
 
 /* ---------- what the host sees ---------- */
 function draw(){
   drawLook();
-  let g = V.game; const B = inBrawl(g), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
-  document.body.classList.toggle('racing', isRace && (g.step === 'race' || g.step === 'fight'));
-  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=45b0c108' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : m.t === 'lobby' ? leave() : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
+  let g = V.game; const B = inBrawl(g, true), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
+  document.body.classList.toggle('racing', isRace && (['race', 'fight', 'raid'].includes(g.step)));
+  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=2069dc81' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopraid' ? askBox('Stop the raid?', 'The shop opens again. Nobody gets coins for this raid.', 'Stop', () => send({t:'shop'})) : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : m.t === 'lobby' ? leave() : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
   race = null; if(g && g.quiz) g = g.quiz; const own = !!g && g.type === 'brawl';
   const k = choosing ? 'pick' + choosing : !g ? 'lobby' : own ? 'own' + g.id : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
@@ -2945,6 +2954,7 @@ function draw(){
   if(!choosing) (!g ? crowd : own ? ownRows : isTurn(g) ? turnNow : g.step === 'end' ? () => {} : isSolo(g) ? lanesNow : dock)(g);
 }
 const GAMES = [['choose', '💡', 'Quiz', 'Everybody answers on their own device'], ['brawl', '🦖', 'Monster Brawl', 'Answer, buy body parts, build a creature, fight'],
+  ['raid', '🐉', 'Boss Raid', 'The whole class fights one giant boss'], ['derby', '🐆', 'Monster Derby', 'Build a creature that runs, swims, jumps, climbs'],
   ['race', '🏁', 'Marble Race', 'Students design marbles, then watch the race'],
   ['train', '🚂', 'Sentence Train', 'Everybody builds their own sentences'], ['sort', '🧺', 'Word Sort', 'Everybody puts words into the right buckets'],
   ['hangman', '🔤', 'Hangman', 'One letter each, before the mandala is full'], ['memory', '🃏', 'Memory', 'Take turns and find the pairs'], ['dice', '🎲', 'Story Dice', 'Everybody rolls a die and adds to the story']];
@@ -2989,7 +2999,7 @@ async function choose(what = 'quiz'){
 }
 function pickScreen(){
   if(choosing === 'hangman' && tset.hangman.own) picked.clear();   // own words are in use, so no topic looks chosen
-  $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">' + TNAME[choosing] + '</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
+  $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">' + (choosing === 'brawl' ? brawlName() : TNAME[choosing]) + '</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
     '<section class="card r">' + (choosing !== 'quiz' ? '<div id="opt"></div>' : '<span class="lbl">How many questions?</span><div class="chips" id="cn"></div><span class="lbl">Time for each question</span><div class="chips" id="tm"></div>' +
     '<span class="lbl">Rules</span><button class="tog" data-g="fast" style="margin-top:0"><span class="sw"></span><span><b>Faster is better</b><small>A quick right answer gives up to 1000 points, a slow one 500.</small></span></button><button class="tog" data-g="say"><span class="sw"></span><span><b>Say it first</b><small>Students answer out loud before you show the choices.</small></span></button><button class="tog" data-g="auto"><span class="sw"></span><span><b>Next question by itself</b><small>2 seconds after everybody has answered.</small></span></button>') +
     '<div class="sum" id="sum"></div><div class="go"><button class="btn big" data-a="back">Back</button><button class="btn main big" data-a="' + (choosing === 'quiz' ? 'start' : choosing === 'brawl' ? 'startbrawl' : 'startturn') + '" id="go">Start</button></div></section></div>';
@@ -3654,20 +3664,20 @@ addEventListener('resize', () => { if(!V || !isTurn(V.game) || choosing) return;
 
 /* ---------- Monster Brawl: choosing, own questions on the big screen. The arena is in the page brawl/ (see brawl/stage.js) ---------- */
 tset.brawl = Object.assign({mode:'all', count:10, time:20, mins:5, auto:1}, lsGet('scHost.brawl', {}));
-TNAME.brawl = 'Monster Brawl: choose a topic, or mix several';
+const brawlName = () => (brawlOn() ? 'New questions' : {raid:'Boss Raid', derby:'Monster Derby'}[tset.brawl.play] || 'Monster Brawl') + ': choose a topic, or mix several';
 const brawlOn = () => V.game && V.game.type === 'brawl';
 function brawlOptions(){
-  const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), n = Math.min(s.mode === 'own' ? 100 : s.count, all);
-  $('opt').innerHTML = '<span class="lbl">Questions</span>' + tchip('brawl', 'mode', [['all', 'Same for everybody'], ['own', 'Own speed']]) +
-    (s.mode === 'own' ? '<span class="lbl">Time to earn coins</span>' + tchip('brawl', 'mins', [2, 3, 5, 8, 10].map(x => [x, x + ' min'])) : '<span class="lbl">How many questions?</span>' + tchip('brawl', 'count', [5, 10, 12, 20].map(x => [x, x])) + '<span class="lbl">Time for each question</span>' + tchip('brawl', 'time', secs([10, 15, 20, 30, 45, 0])) + '<span class="lbl">Next question</span>' + tchip('brawl', 'auto', [[1, 'By itself'], [0, 'When I press']]));
-  $('sum').innerHTML = (!ts.length ? 'Tap a topic to choose it.' : '<b>' + (ts.length === 1 ? esc(ts[0].name) : plural(ts.length, 'topic') + ' mixed') + '</b><br>' + (s.mode === 'own' ? plural(n, 'question') + ', again and again for ' + plural(s.mins, 'minute') : plural(n, 'question')) + '. <button class="link" data-a="clear">Clear</button>') +
-    '<br>' + (brawlOn() ? 'Everybody keeps their creature and coins.' : 'Right answers give coins for body parts.');
+  const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), n = Math.min(s.mode !== 'all' ? 100 : s.count, all), raid = !brawlOn() && s.play === 'raid', free = s.mode === 'none';
+  $('opt').innerHTML = '<span class="lbl">Questions for coins</span>' + tchip('brawl', 'mode', [['all', 'Same for everybody'], ['own', 'Own speed'], ['none', 'Skip']]) + (free ? '<p class="hint">Everybody gets 700 coins and the shop opens at once.</p>' :
+    (s.mode === 'own' ? '<span class="lbl">Time to earn coins</span>' + tchip('brawl', 'mins', [2, 3, 5, 8, 10].map(x => [x, x + ' min'])) : '<span class="lbl">How many questions?</span>' + tchip('brawl', 'count', [5, 10, 12, 20].map(x => [x, x])) + '<span class="lbl">Time for each question</span>' + tchip('brawl', 'time', secs([10, 15, 20, 30, 45, 0])) + '<span class="lbl">Next question</span>' + tchip('brawl', 'auto', [[1, 'By itself'], [0, 'When I press']])));
+  $('sum').innerHTML = (!ts.length ? 'Tap a topic to choose it.' : '<b>' + (ts.length === 1 ? esc(ts[0].name) : plural(ts.length, 'topic') + ' mixed') + '</b><br>' + (free ? plural(n, 'question') + ' ready for a Boss Raid' : s.mode === 'own' ? plural(n, 'question') + ', again and again for ' + plural(s.mins, 'minute') : plural(n, 'question')) + '. <button class="link" data-a="clear">Clear</button>') +
+    '<br>' + (brawlOn() ? 'Everybody keeps their creature and coins.' : raid ? 'The boss asks about the same topic.' : free ? 'Then the shop opens.' : 'Right answers give coins for body parts.');
   $('go').disabled = !n;
 }
 function startBrawl(){
   const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && t.questions.length); if(!ts.length) return; lsSet('scHost.brawl', s);
-  const on = brawlOn(); choosing = false;
-  if(!send({t:on ? 'more' : 'start', game:'brawl', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, mode:s.mode, mins:s.mins, time:s.time, auto:!!s.auto, questions:build(ts.map(t => t.id), s.mode === 'own' ? 100 : s.count)})) draw();
+  const on = brawlOn(), ids = ts.map(t => t.id); choosing = false;
+  if(!send({t:on ? 'more' : 'start', game:'brawl', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, play:on ? undefined : s.play || 'brawl', bank:build(ids, 100), mode:s.mode, mins:s.mins, time:s.time, auto:!!s.auto, questions:build(ids, s.mode !== 'all' ? 100 : s.count)})) draw();
 }
 function ownBoard(g){
   $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill">' + esc((g.emoji ? g.emoji + ' ' : '') + g.title) + '</span></span><h1>Earn your coins!</h1><span class="r"><span class="pill" id="left"></span></span></div><section class="card earn" id="earn"></section><div class="dock"><span class="who"></span><button class="btn big" data-a="finish">Stop and open the shop</button></div>';
@@ -3699,7 +3709,8 @@ document.addEventListener('click', e => {
     case 'copy': navigator.clipboard.writeText(joinURL() + '#' + V.code).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy the link'; }, 1500); }).catch(() => {}); break;
     case 'lock': send({t:'lock', on:!V.locked}); break;
     case 'choose': choose(); break;
-    case 'train': case 'sort': case 'hangman': case 'memory': case 'dice': case 'brawl': choose(d.a); break;
+    case 'train': case 'sort': case 'hangman': case 'memory': case 'dice': case 'brawl': if(d.a === 'brawl') tset.brawl.play = 'brawl'; choose(d.a); break;
+    case 'raid': case 'derby': tset.brawl.play = d.a; choose('brawl'); break;
     case 'back': choosing = false; draw(); break;
     case 'clear': picked.clear(); list(); options(); break;
     case 'import': $('file').click(); break;

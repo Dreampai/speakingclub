@@ -305,6 +305,13 @@ button.lane{width:100%;text-align:left;color:inherit;background:none;border-radi
 .earn{flex:1;min-height:0;overflow:auto;padding:24px;display:grid;gap:10px;align-content:start;font-size:clamp(17px,1.6vw,25px);grid-template-columns:minmax(0,1fr)}
 .earn.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));font-size:clamp(15px,1.2vw,19px)}
 .earn small{color:var(--muted);font-weight:700}
+/* Boss Raid on the phone */
+.rd{margin-top:10px;display:grid;gap:10px}.rl{display:flex;align-items:center;gap:8px;font-size:19px}.rb{flex:1;height:15px;border-radius:99px;background:rgba(20,22,58,.14);overflow:hidden}.rb i{display:block;height:100%;background:linear-gradient(90deg,#5517B4,#8f62de);transform-origin:0 0;transition:transform .3s}.rb.low i{background:#e2574c}
+.rs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.rs p{text-align:center;font-size:17px;margin:4px 0}.rs button{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:8px 12px;border-radius:20px;background:var(--satin-gold);color:var(--navy);box-shadow:var(--soften);touch-action:manipulation}.rs button i{font-style:normal;font-size:28px;line-height:1}.rs button b{display:block;font-size:15.5px;line-height:1.15}.rs button small{display:block;font-size:12.5px;font-weight:700;line-height:1.2;margin-top:2px}.rs button:disabled{background:var(--satin-white);color:var(--muted)}.rs button:disabled i{opacity:.45}.rs button:not(:disabled):active{transform:scale(.97)}
+#rstorm{margin-bottom:10px;padding:10px 16px;border-radius:18px;background:var(--satin-navy);color:#fff;font-weight:700;text-align:center}#rstorm b{color:#FFD23F}#rstorm.good{background:var(--satin-gold);color:var(--navy)}#rstorm.good b{color:inherit}#rstorm[hidden]{display:none}
+.hint{font-weight:700;color:var(--muted);margin:10px 0 0;line-height:1.4}
+@media (orientation:landscape) and (max-height:560px){.inraid #app{display:grid;grid-template-columns:minmax(0,1fr) 212px;column-gap:14px;align-items:start;align-content:start}.inraid #app>.top,.inraid #app>#rstorm{grid-column:1/-1}.inraid #app>.card.q{grid-column:1;grid-row:3/6;margin:0}.inraid #app>.note{grid-column:2;grid-row:4;font-size:16px;min-height:0;margin:6px 0 0}.inraid #app>.rd{grid-column:2;grid-row:3;margin:0}.inraid .rs{grid-auto-flow:row}.inraid #rstorm{padding:5px 14px;margin-bottom:6px}}
+@media (orientation:portrait) and (max-height:700px){.inraid .card.q .scene{padding-top:8px;padding-bottom:8px}.inraid .card.q .em{font-size:32px;line-height:1.1}.inraid .card.q .q-text{font-size:18px}.inraid .card.q .options{gap:7px;padding-top:4px;padding-bottom:12px}.inraid .card.q .opt{min-height:42px;padding-top:7px;padding-bottom:7px;font-size:16px}.inraid .note{min-height:0;margin:6px 0 0;font-size:15.5px}.inraid .rd{margin-top:8px;gap:7px}.inraid .rs button{min-height:52px;padding:5px 10px}.inraid .rs button i{font-size:22px}.inraid .rs button b{font-size:14px}.inraid .rs button small{font-size:11.5px}.inraid #rstorm{padding:6px 10px;margin-bottom:6px;font-size:14px}}
 /* Hangman, Memory and Story Dice */
 .turn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 16px;border-radius:18px;background:var(--satin-white);border:1px solid var(--line);box-shadow:var(--soften);font-weight:700;line-height:1.25;text-align:center}
 .turn b{font-weight:800}.turn .av{font-size:19px}.turn small{display:block;color:var(--muted);font-size:13px;text-align:left}
@@ -431,11 +438,12 @@ function Line(code, hello, onState, onBye, onData){
   const note = on => { $('net').hidden = !on; };
   function open(){
     clearTimeout(wait); ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/room/' + code); ws.binaryType = 'arraybuffer';
-    const mine = ws; heard = Date.now();
-    ws.onopen = () => { tries = 0; mine.send(JSON.stringify(hello())); };
+    const mine = ws; let got = false; heard = Date.now();
+    setTimeout(() => { if(mine === ws && !got && !over){ again(); mine.close(); } }, 8000 + 3000 * Math.min(tries, 4));   // a line that hangs and never answers: try a new one
+    ws.onopen = () => { mine.send(JSON.stringify(hello())); };
     ws.onmessage = e => {
       if(mine !== ws) return;
-      heard = Date.now(); if(e.data === 'pong') return;
+      heard = Date.now(); if(e.data === 'pong') return; got = true; tries = 0;
       note(false);
       if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
@@ -515,7 +523,8 @@ function raceFrame(src, role, send, raw, title = 'Marble Race'){
 }
 
 /* Monster Brawl: after the questions everything happens in 3D, in its own page */
-const inBrawl = g => !!g && g.type === 'brawl' && ['shop', 'fight', 'end'].includes(g.step);
+/* a raid is in 3D only on the big screen: the phones show the questions */
+const inBrawl = (g, host) => !!g && g.type === 'brawl' && (['shop', 'fight', 'end'].includes(g.step) || !!host && g.step === 'raid');
 
 /* Sentence Train and Word Sort: the time of those who finished, otherwise how far they came */
 const took = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -620,10 +629,10 @@ function answer(c){
   if(line.send({t:'answer', i:g.i, c})){ sent = thisQ(g); sentC = c; g.mine = {c}; patch(g); }
 }
 function state(v){
-  V = v; let g = v.game; const own = g && g.type === 'brawl' && g.step === 'own'; if(!own) stopOwn(); if(g && g.quiz) g = g.quiz;   // the questions of Monster Brawl look like a quiz
+  V = v; let g = v.game; const own = g && g.type === 'brawl' && (g.step === 'own' || g.step === 'raid'); if(!own) stopOwn(); if(g && g.quiz) g = g.quiz;   // the questions of Monster Brawl look like a quiz
   const k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=45b0c108' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
+  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=2069dc81' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
   race = null;
   if(isTurn(g)){ if(U) stopSolo(); return turns(v, mine); }
   leaveTurns();
@@ -1352,11 +1361,11 @@ function diceEnd(g){
 /* ---------- Monster Brawl on the student's device ----------
    The shared questions use the quiz screens; own questions are here. The shop and the fight are in the page brawl/ (see brawl/stage.js). */
 let O = null;   // own questions: {id: this round, k: the question on the screen, until: when the next one may come}
-function stopOwn(){ if(O){ clearInterval(O.clock); clearTimeout(O.wait); O = null; } }
+function stopOwn(){ document.body.classList.remove('inraid'); if(O){ clearInterval(O.clock); clearTimeout(O.wait); O = null; } }
 function ownNow(g, mine){
-  if(!O || O.id !== g.id){ stopOwn(); O = {id:g.id, k:-1}; screen = 'own'; O.clock = setInterval(() => { const c = $('clock'); if(c && O) c.textContent = took(Math.max(0, O.end - performance.now())); }, 300); }
+  if(!O || O.id !== g.id + g.step + g.n){ stopOwn(); O = {id:g.id + g.step + g.n, k:-1}; screen = 'own'; O.clock = setInterval(() => { const c = $('clock'); if(c && O) c.textContent = took(Math.max(0, O.end - performance.now())); if(O) raidTell(); }, 300); }
   O.end = performance.now() + g.left; O.g = g; O.mine = mine; O.sent = false;
-  if($('coins')) $('coins').innerHTML = coins(g.mine.got);
+  if($('coins')) $('coins').innerHTML = coins(g.mine.got); if(g.raid) raidNow(g);
   if(g.k === O.k) return;
   clearTimeout(O.wait);
   if(O.k >= 0 && g.last && g.k === O.k + 1 && document.querySelector('.opt')) ownSeen(g); else if(g.wait > 0 && O.k < 0) O.wait = setTimeout(ownAsk, g.wait); else ownAsk();
@@ -1364,19 +1373,35 @@ function ownNow(g, mine){
 function ownSeen(g){   // right or wrong, for a moment
   const l = g.last; O.k = g.k; O.show = true;
   document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; b.classList.remove('picked'); b.classList.toggle('right', i === l.right); b.classList.toggle('wrong', i === l.c && l.c !== l.right); b.classList.toggle('dim', i !== l.right && i !== l.c); });
-  $('note').innerHTML = l.c === l.right ? '<span class="ylw pop">+' + l.coins + '</span> ' + (g.mine.streak > 2 ? g.mine.streak + ' right in a row!' : 'Correct!') : 'This is the right answer. You will see this question again.';
+  $('note').innerHTML = g.raid ? raidSays(g, l.c === l.right) : l.c === l.right ? '<span class="ylw pop">+' + l.coins + '</span> ' + (g.mine.streak > 2 ? g.mine.streak + ' right in a row!' : 'Correct!') : 'This is the right answer. You will see this question again.';
   O.wait = setTimeout(ownAsk, g.wait);
 }
 function ownAsk(){
   const g = O.g, mine = O.mine; O.k = g.k; O.show = false; document.documentElement.classList.remove('mouse');
-  $('app').innerHTML = '<div class="top"><span class="pill me">' + avatar(mine.av) + '<b>' + esc(mine.name) + '</b></span><span class="sp"></span><span class="pill" id="coins">' + coins(g.mine.got) + '</span><span class="pill" id="clock">' + took(Math.max(0, O.end - performance.now())) + '</span></div>' +
-    '<section class="card q"><div class="scene"><div class="em">' + esc(g.q.emoji || '💬') + '</div><div class="q-text">' + esc(g.q.text) + '</div></div><div class="options' + (g.q.options.length === 2 ? ' two' : '') + '">' + g.q.options.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="tx">' + esc(o) + '</span></button>').join('') + '</div></section><div class="note" id="note" role="status"></div>';
-  scrollTo(0, 0);
+  $('app').innerHTML = '<div class="top"><span class="pill me">' + avatar(mine.av) + '<b>' + esc(mine.name) + '</b></span><span class="sp"></span>' + (g.raid ? '' : '<span class="pill" id="coins">' + coins(g.mine.got) + '</span>') + '<span class="pill" id="clock">' + took(Math.max(0, O.end - performance.now())) + '</span></div>' +
+    '<section class="card q"><div class="scene"><div class="em">' + esc(g.q.emoji || '💬') + '</div><div class="q-text">' + esc(g.q.text) + '</div></div><div class="options' + (g.q.options.length === 2 ? ' two' : '') + '">' + g.q.options.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="tx">' + esc(o) + '</span></button>').join('') + '</div></section><div class="note" id="note" role="status"></div>' + (g.raid ? '<div class="rd" id="rd"><div class="rl"><span>❤️</span><div class="rb"><i></i></div></div><div class="rs"></div></div>' : '');
+  document.body.classList.toggle('inraid', !!g.raid); if(g.raid){ const s = document.createElement('div'); s.id = 'rstorm'; s.hidden = true; document.querySelector('.card.q').before(s); raidNow(g); } scrollTo(0, 0);
 }
 function ownAnswer(c){
   if(!O || O.show || O.sent) return; if(!line.send({t:'answer', k:O.k, c})) return; O.sent = true;
   document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; b.classList.toggle('picked', i === c); b.classList.toggle('dim', i !== c); });
 }
+/* ---------- Boss Raid: the questions are the fight. Under them the health of the creature and its skills ---------- */
+function raidNow(g){
+  const x = g.raid.me, el = $('rd'); O.storm = g.raid.storm ? performance.now() + g.raid.storm.left : 0; O.dizzy = g.raid.dizzy ? performance.now() + g.raid.dizzy : 0; if(!el || !x) return raidTell();
+  const b = el.querySelector('.rb i'); b.style.transform = 'scaleX(' + x.hp + ')'; b.parentNode.classList.toggle('low', x.hp < .35);
+  const h = x.up ? '<p>Your creature is down. <b>' + plural(x.up, 'right answer') + '</b> and it gets up!</p>' : x.skills.map(s => '<button data-skill="' + s.a + '"' + (x.charge < x.need ? ' disabled' : '') + '><i>' + s.icon + '</i><span><b>' + esc(s.name) + '</b><small>' + (x.charge < x.need ? plural(x.need - x.charge, 'more right answer') : esc(s.text)) + '</small></span></button>').join('');
+  const r = el.querySelector('.rs'); if(r.was !== h){ r.was = h; r.innerHTML = h; } raidTell();
+}
+function raidTell(){   // the big attack and the dizzy boss, above the question
+  const e = $('rstorm'), g = O && O.g; if(!e || !g || !g.raid) return; const t = performance.now(), on = g.raid.storm && O.storm > t, z = O.dizzy > t; e.hidden = !on && !z; e.className = z && !on ? 'good' : '';
+  const h = on ? '<b>Big attack in ' + Math.ceil((O.storm - t) / 1000) + '!</b> Answer right to stop it.' : z ? '<b>The boss is dizzy!</b> Every hit counts double.' : ''; if(e.was !== h){ e.was = h; e.innerHTML = h; }
+}
+function raidSays(g, right){
+  const x = g.raid.me, e = x && x.last; if(!right) return 'This is the right answer. ' + (e && e.k === 'safe' ? 'Your shield saved you!' : e && e.k === 'down' ? 'Your creature is down!' : 'The boss hits you.');
+  return e && e.k === 'hit' ? '<span class="ylw pop">' + e.d + ' damage!</span>' + (e.c ? ' What a hit!' : x.streak > 2 ? ' ' + x.streak + ' right in a row!' : '') : e && e.k === 'up' ? '<span class="ylw pop">Your creature is back!</span>' : 'Correct!';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-skill]'); if(!b || b.disabled) return; if(line.send({t:'skill', a:b.dataset.skill})){ b.disabled = true; if(navigator.vibrate) navigator.vibrate(15); } });
 
 /* a new link opened while this page is still here */
 addEventListener('hashchange', () => { const c = linkCode(); if(c && c !== code){ if(line){ line.stop(); line = null; } code = c; joinScreen(); } });
