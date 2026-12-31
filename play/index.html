@@ -439,7 +439,7 @@ function Line(code, hello, onState, onBye, onData){
       note(false);
       if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
-      if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m);
+      if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m); else if(onData) onData(m);
     };
     ws.onclose = () => { if(mine === ws) again(); };
   }
@@ -511,7 +511,7 @@ function raceFrame(src, role, send, raw, title = 'Marble Race'){
   f.className = 'race'; f.title = title; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
   f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
   $('app').replaceChildren(f);
-  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, use:m => { if(api && api.use) api.use(m); }, here:() => f.isConnected};
 }
 
 /* Monster Brawl: after the questions everything happens in 3D, in its own page */
@@ -598,7 +598,7 @@ function enter(c){
   line = Line(c, () => { mayBeLost(); return {t:'join', key, name:me.name, av:me.av}; }, state, why => {
     line = null; ssSet('scOnline.in', null);
     if(['closed', 'removed', 'elsewhere'].includes(why)) message(why); else { code = ''; codeScreen(WHY[why] || 'Something went wrong. Please try again.', c); }
-  }, b => race && race.frame(b));
+  }, b => race && b instanceof ArrayBuffer && race.frame(b));
 }
 function message(why){
   if(U) stopSolo(); leaveTurns();
@@ -623,7 +623,7 @@ function state(v){
   V = v; let g = v.game; const own = g && g.type === 'brawl' && g.step === 'own'; if(!own) stopOwn(); if(g && g.quiz) g = g.quiz;   // the questions of Monster Brawl look like a quiz
   const k = !g ? 'lobby' : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   const mine = v.people.find(p => p.id === v.me); if(!mine) return;
-  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=aa54b333' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
+  if(g && (g.type === 'race' || inBrawl(g))){ const B = g.type === 'brawl', name = B ? 'Monster Brawl' : 'Marble Race'; if(U) stopSolo(); leaveTurns(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? 'brawl/?v=5a94a9a4' : 'race/?v=7bba9467', 'player', m => line && line.send(m), null, name); } race.state(v); return; }
   race = null;
   if(isTurn(g)){ if(U) stopSolo(); return turns(v, mine); }
   leaveTurns();

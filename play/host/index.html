@@ -163,13 +163,13 @@ iframe.race{position:fixed;left:0;right:0;bottom:0;top:66px;width:100%;height:ca
 .topics .chip{text-align:left}
 .topics .chip.on{background:var(--satin-purple)}
 .pick .r{overflow:auto}
-.pick .r{scrollbar-gutter:auto}.pick .r .lbl{margin-top:20px}.pick .r .lbl:first-child{margin-top:4px}
-.tog{display:flex;gap:13px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;margin-top:10px}
+.pick .r{scrollbar-gutter:auto}.pick .r .lbl{margin-top:15px}.pick .r .lbl:first-child{margin-top:4px}
+.tog{display:flex;gap:13px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;margin-top:8px}
 .tog b{display:block;font-weight:800;font-size:15px}.tog small{color:var(--muted);font-size:13px;line-height:1.35;display:block}
 .sw{flex:none;width:44px;height:25px;border-radius:99px;background:#cfc8dc;position:relative;transition:background .16s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .16s}
 .tog.on .sw{background:var(--purple)}.tog.on .sw::after{transform:translateX(19px)}
-.sum{margin-top:auto;padding-top:18px;color:var(--muted);line-height:1.45;font-size:15px}.sum b{color:var(--navy)}
+.sum{margin-top:auto;padding-top:12px;color:var(--muted);line-height:1.45;font-size:15px}.sum b{color:var(--navy)}
 .pick .go{display:flex;gap:10px;position:sticky;bottom:-20px;margin:0 -26px -20px;padding:14px 26px 20px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 14px)}.pick .go .main{flex:1}
 
 /* the game */
@@ -2784,7 +2784,7 @@ function Line(code, hello, onState, onBye, onData){
       note(false);
       if(typeof e.data !== 'string'){ if(onData) onData(e.data); return; }
       const m = JSON.parse(e.data);
-      if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m);
+      if(m.t === 'bye'){ stop(); onBye(m.why); } else if(m.t === 'state') onState(m); else if(onData) onData(m);
     };
     ws.onclose = () => { if(mine === ws) again(); };
   }
@@ -2856,7 +2856,7 @@ function raceFrame(src, role, send, raw, title = 'Marble Race'){
   f.className = 'race'; f.title = title; f.allow = 'fullscreen'; f.allowFullscreen = true; f.src = src;
   f.onload = () => { api = f.contentWindow.Race; if(!api) return; api.begin(role, send, raw); if(last) api.state(last); };
   $('app').replaceChildren(f);
-  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, here:() => f.isConnected};
+  return {title, state:v => { last = v; if(api) api.state(v); }, frame:b => { if(api) api.frame(b); }, use:m => { if(api && api.use) api.use(m); }, here:() => f.isConnected};
 }
 
 /* Monster Brawl: after the questions everything happens in 3D, in its own page */
@@ -2871,7 +2871,7 @@ const LOCO = '<svg viewBox="0 0 150 104" aria-hidden="true"><defs><linearGradien
 const LEVELS = ['A0', 'A1', 'A2', 'B1'];
 let pass = lsGet('scHost.pass', ''), room = lsGet('scHost.room', ''), line = null, V = null, screen = '', race = null, lib = null, choosing = false, last = null;
 let own = lsGet('scHost.topics', []);
-const set = Object.assign({count:0, time:20, fast:true, say:false}, lsGet('scHost.quiz', {}));
+const set = Object.assign({count:0, time:20, fast:true, say:false, auto:true}, lsGet('scHost.quiz', {}));
 const picked = new Set(); let level = 'all', query = '';
 const joinURL = () => new URL('../', location.href).href.split('#')[0];
 
@@ -2917,7 +2917,7 @@ function connect(){
     line = null;
     if(why === 'login'){ pass = ''; lsSet('scHost.pass', null); return login('login'); }
     room = ''; lsSet('scHost.room', null); home(why === 'closed' ? '' : 'The last room was closed. You can open a new one.');
-  });
+  }, m => { if(m.t === 'use' && race) race.use(m); });
 }
 const send = m => line && line.send(m);
 
@@ -2932,7 +2932,7 @@ function draw(){
   drawLook();
   let g = V.game; const B = inBrawl(g), isRace = !choosing && !!g && (g.type === 'race' || B), name = B ? 'Monster Brawl' : 'Marble Race';
   document.body.classList.toggle('racing', isRace && (g.step === 'race' || g.step === 'fight'));
-  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=aa54b333' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
+  if(isRace){ if(!B) lsSet('scHost.race', {map:g.map, harsh:g.harsh, second:g.second}); barButtons(); if(!race || !race.here() || race.title !== name){ screen = 'race'; cancelAnimationFrame(tick); race = raceFrame(B ? '../brawl/?v=5a94a9a4' : '../race/?v=7bba9467', 'host', m => m.t === 'choose' ? choose('brawl') : m.t === 'stopcup' ? askBox('Stop the tournament?', 'The shop opens again. Nobody gets a prize.', 'Stop', () => send({t:'shop'})) : send(m), b => line ? line.raw(b) : false, name); } race.state(V); return; }
   race = null; if(g && g.quiz) g = g.quiz; const own = !!g && g.type === 'brawl';
   const k = choosing ? 'pick' + choosing : !g ? 'lobby' : own ? 'own' + g.id : isTurn(g) ? g.type + g.id + (g.step === 'end' ? 'end' : g.i || '') : isSolo(g) ? g.type + g.id + g.step : g.id + (g.step === 'end' ? 'end' : g.i + g.step);
   barButtons();
@@ -2967,7 +2967,7 @@ function size(){ const o = $('ops'); if(o) fit(o, () => [...o.querySelectorAll('
 addEventListener('resize', size); if(document.fonts) document.fonts.ready.then(size);
 function dock(g){
   const done = new Set(g.done || []), here = V.people.filter(p => p.on || done.has(p.id));
-  $('who').innerHTML = g.step === 'ask' ? '<b>' + done.size + ' of ' + here.length + ' answered</b>' + here.map(p => '<span class="' + (done.has(p.id) ? 'yes' : 'no') + ' av" title="' + esc(p.name) + '"><span>' + esc(p.av) + '</span></span>').join('') : '';
+  $('who').innerHTML = g.step === 'ask' ? '<b>' + done.size + ' of ' + here.length + ' answered</b>' + here.map(p => '<span class="' + (done.has(p.id) ? 'yes' : 'no') + ' av" title="' + esc(p.name) + '"><span>' + esc(p.av) + '</span></span>').join('') : g.step === 'show' && g.auto ? '<b>' + (g.wait === null ? 'Nobody answered. Go on when you are ready.' : g.i + 1 < g.n ? 'The next question is coming' : g.coins ? 'The shop opens now' : 'The winners are coming') + '</b>' : '';
 }
 function end(g){
   $('app').innerHTML = '<div class="fin"><section class="card a"><h1>' + (g.table.some(r => r.pts) ? 'And the <span class="ylw">winners</span> are' : 'The quiz is over') + '</h1>' + podium(g, V.people) + '</section><section class="card b">' +
@@ -2987,7 +2987,7 @@ function pickScreen(){
   if(choosing === 'hangman' && tset.hangman.own) picked.clear();   // own words are in use, so no topic looks chosen
   $('app').innerHTML = '<div class="pick"><section class="card l"><div class="acts"><h1 style="font-size:24px">' + TNAME[choosing] + '</h1><span class="sp"></span><button class="btn sm" data-a="import" title="A backup file saved in Pick a Topic">Add my own topics</button></div><div class="find"><div class="chips" id="lv"></div><input id="find" placeholder="Find a topic" autocomplete="off"></div><div class="topics" id="tl"></div></section>' +
     '<section class="card r">' + (choosing !== 'quiz' ? '<div id="opt"></div>' : '<span class="lbl">How many questions?</span><div class="chips" id="cn"></div><span class="lbl">Time for each question</span><div class="chips" id="tm"></div>' +
-    '<span class="lbl">Rules</span><button class="tog" data-g="fast" style="margin-top:0"><span class="sw"></span><span><b>Faster is better</b><small>A quick right answer gives up to 1000 points, a slow one 500.</small></span></button><button class="tog" data-g="say"><span class="sw"></span><span><b>Say it first</b><small>Students answer out loud before you show the choices.</small></span></button>') +
+    '<span class="lbl">Rules</span><button class="tog" data-g="fast" style="margin-top:0"><span class="sw"></span><span><b>Faster is better</b><small>A quick right answer gives up to 1000 points, a slow one 500.</small></span></button><button class="tog" data-g="say"><span class="sw"></span><span><b>Say it first</b><small>Students answer out loud before you show the choices.</small></span></button><button class="tog" data-g="auto"><span class="sw"></span><span><b>Next question by itself</b><small>2 seconds after everybody has answered.</small></span></button>') +
     '<div class="sum" id="sum"></div><div class="go"><button class="btn big" data-a="back">Back</button><button class="btn main big" data-a="' + (choosing === 'quiz' ? 'start' : choosing === 'brawl' ? 'startbrawl' : 'startturn') + '" id="go">Start</button></div></section></div>';
   $('find').value = query; $('find').oninput = e => { query = e.target.value; list(); };
   options(); list();
@@ -3022,7 +3022,7 @@ function start(ids){
   const ts = topics().filter(t => ids.includes(t.id) && t.questions.length); if(!ts.length) return;
   last = ids; lsSet('scHost.quiz', set);
   choosing = false;
-  if(!send({t:'start', game:'quiz', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, time:set.time, fast:set.fast, say:set.say, questions:build(ids)})) draw();
+  if(!send({t:'start', game:'quiz', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, time:set.time, fast:set.fast, say:set.say, auto:set.auto, questions:build(ids)})) draw();
 }
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
@@ -3649,13 +3649,13 @@ function diceFin(g){
 addEventListener('resize', () => { if(!V || !isTurn(V.game) || choosing) return; if($('hw')) hangSize(); if($('mb')) memSize($('mb')); });
 
 /* ---------- Monster Brawl: choosing, own questions on the big screen. The arena is in the page brawl/ (see brawl/stage.js) ---------- */
-tset.brawl = Object.assign({mode:'all', count:10, time:20, mins:5}, lsGet('scHost.brawl', {}));
+tset.brawl = Object.assign({mode:'all', count:10, time:20, mins:5, auto:1}, lsGet('scHost.brawl', {}));
 TNAME.brawl = 'Monster Brawl: choose a topic, or mix several';
 const brawlOn = () => V.game && V.game.type === 'brawl';
 function brawlOptions(){
   const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && fits(t)), all = ts.reduce((n, t) => n + t.questions.length, 0), n = Math.min(s.mode === 'own' ? 100 : s.count, all);
   $('opt').innerHTML = '<span class="lbl">Questions</span>' + tchip('brawl', 'mode', [['all', 'Same for everybody'], ['own', 'Own speed']]) +
-    (s.mode === 'own' ? '<span class="lbl">Time to earn coins</span>' + tchip('brawl', 'mins', [2, 3, 5, 8, 10].map(x => [x, x + ' min'])) : '<span class="lbl">How many questions?</span>' + tchip('brawl', 'count', [5, 10, 12, 20].map(x => [x, x])) + '<span class="lbl">Time for each question</span>' + tchip('brawl', 'time', secs([10, 15, 20, 30, 45, 0])));
+    (s.mode === 'own' ? '<span class="lbl">Time to earn coins</span>' + tchip('brawl', 'mins', [2, 3, 5, 8, 10].map(x => [x, x + ' min'])) : '<span class="lbl">How many questions?</span>' + tchip('brawl', 'count', [5, 10, 12, 20].map(x => [x, x])) + '<span class="lbl">Time for each question</span>' + tchip('brawl', 'time', secs([10, 15, 20, 30, 45, 0])) + '<span class="lbl">Next question</span>' + tchip('brawl', 'auto', [[1, 'By itself'], [0, 'When I press']]));
   $('sum').innerHTML = (!ts.length ? 'Tap a topic to choose it.' : '<b>' + (ts.length === 1 ? esc(ts[0].name) : plural(ts.length, 'topic') + ' mixed') + '</b><br>' + (s.mode === 'own' ? plural(n, 'question') + ', again and again for ' + plural(s.mins, 'minute') : plural(n, 'question')) + '. <button class="link" data-a="clear">Clear</button>') +
     '<br>' + (brawlOn() ? 'Everybody keeps their creature and coins.' : 'Right answers give coins for body parts.');
   $('go').disabled = !n;
@@ -3663,7 +3663,7 @@ function brawlOptions(){
 function startBrawl(){
   const s = tset.brawl, ts = topics().filter(t => picked.has(t.id) && t.questions.length); if(!ts.length) return; lsSet('scHost.brawl', s);
   const on = brawlOn(); choosing = false;
-  if(!send({t:on ? 'more' : 'start', game:'brawl', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, mode:s.mode, mins:s.mins, time:s.time, questions:build(ts.map(t => t.id), s.mode === 'own' ? 100 : s.count)})) draw();
+  if(!send({t:on ? 'more' : 'start', game:'brawl', title:ts.length > 1 ? 'Mixed quiz' : ts[0].name, emoji:ts.length > 1 ? '🔀' : ts[0].emoji, mode:s.mode, mins:s.mins, time:s.time, auto:!!s.auto, questions:build(ts.map(t => t.id), s.mode === 'own' ? 100 : s.count)})) draw();
 }
 function ownBoard(g){
   $('app').innerHTML = '<div class="hud"><span class="l"><span class="pill">' + esc((g.emoji ? g.emoji + ' ' : '') + g.title) + '</span></span><h1>Earn your coins!</h1><span class="r"><span class="pill" id="left"></span></span></div><section class="card earn" id="earn"></section><div class="dock"><span class="who"></span><button class="btn big" data-a="finish">Stop and open the shop</button></div>';
