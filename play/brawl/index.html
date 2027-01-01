@@ -197,7 +197,7 @@ body.derby{background:linear-gradient(180deg,#8cc5f2 0%,#cfe6f7 34%,#e9f0f6 52%)
 .buy .btn{flex:none;padding:0 17px}
 .rar{display:inline-block;border-radius:7px;padding:0 7px 1px;font-size:12px;font-weight:800;background:linear-gradient(180deg,var(--r1),var(--r2));color:var(--navy)}.rar.epic{color:#fff}
 .watch{position:fixed;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));padding:26px 20px 22px;text-align:center;pointer-events:auto}
-.watch h1{font-size:25px;margin-bottom:8px}.watch p{color:var(--muted);line-height:1.45}
+.watch p b.ylw{display:inline-block;color:var(--navy);line-height:1.3;padding:3px 12px 5px;margin:2px 0 9px;max-width:100%}.watch h1{font-size:25px;margin-bottom:8px}.watch p{color:var(--muted);line-height:1.45}
 /* the skills during the fight */
 .life{height:16px;border-radius:99px;background:rgba(20,22,58,.14);overflow:hidden;margin:2px 0 14px}.life i{display:block;height:100%;background:linear-gradient(90deg,#5517B4,#8f62de);transform-origin:0 0;border-radius:99px;transition:transform .16s linear}.life.low i{background:#e2574c}
 .skills{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}.skills:empty{display:none}
@@ -212,6 +212,16 @@ body.derby{background:linear-gradient(180deg,#8cc5f2 0%,#cfe6f7 34%,#e9f0f6 52%)
 @media (orientation:landscape) and (max-height:560px){.stats{padding-top:12px}.stats div{padding:4px 4px 6px}.stats b,.stats em{display:inline-block;margin:0 2px;font-size:16px;height:auto}.stats em{font-size:13px}}
 @media (max-width:359px){.tabs button{font-size:12px}}
 @media (max-height:620px){.nxt{margin:9px 8px -4px;padding:3px 10px 4px}.nxt i{font-size:18px}.nxt b{font-size:13.5px}.nxt small{font-size:11.5px}}
+/* a narrow window on the host's computer, for example half a screen */
+@media (max-width:1000px){
+.host .ft{gap:8px;padding:10px 14px 14px}.host .ft .btn{padding-left:16px;padding-right:16px;font-size:16px}
+.host .ft.two{flex-wrap:wrap}.host .ft.two .opts{flex:1 0 100%;padding:10px 9px 9px;gap:7px}.opts .chips{gap:6px}.host .opts .chip{font-size:14px;padding:9px 12px}.opts .nx{font-size:15px;padding-left:5px}.opts .gap{width:4px}
+.boss{width:min(860px,94vw);padding:10px 16px 12px}.boss .bn{flex-wrap:wrap;gap:2px 12px}.boss p{order:3;flex:1 0 100%}
+.host .res{width:min(440px,50vw);right:14px;bottom:78px;padding:20px 12px 10px}
+}
+@media (min-width:1001px) and (max-width:1150px){.host .res{width:440px}}
+@media (max-width:1000px) and (orientation:portrait){.host .res{left:14px;width:auto;top:auto;height:46dvh}}
+@media (max-width:640px){.host .hd{padding:14px}.host .ft .btn{padding-left:12px;padding-right:12px;font-size:14.5px}}
 @media (min-width:760px) and (max-width:940px){.stats{gap:6px}.stats .k{font-size:12.5px}.stats b{font-size:26px}}
 </style>
 </head>
@@ -560,6 +570,14 @@ function start3D(host){
   gl.shadowMap.enabled = host; gl.shadowMap.type = T.PCFSoftShadowMap; scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1, .5, 220); sun = Creatures.light(scene, host, 22); scene.add(sun.target);
   fit(); addEventListener('resize', fit);
 }
+/* in a narrow window on the big screen the cards lie below the scene: the scene moves up, so nobody is hidden */
+let lift = 0, liftTo = 0, liftAt = 0;
+const below = () => innerWidth <= 1000 && innerHeight > innerWidth;   // the result is under the scene, not beside it
+function makeRoom(now, dt){
+  if(now - liftAt > 250){ liftAt = now; const r = document.querySelector('.res'), o = document.querySelector('.opts'); liftTo = innerWidth > 1000 ? 0 : r ? below() ? (innerHeight - r.getBoundingClientRect().top) * .44 : 0 : o ? Math.max(0, innerHeight - o.getBoundingClientRect().top - 110) * .42 : 0; }
+  const was = lift; lift += (liftTo - lift) * Math.min(1, dt * 5); if(Math.abs(liftTo - lift) < .5) lift = liftTo; if(was === lift && (!lift || cam.view && cam.view.fullWidth === innerWidth && cam.view.fullHeight === innerHeight)) return;
+  if(lift) cam.setViewOffset(innerWidth, innerHeight, 0, lift, innerWidth, innerHeight); else cam.clearViewOffset();
+}
 function fit(){ if(!gl) return; gl.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); letters(); }
 /* many creatures: smaller names, so they do not cover the fight */
 function letters(){ const n = list.size; $('tags').style.setProperty('--tf', Math.max(10, Math.min(21, innerWidth / 78) * (n > 24 ? .62 : n > 14 ? .74 : n > 8 ? .86 : 1)) + 'px'); }
@@ -649,7 +667,7 @@ setInterval(() => { const n = performance.now(); if(role === 'host' && document.
 
 function loop(now){
   requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!gl || !S) return;
-  if(role === 'player') return kidFrame(dt);
+  if(role === 'player') return kidFrame(dt); makeRoom(now, dt);
   if(view === 'fight'){ forward(now); beam(now); finish(now); }
   if(Raid3.on()) return Raid3.frame(dt, now); if(Derby.on()) return Derby.draw(dt, now);
   let cx = 0, cz = 0, far = 0, n = 0; const seen = [];
@@ -663,9 +681,9 @@ function loop(now){
     c.C.root.position.x = c.x; c.C.root.position.z = c.z; c.C.root.rotation.y = c.rot; Creatures.move(c.C, dt, Math.min(6, v)); if(!f || f.alive && (!c.s.over || fights.every(s => s.over))){ seen.push(c); cx += c.x; cz += c.z; n++; }
   });
   if(n){ cx /= n; cz /= n; seen.forEach(c => { far = Math.max(far, Math.hypot(c.x - cx, c.z - cz)); }); }
-  const k = Math.min(1, dt * 1.6), win = view === 'end' || fights.length === 1 && fights[0].over, wide = Math.max(1, 1.55 / cam.aspect), want = win ? 10 : view === 'shop' ? Math.max(12, far * 2.9 + 9) * wide : Math.max(13, (far * 2.5 + 8.5) * wide);
+  const k = Math.min(1, dt * 1.6), win = view === 'end' || fights.length === 1 && fights[0].over, wide = Math.max(1, 1.55 / cam.aspect), want = win ? view === 'end' && below() ? 13 : 10 : view === 'shop' ? Math.max(12, far * 2.9 + 9) * wide * (innerWidth <= 1000 && !below() ? 1.18 : 1) : Math.max(13, (far * 2.5 + 8.5) * wide);
   if(view === 'fight' && floors.length > 1){ eye.x = eye.z = eye.a = 0; eye.d = whole(); } else {eye.x += (cx - eye.x) * k; eye.z += (cz - eye.z) * k; eye.d += (want - eye.d) * k; eye.a += dt * (view === 'shop' || floors.length > 1 || still() ? 0 : .045); }
-  const up = win ? .3 : .62, side = view === 'end' ? .2 * eye.d * cam.aspect * .62 : 0; cam.position.set(eye.x + Math.sin(eye.a) * Math.cos(up) * eye.d, Math.sin(up) * eye.d + 1, eye.z + Math.cos(eye.a) * Math.cos(up) * eye.d); cam.lookAt(eye.x, view === 'shop' ? .9 - eye.d * (playNow() === 'brawl' || playNow() === 'cup' ? .03 : .07) : .9, eye.z);   // in the shop the choices are below
+  const up = win ? .3 : .62, side = view === 'end' && !below() ? .2 * eye.d * cam.aspect * .62 : 0; cam.position.set(eye.x + Math.sin(eye.a) * Math.cos(up) * eye.d, Math.sin(up) * eye.d + 1, eye.z + Math.cos(eye.a) * Math.cos(up) * eye.d); cam.lookAt(eye.x, view === 'shop' ? .9 - eye.d * (playNow() === 'brawl' || playNow() === 'cup' ? .03 : .07) : .9, eye.z);   // in the shop the choices are below
   if(side){ const r = new T.Vector3(1, 0, 0).applyQuaternion(cam.quaternion); cam.position.addScaledVector(r, side); }
   if(win && Math.random() < dt * 14 && n) fx.puff(eye.x + (Math.random() - .5) * 6, 4.5, eye.z + (Math.random() - .5) * 4, 2, ['#FFD23F', '#8f62de', '#ffffff', '#CDB8F8'], 1);
   floors.forEach((f, i) => { const s = fights[i]; f.ring.visible = view === 'fight' && !!s && s.R < s.R0 - .05; if(s) f.ring.scale.setScalar(s.R); });
@@ -1043,7 +1061,7 @@ const Raid3 = (() => {
       let w = (fin ? eye2() : c.face) - c.rot; if(fin){ w = Math.atan2(Math.sin(w), Math.cos(w)); c.rot += w * soft(3); } C.joy = fin && r.win && !c.low ? 1 : 0; if(c.low && C.dead > 1) C.dead = 1;
       C.root.position.set(c.x + dx / q * go, j * 1.1, c.z + dz / q * go); C.root.rotation.y = c.rot; Creatures.move(C, dt, Math.hypot(c.x - px, c.z - pz) / Math.max(dt, .001)); });
     if(fin && r.win && Math.random() < dt * 16) fx.puff((Math.random() - .5) * 14, 6, 4 + Math.random() * 5, 2, ['#FFD23F', '#8f62de', '#ffffff', '#CDB8F8'], 1);
-    sway += dt; shake = Math.max(0, shake - dt * 1.4); const wide = Math.max(1, 1.65 / cam.aspect), d = (18.6 + rows * 3.5) * wide, a = still() ? .16 : Math.sin(sway * .11) * .3, up = .4, side = fin ? .16 * d * cam.aspect * .62 : 0; eye.d += (d - eye.d) * soft(1.5); eye.a = a;
+    sway += dt; shake = Math.max(0, shake - dt * 1.4); const wide = Math.max(1, 1.65 / cam.aspect), d = (18.6 + rows * 3.5) * wide, a = still() ? .16 : Math.sin(sway * .11) * .3, up = .4, side = fin && !below() ? .16 * d * cam.aspect * .62 : 0; eye.d += (d - eye.d) * soft(1.5); eye.a = a;
     cam.position.set(Math.sin(a) * Math.cos(up) * eye.d + Math.sin(now / 23) * shake * .22, Math.sin(up) * eye.d + 1.4, 2 + Math.cos(a) * Math.cos(up) * eye.d); cam.lookAt(0, fin ? 2.6 : 4 - rows * .62, 1.2 + rows * .6); if(side) cam.position.addScaledVector(new T.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), side);
     fx.step(dt); gl.render(scene, cam); list.forEach(c => tagAt(c, c.C.top + .5)); if(!fin) numbers(now, soft);
   }
